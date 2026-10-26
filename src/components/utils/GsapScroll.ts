@@ -79,8 +79,8 @@ export function setCharTimeline(
         .to(".about-section", { opacity: 0, delay: 3, duration: 2 }, 0)
         .fromTo(
           ".character-model",
-          { pointerEvents: "inherit" },
-          { pointerEvents: "none", x: "-12%", delay: 2, duration: 5 },
+          { pointerEvents: "inherit", x: "-12%" },
+          { pointerEvents: "none", x: "-5%", delay: 2, duration: 5 },
           0
         );
       if (character && camera) {
