@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
@@ -7,28 +7,35 @@ import "./styles/Navbar.css";
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 export let smoother: ScrollSmoother;
 
-const LINKS = [
+// Feranmi's nav.tsx links, swapped for Olly's sections
+const links = [
   { href: "#about", label: "About" },
   { href: "#work", label: "Work" },
   { href: "/olayiwola-abdullah_CV.pdf", label: "Resume" },
 ];
 
-const Navbar = () => {
+export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
+  const [active] = useState<number | null>(null);
   const [pill, setPill] = useState({ left: 0, width: 0 });
 
   const itemsRef = useRef<(HTMLAnchorElement | null)[]>([]);
-  const listRef = useRef<HTMLUListElement | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const current = hovered ?? active;
 
-  const measure = (index: number | null) => {
+  const measure = useCallback((index: number | null) => {
     const el = itemsRef.current[index ?? 0];
     const list = listRef.current;
     if (!el || !list) return;
     const item = el.getBoundingClientRect();
     const box = list.getBoundingClientRect();
     setPill({ left: item.left - box.left - list.clientLeft, width: item.width });
-  };
+  }, []);
+
+  useLayoutEffect(() => {
+    measure(current);
+  }, [current, measure]);
 
   useEffect(() => {
     smoother = ScrollSmoother.create({
@@ -40,109 +47,121 @@ const Navbar = () => {
       autoResize: true,
       ignoreMobileResize: true,
     });
-
     smoother.scrollTop(0);
     smoother.paused(true);
 
-    let links = document.querySelectorAll(".header ul a");
+    // site-specific: this template uses a GSAP smoother wrapper, so section
+    // links smooth-scroll via it. Feranmi's site has no wrapper — his native
+    // anchor jumps are the equivalent. Resume PDF passes straight through.
+    const links = document.querySelectorAll(
+      ".header ul a, .header a[data-href]"
+    );
     links.forEach((elem) => {
-      let element = elem as HTMLAnchorElement;
-      element.addEventListener("click", (e) => {
-        const section = element.getAttribute("data-href");
-        if (window.innerWidth > 1024 && section && section.startsWith("#")) {
+      const element = elem as HTMLAnchorElement;
+      const handler = (e: Event) => {
+        const href = element.getAttribute("href");
+        if (window.innerWidth > 1024 && href && href.startsWith("#")) {
           e.preventDefault();
-          smoother.scrollTo(section, true, "top top");
+          smoother.scrollTo(href, true, "top top");
         }
-        // plain links (Resume PDF) fall through untouched
-      });
+      };
+      element.addEventListener("click", handler);
     });
-    window.addEventListener("resize", () => ScrollSmoother.refresh(true));
+    const onResize = () => ScrollSmoother.refresh(true);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   return (
     <>
-      {/* Goo filter: merges the nav blobs like liquid */}
-      <svg aria-hidden="true" className="f-goo-defs">
-        <defs>
-          <filter id="goo" x="-20%" y="-60%" width="140%" height="220%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -14"
-            ></feColorMatrix>
-          </filter>
-        </defs>
-      </svg>
+      <header className="header">
+        {/* Feranmi's SVG defs: goo gooey-pinch filter */}
+        <svg aria-hidden="true" className="nav-svg-defs">
+          <defs>
+            <filter id="goo" x="-20%" y="-60%" width="140%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+              <feColorMatrix
+                in="blur"
+                mode="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -14"
+              />
+            </filter>
+          </defs>
+        </svg>
 
-      <div className="header">
-        <nav className="f-nav" aria-label="Main" data-open={open}>
-          {/* Backdrop blobs (goo-filtered, aria-hidden) */}
-          <div aria-hidden="true" className="f-blob-layer">
-            <div className="blob-case nav-pop blob-logo"></div>
-            <div className="f-bridge blob-extend d1"></div>
+        <nav aria-label="Main" data-open={open} className="nav-mirror">
+          {/* blob layer, goo-filtered, aria-hidden — same as Feranmi */}
+          <div aria-hidden="true" className="nav-blobs">
+            <div className="case nav-pop blob-56"></div>
+            <div className="bridge nav-extend d1"></div>
 
-            <div className="blob-case blob-extend d2 none-sm">
-              <div className="f-ghost-row">
-                {LINKS.map((link) => (
-                  <span key={link.href} className="f-ghost-link">
+            <div className="case-sm nav-extend d2">
+              <div className="blob-ring-h10">
+                {links.map((link) => (
+                  <span key={link.href} className="item text-transparent">
                     {link.label}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="f-bridge blob-extend d3 none-sm"></div>
+            <div className="bridge nav-extend d3"></div>
 
-            <div className="blob-case blob-extend d4 none-sm">
-              <div className="f-ghost-row">
-                <span className="f-ghost-link">Contact</span>
+            <div className="case-sm nav-extend d4">
+              <div className="blob-ring-h10">
+                <span className="item text-transparent">Contact</span>
               </div>
             </div>
+
+            <div className="case nav-pop blob-56 only-sm"></div>
           </div>
 
-          {/* Real content on top */}
-          <div className="f-real">
-            <a href="/#" className="f-logo-slot nav-fade d1" data-cursor="disable">
-              <span className="f-logo-circle">
-                Ø<span className="f-dot">.</span>
+          {/* real content, absolutely positioned over the blobs */}
+          <div className="nav-over">
+            <a
+              href="#top"
+              aria-label="Home"
+              className="real-logo"
+              onClick={(e) => {
+                e.preventDefault();
+                if (window.innerWidth > 1024) smoother.scrollTo(0, true, "top top");
+                else window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <span className="fade-in d1 paper-circle">
+                Ø<span className="text-accent">.</span>
               </span>
             </a>
-            <div className="f-spacer none-sm"></div>
+            <div className="bridge-spacer"></div>
 
-            <div className="f-slot none-sm">
+            <div className="real-slot dual-only">
               <ul
-                className="f-ring f-links nav-fade d5"
                 ref={listRef}
                 onMouseLeave={() => setHovered(null)}
+                className="ring fade-in d5 nav-ul"
               >
                 <li
                   aria-hidden="true"
-                  className="f-pill"
+                  className="hover-pill"
                   style={{
                     transform: `translateX(${pill.left}px)`,
                     width: pill.width,
-                    opacity: hovered === null ? 0 : 1,
+                    opacity: current === null ? 0 : 1,
                   }}
                 />
-                {LINKS.map((link, i) => (
-                  <li key={link.href} className="f-links-item">
+                {links.map((link, i) => (
+                  <li key={link.href} className="li-z10">
                     <a
                       ref={(el) => {
                         itemsRef.current[i] = el;
                       }}
-                      data-href={link.href}
                       href={link.href}
-                      data-cursor="disable"
+                      onMouseEnter={() => setHovered(i)}
+                      onFocus={() => setHovered(i)}
+                      onBlur={() => setHovered(null)}
+                      className={`item ${current === i ? "hovered-ink" : "muted-paper"}`}
                       {...(link.href.endsWith(".pdf")
                         ? { target: "_blank", rel: "noopener" }
                         : {})}
-                      onMouseEnter={() => {
-                        setHovered(i);
-                        measure(i);
-                      }}
-                      onFocus={() => setHovered(i)}
-                      onBlur={() => setHovered(null)}
-                      className={hovered === i ? "is-hover" : ""}
                     >
                       {link.label}
                     </a>
@@ -150,15 +169,14 @@ const Navbar = () => {
                 ))}
               </ul>
             </div>
-            <div className="f-spacer none-sm"></div>
+            <div className="bridge-spacer"></div>
 
-            <div className="f-slot none-sm">
-              <div className="f-ring nav-fade d6">
+            <div className="real-slot dual-only">
+              <div className="ring fade-in d6 cta-ring">
                 <a
-                  className="f-cta"
-                  data-href="#contact"
                   href="#contact"
-                  data-cursor="disable"
+                  data-href="#contact"
+                  className="item paper-strong"
                 >
                   Contact
                 </a>
@@ -171,25 +189,25 @@ const Navbar = () => {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="f-burger only-sm nav-fade d5"
+              className="burger fade-in d5 only-sm"
             >
-              <span className="f-burger-bars">
-                <span className="f-bar f-bar-1"></span>
-                <span className="f-bar f-bar-2"></span>
-                <span className="f-bar f-bar-3"></span>
+              <span className="burger-bars">
+                <span className="bar bar-1" />
+                <span className="bar bar-2" />
+                <span className="bar bar-3" />
               </span>
             </button>
           </div>
 
-          {/* Mobile dropdown */}
+          {/* Feranmi's collapsible mobile menu */}
           <div
             id="mobile-menu"
-            className="f-mobile-menu"
+            className="mobile-menu"
             style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
           >
-            <div className="f-mobile-inner">
-              <ul className="f-mobile-list">
-                {LINKS.map((link) => (
+            <div>
+              <ul className="mobile-list">
+                {links.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}
@@ -205,7 +223,7 @@ const Navbar = () => {
                     href="#contact"
                     onClick={() => setOpen(false)}
                     tabIndex={open ? 0 : -1}
-                    className="is-strong"
+                    className="paper-strong mobile-a"
                   >
                     Contact
                   </a>
@@ -214,13 +232,12 @@ const Navbar = () => {
             </div>
           </div>
         </nav>
-      </div>
+      </header>
 
+      {/* template artefacts the loader + FX pipeline expect */}
       <div className="landing-circle1"></div>
       <div className="landing-circle2"></div>
-      <div className="nav-fade"></div>
+      <div className="nav-fade" aria-hidden="true"></div>
     </>
   );
-};
-
-export default Navbar;
+}

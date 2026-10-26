@@ -1,285 +1,330 @@
-/* ===== Feranmi nav (ported from ferousco-dev/portfolio components/nav.tsx +
-   app/globals.css) ===== */
+/* =====================================================================
+   Navbar — literal port of github.com/Ferousco-dev/portfolio
+   components/nav.tsx + the nav-related rules in app/globals.css.
+   Every length/color/delay below is the exact Tailwind-expanded value
+   from that repo (h-14 = 56px, p-2 = 8px, h-10 = 40px, px-4 = 16px,
+   text-[14px], bg-ink #26221b, bg-paper #faf6ee, top-5 = 20px, etc).
+   Only class names are de-collided with the old template CSS.
+   ===================================================================== */
 :root {
-  --fInk: #26221b;
-  --fPaper: #faf6ee;
-  --fPaper70: rgba(250, 246, 238, 0.7);
-  --fPaper30: rgba(250, 246, 238, 0.3);
-  --fAccent: #1c4f7c;
+  --f-ink: #26221b;
+  --f-paper: #faf6ee;
+  --f-mail: rgba(250, 246, 238, 0.7);   /* text-paper/70 */
+  --f-rule: rgba(250, 246, 238, 0.3);   /* border-paper/30 */
+  --f-accent: #1c4f7c;
 }
 
-.f-goo-defs {
-  position: absolute;
-  height: 0;
-  width: 0;
-  overflow: hidden;
-}
-
-header,
+/* <header class="fixed inset-x-0 top-5 z-50 flex justify-center px-4"> */
 .header {
-  display: flex;
-  justify-content: center;
   position: fixed;
   inset-inline: 0;
   top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  margin-bottom: -100px;
-  padding: 0 16px;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
 }
 
-.f-nav {
+/* <svg aria-hidden="true" class="absolute h-0 w-0"> */
+.nav-svg-defs {
+  position: absolute;
+  height: 0;
+  width: 0;
+}
+
+/* <nav class="relative"> */
+.nav-mirror {
   position: relative;
 }
 
-/* ---- blob layer (goo-filtered, aria-hidden) ---- */
-.f-blob-layer {
+/* ==== blob layer ===================================================== */
+
+/* <div class="flex items-center" style="filter:url(#goo)"> */
+.nav-blobs {
   display: flex;
   align-items: center;
   filter: url(#goo);
 }
 
-.blob-case {
-  height: 56px;
+/* CASE: class="flex h-14 items-center rounded-full bg-ink p-2" */
+.case,
+.case-sm {
   display: flex;
+  height: 56px;
   align-items: center;
+  border-radius: 9999px;
+  background: var(--f-ink);
   padding: 8px;
-  border-radius: 999px;
-  background: var(--fInk);
   flex-shrink: 0;
 }
 
-.blob-logo {
-  height: 56px;
+/* logo blob: "nav-pop h-14 w-14", mobile menu blob copy */
+.blob-56 {
   width: 56px;
 }
 
-/* invisible ghost row sizes the links/CTA blobs exactly like Feranmi */
-.f-ghost-row {
-  display: flex;
-  align-items: center;
-  height: 40px;
+/* links/CTA case: same, plus hidden sm:flex */
+.case-sm {
+  padding: 8px 8px;
 }
 
-.f-ghost-link {
+/* ghost row inside links blob: "flex h-10 items-center" */
+.blob-ring-h10 {
   display: flex;
-  align-items: center;
   height: 40px;
-  padding: 0 16px;
+  align-items: center;
+}
+
+/* ITEM: class="flex h-10 items-center px-4 text-[14px] leading-none" */
+.item {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding-inline: 16px;
   font-size: 14px;
   line-height: 1;
-  color: transparent;
   white-space: nowrap;
 }
 
-.f-bridge {
-  height: 14px;
-  width: 20px;
-  margin: 0 -4px;
-  flex-shrink: 0;
-  background: var(--fInk);
+.text-transparent {
+  color: transparent;
 }
 
-/* ---- real content ---- */
-.f-real {
+/* BRIDGE: class="h-3.5 w-5 -mx-1 shrink-0 bg-ink" */
+.bridge {
+  height: 14px;
+  width: 20px;
+  margin-inline: -4px;
+  flex-shrink: 0;
+  background: var(--f-ink);
+}
+
+/* ==== real layer ===================================================== */
+
+/* <div class="absolute inset-0 flex items-center"> */
+.nav-over {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
 }
 
-.f-logo-slot {
+/* logo link: "flex h-14 w-14 items-center justify-center rounded-full
+   outline-none focus-visible:ring-2 focus-visible:ring-accent" */
+.real-logo {
+  display: flex;
   height: 56px;
   width: 56px;
-  flex-shrink: 0;
-  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: 9999px;
+  outline: none;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
-.f-logo-circle {
+.real-logo:focus-visible {
+  box-shadow: 0 0 0 2px var(--f-accent);
+}
+
+/* logo disc: "nav-fade d1 flex h-10 w-10 items-center justify-center
+   rounded-full bg-paper font-display text-lg leading-none text-ink" */
+.paper-circle {
+  display: flex;
   height: 40px;
   width: 40px;
-  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  background: var(--fPaper);
-  color: var(--fInk);
-  font-weight: 700;
+  border-radius: 9999px;
+  background: var(--f-paper);
+  color: var(--f-ink);
   font-size: 18px;
+  font-weight: 700;
   line-height: 1;
 }
 
-.f-dot {
-  color: var(--fAccent);
+.text-accent {
+  color: var(--f-accent);
 }
 
-.f-spacer {
+/* spacer between logo & links: "w-5 -mx-1" */
+.bridge-spacer {
   width: 20px;
-  margin: 0 -4px;
+  margin-inline: -4px;
   flex-shrink: 0;
 }
 
-.f-slot {
-  height: 56px;
+/* links wrapper: "hidden h-14 items-center p-2 sm:flex" */
+.real-slot {
   display: flex;
+  height: 56px;
   align-items: center;
   padding: 8px;
 }
 
-.f-ring {
-  border-radius: 999px;
-  border: 1px solid var(--fPaper30);
+/* RING: "rounded-full border border-paper/30" */
+.ring {
+  border-radius: 9999px;
+  border: 1px solid var(--f-rule);
 }
 
-.f-links {
-  display: flex;
-  align-items: center;
-  height: 40px;
+/* links list: "relative flex h-10 items-center overflow-hidden" */
+.nav-ul {
   position: relative;
+  display: flex;
+  height: 40px;
+  align-items: center;
   overflow: hidden;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.f-links-item {
+.li-z10 {
   position: relative;
   z-index: 10;
 }
 
-.f-links a {
-  display: flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
-  line-height: 1;
-  color: var(--fPaper70);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-
-.f-links a.is-hover {
-  color: var(--fInk);
-}
-
-/* the sliding paper pill */
-.f-pill {
+/* <li> pill: "absolute left-0 top-0 h-full rounded-full bg-paper
+   transition-[transform,width,opacity] duration-300 ease-out" */
+.hover-pill {
   position: absolute;
   left: 0;
   top: 0;
   height: 100%;
-  border-radius: 999px;
-  background: var(--fPaper);
-  opacity: 0;
-  z-index: 0;
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease-out;
+  border-radius: 9999px;
+  background: var(--f-paper);
+  transition: transform 0.3s ease-out, width 0.3s ease-out, opacity 0.3s ease-out;
 }
 
-.f-cta {
+@media (prefers-reduced-motion: reduce) {
+  .hover-pill {
+    transition: none;
+  }
+}
+
+.muted-paper {
+  color: var(--f-mail);
+}
+
+.hovered-ink {
+  color: var(--f-ink);
+}
+
+.link-color {
+  transition: color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-color {
+    transition: none;
+  }
+}
+
+/* CTA ring body: "nav-fade d6 flex h-10 items-center" */
+.cta-ring {
   display: flex;
+  height: 40px;
   align-items: center;
-  height: 38px;
-  padding: 0 16px;
-  color: var(--fPaper);
-  font-size: 14px;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
+}
+
+/* CTA link: "text-paper transition-opacity hover:opacity-75" */
+.paper-strong {
+  color: var(--f-paper);
   transition: opacity 0.2s ease;
 }
 
-.f-cta:hover {
+.paper-strong:hover {
   opacity: 0.75;
 }
 
-/* ---- burger (mobile) ---- */
-.f-burger {
+/* ==== burger (mobile) ================================================ */
+
+/* Feranmi's button: "flex h-14 w-14 items-center justify-center
+   rounded-full sm:hidden" */
+.burger {
+  display: flex;
   height: 56px;
   width: 56px;
-  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
 }
 
-.f-burger-bars {
+/* "relative block h-3 w-[18px]" */
+.burger-bars {
   position: relative;
   display: block;
   height: 12px;
   width: 18px;
 }
 
-.f-bar {
+/* .bar / .bar-1..3 — exact values from Feranmi globals.css */
+.bar {
   position: absolute;
   left: 0;
   height: 1.5px;
   border-radius: 1px;
-  background: var(--fPaper);
+  background: var(--f-paper);
   transition:
-    width 0.4s cubic-bezier(0.65, 0, 0.35, 1),
-    transform 0.4s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.16s linear;
+    width 400ms cubic-bezier(0.65, 0, 0.35, 1),
+    transform 400ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 160ms linear;
 }
 
-.f-bar-1 {
-  top: 0;
-  width: 18px;
-}
-.f-bar-2 {
-  top: 5.25px;
-  width: 11px;
-}
-.f-bar-3 {
-  top: 10.5px;
-  width: 14px;
-}
+.bar-1 { top: 0; width: 18px; }
+.bar-2 { top: 5.25px; width: 11px; }
+.bar-3 { top: 10.5px; width: 14px; }
 
-.f-nav[data-open="true"] .f-bar-1 {
+[data-open="true"] .bar-1 {
   width: 18px;
   transform: translateY(5.25px) rotate(45deg);
 }
 
-.f-nav[data-open="true"] .f-bar-2 {
+[data-open="true"] .bar-2 {
   width: 18px;
   opacity: 0;
 }
 
-.f-nav[data-open="true"] .f-bar-3 {
+[data-open="true"] .bar-3 {
   width: 18px;
   transform: translateY(-5.25px) rotate(-45deg);
 }
 
-/* ---- mobile menu panel ---- */
-.f-mobile-menu {
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+
+/* ==== mobile menu ==================================================== */
+
+/* "absolute inset-x-0 top-16 grid overflow-hidden rounded-3xl bg-ink
+   transition-[grid-template-rows] duration-300 ease-out sm:hidden" */
+.mobile-menu {
   position: absolute;
   inset-inline: 0;
   top: 64px;
   display: grid;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--fInk);
+  background: var(--f-ink);
   transition: grid-template-rows 0.3s ease-out;
 }
 
-.f-mobile-inner {
-  min-height: 0;
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu {
+    transition: none;
+  }
 }
 
-.f-mobile-list {
+/* inner: "min-h-0"; list: "flex flex-col gap-4 px-6 py-5" */
+.mobile-list {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -288,97 +333,71 @@ header,
   margin: 0;
 }
 
-.f-mobile-list a {
+/* items "text-sm text-paper/70" */
+.mobile-list a {
   font-size: 14px;
-  color: var(--fPaper70);
+  color: var(--f-mail);
   text-decoration: none;
 }
 
-.f-mobile-list a.is-strong {
-  color: var(--fPaper);
+/* ==== intro animations — exact keyframes/delays from Feranmi ========= */
+
+@keyframes nav-pop {
+  from { transform: scale(0.2); }
+  to   { transform: scale(1); }
 }
 
-/* ---- intro animations (exact values from Feranmi's globals.css) ---- */
+@keyframes nav-extend {
+  from { transform: scaleX(0.02); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes nfade {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* .nav-pop */
 .nav-pop {
   animation: nav-pop 620ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
 }
 
-.blob-extend {
+/* .nav-extend */
+.nav-extend {
   transform-origin: left center;
   animation: nav-extend 680ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
 }
 
-.nav-fade {
-  animation: nav-fade 420ms ease-out backwards;
+/* aliased .nav-fade (Landing.css already claims that class) */
+.fade-in {
+  animation: nfade 420ms ease-out backwards;
 }
 
-.d1 {
-  animation-delay: 160ms;
-}
-.d2 {
-  animation-delay: 220ms;
-}
-.d3 {
-  animation-delay: 420ms;
-}
-.d4 {
-  animation-delay: 470ms;
-}
-.d5 {
-  animation-delay: 700ms;
-}
-.d6 {
-  animation-delay: 820ms;
-}
-
-@keyframes nav-pop {
-  from {
-    transform: scale(0.2);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes nav-extend {
-  from {
-    transform: scaleX(0.02);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes nav-fade {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+.d1 { animation-delay: 160ms; }
+.d2 { animation-delay: 220ms; }
+.d3 { animation-delay: 420ms; }
+.d4 { animation-delay: 470ms; }
+.d5 { animation-delay: 700ms; }
+.d6 { animation-delay: 820ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .nav-pop,
-  .blob-extend,
-  .nav-fade,
-  .f-bar {
+  .nav-extend,
+  .fade-in {
     animation: none;
-    transition: none;
   }
 }
 
-/* ---- responsive visibility mirrors Feranmi's sm: breakpoint ---- */
+/* ==== responsive: mirrors Feranmi's sm:/hidden sm:flex/etc =========== */
 @media only screen and (min-width: 641px) {
-  .only-sm {
-    display: none;
-  }
+  .only-sm { display: none; }
 }
 
 @media only screen and (max-width: 640px) {
-  .none-sm {
+  .dual-only,
+  .case-sm,
+  .bridge,
+  .bridge-spacer {
     display: none;
   }
 }
