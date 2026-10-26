@@ -107,7 +107,7 @@
 
 .character-model {
   height: 80%;
-  height: 80vh;
+  height: 62vh;
   position: absolute;
   max-width: 1920px;
   max-height: 1080px;
@@ -317,7 +317,7 @@ h2.landing-info-h2 {
 
 @media screen and (min-width: 768px) {
   .character-model {
-    height: 80vh;
+    height: 65vh;
   }
 
   .landing-intro h2 {
@@ -345,7 +345,7 @@ h2.landing-info-h2 {
 
 @media screen and (min-width: 1025px) {
   .character-model {
-    height: 100vh;
+    height: 78vh;
     bottom: 0;
     z-index: 11;
     position: fixed;
