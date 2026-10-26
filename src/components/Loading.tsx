@@ -46,7 +46,9 @@ const Loading = ({ percent }: { percent: number }) => {
     <>
       <div className="loading-header">
         <a href="/#" className="loader-title" data-cursor="disable">
-          AM
+          Ø<span className="f-dot" style={{ color: "var(--accentColor)" }}>
+            .
+          </span>
         </a>
         <div className={`loaderGame ${clicked && "loader-out"}`}>
           <div className="loaderGame-container">
@@ -95,22 +97,13 @@ export default Loading;
 export const setProgress = (setLoading: (value: number) => void) => {
   let percent: number = 0;
 
+  // Fake-but-fast ramp; `loaded()` cuts straight to 100 once
+  // the character has actually arrived.
   let interval = setInterval(() => {
-    if (percent <= 50) {
-      let rand = Math.round(Math.random() * 5);
-      percent = percent + rand;
-      setLoading(percent);
-    } else {
-      clearInterval(interval);
-      interval = setInterval(() => {
-        percent = percent + Math.round(Math.random());
-        setLoading(percent);
-        if (percent > 91) {
-          clearInterval(interval);
-        }
-      }, 2000);
-    }
-  }, 100);
+    percent = Math.min(91, percent + Math.round(Math.random() * 4));
+    setLoading(percent);
+    if (percent >= 91) clearInterval(interval);
+  }, 66);
 
   function clear() {
     clearInterval(interval);
@@ -128,7 +121,7 @@ export const setProgress = (setLoading: (value: number) => void) => {
           resolve(percent);
           clearInterval(interval);
         }
-      }, 2);
+      }, 40);
     });
   }
   return { loaded, percent, clear };

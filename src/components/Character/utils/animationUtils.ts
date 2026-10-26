@@ -5,14 +5,16 @@ import { eyebrowBoneNames, typingBoneNames } from "../../../data/boneData";
 const setAnimations = (gltf: GLTF) => {
   let character = gltf.scene;
   let mixer = new THREE.AnimationMixer(character);
+  // Any available skill clips loop quietly in the background like idle bob.
+  const idleClip =
+    THREE.AnimationClip.findByName(gltf.animations, "idle") ||
+    THREE.AnimationClip.findByName(gltf.animations, "Idle") ||
+    THREE.AnimationClip.findByName(gltf.animations, "introAnimation");
+  if (idleClip) {
+    const idleAction = mixer.clipAction(idleClip);
+    idleAction.play();
+  }
   if (gltf.animations) {
-    const introClip = gltf.animations.find(
-      (clip) => clip.name === "introAnimation"
-    );
-    const introAction = mixer.clipAction(introClip!);
-    introAction.setLoop(THREE.LoopOnce, 1);
-    introAction.clampWhenFinished = true;
-    introAction.play();
     const clipNames = ["key1", "key2", "key5", "key6"];
     clipNames.forEach((name) => {
       const clip = THREE.AnimationClip.findByName(gltf.animations, name);
@@ -33,24 +35,28 @@ const setAnimations = (gltf: GLTF) => {
     }
   }
   function startIntro() {
-    const introClip = gltf.animations.find(
-      (clip) => clip.name === "introAnimation"
-    );
+    const introClip =
+      THREE.AnimationClip.findByName(gltf.animations, "introAnimation") ||
+      THREE.AnimationClip.findByName(gltf.animations, "Idle") ||
+      THREE.AnimationClip.findByName(gltf.animations, "idle");
+    if (!introClip) return;
     const introAction = mixer.clipAction(introClip!);
     introAction.clampWhenFinished = true;
     introAction.reset().play();
     setTimeout(() => {
       const blink = gltf.animations.find((clip) => clip.name === "Blink");
-      mixer.clipAction(blink!).play().fadeIn(0.5);
+      if (blink) {
+        mixer.clipAction(blink).play().fadeIn(0.5);
+      }
     }, 2500);
   }
   function hover(gltf: GLTF, hoverDiv: HTMLDivElement) {
-    let eyeBrowUpAction = createBoneAction(
-      gltf,
-      mixer,
-      "browup",
-      eyebrowBoneNames
-    );
+    // "browup" is the template's original clip name; fall back to a nod /
+    // agree gesture with full-body tracks if the bone-filtered version is empty.
+    let eyeBrowUpAction =
+      createBoneAction(gltf, mixer, "browup", eyebrowBoneNames) ||
+      createBoneAction(gltf, mixer, "agree", eyebrowBoneNames) ||
+      null;
     let isHovering = false;
     if (eyeBrowUpAction) {
       eyeBrowUpAction.setLoop(THREE.LoopOnce, 1);
@@ -91,13 +97,14 @@ const createBoneAction = (
 ): THREE.AnimationAction | null => {
   const AnimationClip = THREE.AnimationClip.findByName(gltf.animations, clip);
   if (!AnimationClip) {
-    console.error(`Animation "${clip}" not found in GLTF file.`);
     return null;
   }
 
   const filteredClip = filterAnimationTracks(AnimationClip, boneNames);
 
-  return mixer.clipAction(filteredClip);
+  // If the bone filter threw everything away (different rig naming),
+  // use the full clip with whatever bones it does have.
+  return mixer.clipAction(filteredClip.tracks.length > 0 ? filteredClip : AnimationClip);
 };
 
 const filterAnimationTracks = (

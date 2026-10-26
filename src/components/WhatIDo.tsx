@@ -87,20 +87,20 @@ const WhatIDo = () => {
             <div className="what-corner"></div>
 
             <div className="what-content-in">
-              <h3>AI & AUTOMATION</h3>
-              <h4>Workflow Intelligence for Organizations</h4>
+              <h3>WEBSITES THAT WATCH WEIGHT</h3>
+              <h4>Fast, Responsive, Bloat-Free</h4>
               <p>
-                AI specialist helping organizations automate workflows—internal ops
-                and customer-facing—so teams ship faster with less manual work.
+                Sites that hit 90+ Lighthouse without bloat — seen as a
+                competitive edge, not a checkbox.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">LLMs &amp; agents</div>
-                <div className="what-tags">Workflow design</div>
-                <div className="what-tags">RAG &amp; retrieval</div>
-                <div className="what-tags">Evals &amp; guardrails</div>
-                <div className="what-tags">Integrations</div>
-                <div className="what-tags">Product strategy</div>
+                <div className="what-tags">JavaScript / TypeScript</div>
+                <div className="what-tags">Next.js</div>
+                <div className="what-tags">Tailwind</div>
+                <div className="what-tags">Node</div>
+                <div className="what-tags">Performance tuning</div>
+                <div className="what-tags">Ship weekly</div>
               </div>
               <div className="what-arrow"></div>
             </div>
@@ -124,21 +124,21 @@ const WhatIDo = () => {
             </div>
             <div className="what-corner"></div>
             <div className="what-content-in">
-              <h3>BUILD &amp; SCALE</h3>
-              <h4>Shipping AI in Production</h4>
+              <h3>BUILD &amp; INTEGRATE</h3>
+              <h4>Practical AI, Real Workflows</h4>
               <p>
-                I build the systems behind it: APIs, data, voice/real-time, and
-                full-stack products—production-ready, not slide decks.
+                LLM features that earn their place by saving time or removing a
+                step the user feels — real workflows, not demos. Small slices,
+                shipped, so progress is visible every week.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">Node.js</div>
-                <div className="what-tags">Python</div>
-                <div className="what-tags">REST &amp; real-time APIs</div>
-                <div className="what-tags">PostgreSQL</div>
-                <div className="what-tags">MongoDB</div>
-                <div className="what-tags">React</div>
-                <div className="what-tags">Cloud &amp; infra</div>
+                <div className="what-tags">LLM integrations</div>
+                <div className="what-tags">Groq</div>
+                <div className="what-tags">PHP</div>
+                <div className="what-tags">APIs</div>
+                <div className="what-tags">CLI tools</div>
+                <div className="what-tags">Idea → prod</div>
               </div>
               <div className="what-arrow"></div>
             </div>

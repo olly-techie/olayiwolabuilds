@@ -5,32 +5,46 @@ import { MdArrowBack, MdArrowForward } from "react-icons/md";
 
 const projects = [
   {
-    title: "CallHQ",
-    category: "Voice AI Calling Platform",
-    tools: "Voice AI, Calling Automation, CRM Integrations",
-    image: "/images/callhq.png",
-    link: "https://callhq.ai",
+    title: "AqiNode",
+    category: "Startup · Practical AI Platform",
+    tools: "LLM Integrations, AI Experimentation, Productization",
+    image: "/images/aqinode.png",
+    link: "https://aqinode.click",
   },
   {
-    title: "Whatsapp Automation",
-    category: "WABA Application",
-    tools: "WhatsApp Business API, Workflow Automation, Notifications",
-    image: "/images/whatsapp.png",
-    link: "https://whatsapp.callhq.ai",
+    title: "Auracle",
+    category: "Tools · AI",
+    tools: "AI-Powered Hub, Instant Tool Access, Conversation",
+    image: "/images/auracle.png",
+    link: "https://auracle-ai.vercel.app",
   },
   {
-    title: "Broki",
-    category: "Real Estate Platform for FnB Industry",
-    tools: "Property Discovery, Lead Management, Marketplace Workflows",
-    image: "/images/broki.png",
-    link: "https://broki.in",
+    title: "Vibe Checker",
+    category: "Analytics",
+    tools: "AI Output Quality, Human-Led Detection, Analysis",
+    image: "/images/vibechecker.png",
+    link: "https://vibechecker-web.vercel.app",
   },
   {
-    title: "Orrdr.com",
-    category: "Ecommerce Platform and Mobile App",
-    tools: "Ecommerce, Mobile Experience, Order Management",
-    image: "/images/orrdr.png",
-    link: "https://orrdr.com",
+    title: "LANShare",
+    category: "Web · File Sharing",
+    tools: "Node.js, Local WiFi, Link & QR Transfer",
+    image: "/images/lanshare.png",
+    link: "https://github.com/olly-techie/lanshare",
+  },
+  {
+    title: "Lyrics-TUI",
+    category: "CLI · Music",
+    tools: "Python, TUI, Synced LRC Lyrics from LRCLIB",
+    image: "/images/lyrics-tui.png",
+    link: "https://github.com/olly-techie/lyrics-tui",
+  },
+  {
+    title: "Syncro",
+    category: "Tools · Screen Mirroring",
+    tools: "Wireless scrcpy Mirroring, Shell Script",
+    image: "/images/syncro.png",
+    link: "https://github.com/olly-techie/syncro",
   },
 ];
 
@@ -64,7 +78,7 @@ const Work = () => {
     <div className="work-section" id="work">
       <div className="work-container section-container">
         <h2>
-          My <span>Work</span>
+          Selected <span>Work</span>
         </h2>
 
         <div className="carousel-wrapper">

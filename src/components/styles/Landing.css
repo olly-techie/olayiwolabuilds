@@ -151,6 +151,27 @@
   opacity: 0;
 }
 
+@keyframes backlight {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 100%) scale(1.4);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate(-50%, 55%) scale(1.4);
+  }
+}
+
+.character-model .character-img {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  z-index: 2;
+}
+
 .character-model canvas {
   position: relative;
   pointer-events: none;

@@ -1,83 +1,384 @@
+/* ===== Feranmi nav (ported from ferousco-dev/portfolio components/nav.tsx +
+   app/globals.css) ===== */
+:root {
+  --fInk: #26221b;
+  --fPaper: #faf6ee;
+  --fPaper70: rgba(250, 246, 238, 0.7);
+  --fPaper30: rgba(250, 246, 238, 0.3);
+  --fAccent: #1c4f7c;
+}
+
+.f-goo-defs {
+  position: absolute;
+  height: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+header,
 .header {
   display: flex;
-  max-width: var(--cMaxWidth);
-  width: var(--cWidth);
-  justify-content: space-between;
-  padding: 20px 0px;
-  margin-bottom: -100px;
-  box-sizing: border-box;
+  justify-content: center;
   position: fixed;
+  inset-inline: 0;
+  top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  top: 0;
   z-index: 9999;
+  margin-bottom: -100px;
+  padding: 0 16px;
 }
-.header ul {
-  font-size: 12px;
+
+.f-nav {
+  position: relative;
+}
+
+/* ---- blob layer (goo-filtered, aria-hidden) ---- */
+.f-blob-layer {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  filter: url(#goo);
+}
+
+.blob-case {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-radius: 999px;
+  background: var(--fInk);
+  flex-shrink: 0;
+}
+
+.blob-logo {
+  height: 56px;
+  width: 56px;
+}
+
+/* invisible ghost row sizes the links/CTA blobs exactly like Feranmi */
+.f-ghost-row {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.f-ghost-link {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1;
+  color: transparent;
+  white-space: nowrap;
+}
+
+.f-bridge {
+  height: 14px;
+  width: 20px;
+  margin: 0 -4px;
+  flex-shrink: 0;
+  background: var(--fInk);
+}
+
+/* ---- real content ---- */
+.f-real {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+
+.f-logo-slot {
+  height: 56px;
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.f-logo-circle {
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--fPaper);
+  color: var(--fInk);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.f-dot {
+  color: var(--fAccent);
+}
+
+.f-spacer {
+  width: 20px;
+  margin: 0 -4px;
+  flex-shrink: 0;
+}
+
+.f-slot {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+}
+
+.f-ring {
+  border-radius: 999px;
+  border: 1px solid var(--fPaper30);
+}
+
+.f-links {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  position: relative;
+  overflow: hidden;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
-  column-gap: 40px;
-  row-gap: 8px;
-  align-items: end;
 }
-.header ul li {
-  margin-left: 0px;
-  letter-spacing: 1px;
-  color: #ccc;
-  font-weight: 600;
-  cursor: pointer;
+
+.f-links-item {
+  position: relative;
+  z-index: 10;
 }
-.navbar-connect {
-  position: absolute;
-  display: none;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 15px;
-  letter-spacing: 1px;
-  font-weight: 500;
-}
-.navbar-title {
-  font-weight: 700;
+
+.f-links a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
   font-size: 14px;
-  letter-spacing: 0.2px;
+  line-height: 1;
+  color: var(--fPaper70);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
-@media only screen and (min-width: 500px) {
-  .header {
-    padding: 20px 0px;
+
+.f-links a.is-hover {
+  color: var(--fInk);
+}
+
+/* the sliding paper pill */
+.f-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fPaper);
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease-out;
+}
+
+.f-cta {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  color: var(--fPaper);
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.f-cta:hover {
+  opacity: 0.75;
+}
+
+/* ---- burger (mobile) ---- */
+.f-burger {
+  height: 56px;
+  width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.f-burger-bars {
+  position: relative;
+  display: block;
+  height: 12px;
+  width: 18px;
+}
+
+.f-bar {
+  position: absolute;
+  left: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--fPaper);
+  transition:
+    width 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.16s linear;
+}
+
+.f-bar-1 {
+  top: 0;
+  width: 18px;
+}
+.f-bar-2 {
+  top: 5.25px;
+  width: 11px;
+}
+.f-bar-3 {
+  top: 10.5px;
+  width: 14px;
+}
+
+.f-nav[data-open="true"] .f-bar-1 {
+  width: 18px;
+  transform: translateY(5.25px) rotate(45deg);
+}
+
+.f-nav[data-open="true"] .f-bar-2 {
+  width: 18px;
+  opacity: 0;
+}
+
+.f-nav[data-open="true"] .f-bar-3 {
+  width: 18px;
+  transform: translateY(-5.25px) rotate(-45deg);
+}
+
+/* ---- mobile menu panel ---- */
+.f-mobile-menu {
+  position: absolute;
+  inset-inline: 0;
+  top: 64px;
+  display: grid;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--fInk);
+  transition: grid-template-rows 0.3s ease-out;
+}
+
+.f-mobile-inner {
+  min-height: 0;
+}
+
+.f-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  list-style: none;
+  margin: 0;
+}
+
+.f-mobile-list a {
+  font-size: 14px;
+  color: var(--fPaper70);
+  text-decoration: none;
+}
+
+.f-mobile-list a.is-strong {
+  color: var(--fPaper);
+}
+
+/* ---- intro animations (exact values from Feranmi's globals.css) ---- */
+.nav-pop {
+  animation: nav-pop 620ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+
+.blob-extend {
+  transform-origin: left center;
+  animation: nav-extend 680ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+.nav-fade {
+  animation: nav-fade 420ms ease-out backwards;
+}
+
+.d1 {
+  animation-delay: 160ms;
+}
+.d2 {
+  animation-delay: 220ms;
+}
+.d3 {
+  animation-delay: 420ms;
+}
+.d4 {
+  animation-delay: 470ms;
+}
+.d5 {
+  animation-delay: 700ms;
+}
+.d6 {
+  animation-delay: 820ms;
+}
+
+@keyframes nav-pop {
+  from {
+    transform: scale(0.2);
   }
-  .header ul {
-    flex-direction: row;
-    align-items: center;
-    font-size: 14px;
-  }
-  .header ul li {
-    color: #eae5ec;
-  }
-  .navbar-title {
-    font-size: 16px;
+  to {
+    transform: scale(1);
   }
 }
-@media only screen and (min-width: 900px) {
-  .navbar-connect {
-    display: block;
+
+@keyframes nav-extend {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
-@media only screen and (min-width: 1200px) {
-  .header {
-    padding: 35px 0px;
+
+@keyframes nav-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
   }
-  .header ul {
-    column-gap: 80px;
-    font-size: 16px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  .navbar-connect {
-    font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pop,
+  .blob-extend,
+  .nav-fade,
+  .f-bar {
+    animation: none;
+    transition: none;
   }
-  .navbar-title {
-    font-size: 18px;
+}
+
+/* ---- responsive visibility mirrors Feranmi's sm: breakpoint ---- */
+@media only screen and (min-width: 641px) {
+  .only-sm {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .none-sm {
+    display: none;
   }
 }

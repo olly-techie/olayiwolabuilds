@@ -1,8 +1,8 @@
 import {
   FaGithub,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube,
+  FaWhatsapp,
+  FaXTwitter,
+  FaFacebookF,
 } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
@@ -61,7 +61,7 @@ const SocialIcons = () => {
       <div className="social-icons" data-cursor="icons" id="social">
         <span>
           <a
-            href="https://github.com/akashrmalhotra"
+            href="https://github.com/olly-techie"
             target="_blank"
             rel="noreferrer"
           >
@@ -70,35 +70,35 @@ const SocialIcons = () => {
         </span>
         <span>
           <a
-            href="https://www.linkedin.com/in/akashrmalhotra/"
+            href="https://x.com/devollycodes"
             target="_blank"
             rel="noreferrer"
           >
-            <FaLinkedinIn />
+            <FaXTwitter />
           </a>
         </span>
         <span>
           <a
-            href="https://www.youtube.com/@Leftbraincoder"
+            href="https://wa.me/2348083938484"
             target="_blank"
             rel="noreferrer"
           >
-            <FaYoutube />
+            <FaWhatsapp />
           </a>
         </span>
         <span>
           <a
-            href="https://www.instagram.com/leftbraincoder/"
+            href="https://www.facebook.com/olly09123"
             target="_blank"
             rel="noreferrer"
           >
-            <FaInstagram />
+            <FaFacebookF />
           </a>
         </span>
       </div>
       <a
         className="resume-button"
-        href="/Akash_Malhotra.pdf"
+        href="/olayiwola-abdullah_CV.pdf"
         target="_blank"
         rel="noreferrer"
       >

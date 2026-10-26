@@ -4,7 +4,9 @@ import { gsap } from "gsap";
 
 const setLighting = (scene: THREE.Scene) => {
   const directionalLight = new THREE.DirectionalLight(0x5eead4, 0);
-  directionalLight.intensity = 0;
+  // Baseline so the character isn't pitch black before/without the intro
+  // light ramp (the dramatic fade-in still happens via turnOnLights).
+  directionalLight.intensity = 0.35;
   directionalLight.position.set(-0.47, -0.32, -1);
   directionalLight.castShadow = true;
   directionalLight.shadow.mapSize.width = 1024;

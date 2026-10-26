@@ -6,11 +6,20 @@ const About = () => {
       <div className="about-me">
         <h3 className="title">About Me</h3>
         <p className="para">
-          I am currently co-founder of CallHQ.ai, building real-time voice AI for
-          businesses. I am a technologist at heart with strong business judgment—
-          I enjoy going from product strategy to hands-on engineering. My background
-          spans leadership at Adobe, founding Broki and CallHQ, and shipping
-          full-stack products end to end.
+          I build things people actually enjoy using. Smooth interfaces, smart
+          assistants that stay out of the way — I care about why the code exists,
+          not just that it runs. 5 shipped products, from fast websites to
+          practical AI. Right now I'm building{" "}
+          <a
+            href="https://aqinode.click"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}
+          >
+            AqiNode
+          </a>{" "}
+          — a platform for testing AI ideas in production and turning them into
+          useful products.
         </p>
       </div>
     </div>
