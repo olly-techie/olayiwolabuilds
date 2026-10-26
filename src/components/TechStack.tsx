@@ -21,6 +21,11 @@ const imageUrls = [
   "/images/react2.webp",
   "/images/next2.webp",
   "/images/node2.webp",
+  "/images/go.webp",
+  "/images/bash.webp",
+  "/images/git.webp",
+  "/images/css3.webp",
+  "/images/github.webp",
 ];
 const textures = imageUrls.map((url) => textureLoader.load(url));
 
