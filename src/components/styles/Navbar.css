@@ -322,9 +322,13 @@
   }
 }
 
-/* inner: "min-h-0"; list: "flex flex-col gap-4 px-6 py-5" */
-.mobile-list {
+/* inner: "min-h-0" — the row cannot collapse without it */
+.mobile-menu-inner {
   min-height: 0;
+}
+
+/* list: "flex flex-col gap-4 px-6 py-5" */
+.mobile-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -391,6 +395,7 @@
 /* ==== responsive: mirrors Feranmi's sm:/hidden sm:flex/etc =========== */
 @media only screen and (min-width: 641px) {
   .only-sm { display: none; }
+  .mobile-menu { display: none; }
 }
 
 @media only screen and (max-width: 640px) {

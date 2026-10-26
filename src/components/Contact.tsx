@@ -40,7 +40,7 @@ const Contact = () => {
               GitHub <MdArrowOutward />
             </a>
             <a
-              href="https://x.com/devollycodes"
+              href="https://x.com/olayiwolabuilds"
               target="_blank"
               rel="noreferrer"
               data-cursor="disable"

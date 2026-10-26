@@ -205,7 +205,7 @@ export default function Navbar() {
             className="mobile-menu"
             style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
           >
-            <div>
+            <div className="mobile-menu-inner">
               <ul className="mobile-list">
                 {links.map((link) => (
                   <li key={link.href}>

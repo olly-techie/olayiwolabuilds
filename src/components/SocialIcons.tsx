@@ -70,7 +70,7 @@ const SocialIcons = () => {
         </span>
         <span>
           <a
-            href="https://x.com/devollycodes"
+            href="https://x.com/olayiwolabuilds"
             target="_blank"
             rel="noreferrer"
           >

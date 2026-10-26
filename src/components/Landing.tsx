@@ -7,9 +7,9 @@ const Landing = ({ children }: PropsWithChildren) => {
       <div className="landing-section" id="landingDiv">
         <div className="landing-container">
           <div className="landing-intro">
-            <h2>Friends call me</h2>
+            <h2>I'm</h2>
             <h1>
-              ØLLY
+              ØLAYIWOLA
               <br />
               <span>ABDULLAH</span>
             </h1>
