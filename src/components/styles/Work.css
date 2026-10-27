@@ -47,7 +47,7 @@
 
 .carousel-track {
   display: flex;
-  /* transform is driven by GSAP ScrollTrigger (scrub) — no CSS transition,
+  /* transform is driven by GSAP ScrollTrigger (scrub), so no CSS transition,
      it would fight the scrub */
   will-change: transform;
 }

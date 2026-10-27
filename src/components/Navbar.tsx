@@ -2,6 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import {
+  LuBriefcaseBusiness,
+  LuFileText,
+  LuHouse,
+  LuMail,
+  LuUserRound,
+} from "react-icons/lu";
 import "./styles/Navbar.css";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
@@ -9,11 +16,12 @@ export let smoother: ScrollSmoother;
 let smootherInstance: ScrollSmoother | undefined;
 
 // Feranmi's nav.tsx links, swapped for Olly's sections
+// Icon-only on desktop (aria-label keeps the name), icon + label on mobile
 const links = [
-  { href: "#landingDiv", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#work", label: "Work" },
-  { href: "/olayiwola-abdullah_CV.pdf", label: "Resume" },
+  { href: "#landingDiv", label: "Home", Icon: LuHouse },
+  { href: "#about", label: "About", Icon: LuUserRound },
+  { href: "#work", label: "Work", Icon: LuBriefcaseBusiness },
+  { href: "/olayiwola-abdullah_CV.pdf", label: "Resume", Icon: LuFileText },
 ];
 const SMOOTH_LINK_SELECTOR = ".header ul a, .header a[data-href]";
 
@@ -59,7 +67,7 @@ export default function Navbar() {
     }
 
     // site-specific: this template uses a GSAP smoother wrapper, so section
-    // links smooth-scroll via it. Feranmi's site has no wrapper — his native
+    // links smooth-scroll via it. Feranmi's site has no wrapper, so his native
     // anchor jumps are the equivalent. Resume PDF passes straight through.
     const bound: Array<{ el: Element; fn: (e: Event) => void }> = [];
     document.querySelectorAll(SMOOTH_LINK_SELECTOR).forEach((elem) => {
@@ -100,7 +108,7 @@ export default function Navbar() {
         </svg>
 
         <nav aria-label="Main" data-open={open} className="nav-mirror">
-          {/* blob layer, goo-filtered, aria-hidden — same as Feranmi */}
+          {/* blob layer, goo-filtered, aria-hidden, same as Feranmi */}
           <div aria-hidden="true" className="nav-blobs">
             <div className="case nav-pop blob-56"></div>
             <div className="bridge nav-extend d1"></div>
@@ -109,7 +117,7 @@ export default function Navbar() {
               <div className="blob-ring-h10">
                 {links.map((link) => (
                   <span key={link.href} className="item text-transparent">
-                    {link.label}
+                    <link.Icon className="nav-icon" aria-hidden="true" />
                   </span>
                 ))}
               </div>
@@ -163,6 +171,8 @@ export default function Navbar() {
                         itemsRef.current[i] = el;
                       }}
                       href={link.href}
+                      aria-label={link.label}
+                      title={link.label}
                       onMouseEnter={() => setHovered(i)}
                       onFocus={() => setHovered(i)}
                       onBlur={() => setHovered(null)}
@@ -171,7 +181,7 @@ export default function Navbar() {
                         ? { target: "_blank", rel: "noopener" }
                         : {})}
                     >
-                      {link.label}
+                      <link.Icon className="nav-icon" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -221,8 +231,12 @@ export default function Navbar() {
                       href={link.href}
                       onClick={() => setOpen(false)}
                       tabIndex={open ? 0 : -1}
+                      {...(link.href.endsWith(".pdf")
+                        ? { target: "_blank", rel: "noopener" }
+                        : {})}
                     >
-                      {link.label}
+                      <link.Icon className="nav-icon" aria-hidden="true" />
+                      <span>{link.label}</span>
                     </a>
                   </li>
                 ))}
@@ -233,7 +247,8 @@ export default function Navbar() {
                     tabIndex={open ? 0 : -1}
                     className="paper-strong mobile-a"
                   >
-                    Contact
+                    <LuMail className="nav-icon" aria-hidden="true" />
+                    <span>Contact</span>
                   </a>
                 </li>
               </ul>

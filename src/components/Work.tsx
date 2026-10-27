@@ -10,45 +10,45 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 const projects = [
   {
     title: "Aqinode",
-    category: "Startup · Practical AI Platform",
-    tools: "LLM Integrations, AI Experimentation, Productization",
+    category: "Startup · Practical AI",
+    tools: "LLM integrations, AI experiments, shipping useful products",
     image: "/images/aqinode.png",
-    link: "https://aqinode.click",
+    link: "https://aqinode.com.ng",
   },
   {
-    title: "Auracle",
-    category: "Tools · AI",
-    tools: "AI-Powered Hub, Instant Tool Access, Conversation",
-    image: "/images/auracle.png",
-    link: "https://auracle-ai.vercel.app",
-  },
-  {
-    title: "Vibe Checker",
-    category: "Analytics",
-    tools: "AI Output Quality, Human-Led Detection, Analysis",
-    image: "/images/vibechecker.png",
-    link: "https://vibechecker-web.vercel.app",
+    title: "Kayla",
+    category: "AI · Voice Assistant",
+    tools: "Realtime speech, local memory, desktop control",
+    image: "/images/kayla.png",
+    link: "https://github.com/olly-techie/kayla-the-assistant",
   },
   {
     title: "LANShare",
     category: "Web · File Sharing",
-    tools: "Node.js, Local WiFi, Link & QR Transfer",
+    tools: "Node.js, local WiFi, link and QR transfers",
     image: "/images/lanshare.png",
     link: "https://github.com/olly-techie/lanshare",
   },
   {
     title: "Lyrics-TUI",
     category: "CLI · Music",
-    tools: "Python, TUI, Synced LRC Lyrics from LRCLIB",
+    tools: "Python, terminal UI, synced LRC lyrics from LRCLIB",
     image: "/images/lyrics-tui.png",
     link: "https://github.com/olly-techie/lyrics-tui",
   },
   {
     title: "Syncro",
     category: "Tools · Screen Mirroring",
-    tools: "Wireless scrcpy Mirroring, Shell Script",
+    tools: "Wireless scrcpy mirroring, one shell script",
     image: "/images/syncro.png",
     link: "https://github.com/olly-techie/syncro",
+  },
+  {
+    title: "Vibe Checker",
+    category: "Analytics",
+    tools: "Checks AI output quality with a human in the loop",
+    image: "/images/vibechecker.png",
+    link: "https://vibechecker-web.vercel.app",
   },
 ];
 
@@ -74,7 +74,7 @@ const Work = () => {
   // is registered through gsap.matchMedia so it is created/destroyed whenever
   // the viewport crosses the desktop breakpoint.
   //
-  // Mobile/tablet: no pin, no scrub — the arrows/dots animate the track
+  // Mobile/tablet: no pin, no scrub. The arrows/dots animate the track
   // directly, and the setup below just restores the slide the user was on when
   // resizing from desktop.
   useEffect(() => {

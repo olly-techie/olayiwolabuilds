@@ -78,10 +78,13 @@ export function setCharTimeline() {
   tl2
     .to(".about-section", { y: "30%", duration: 6 }, 0)
     .to(".about-section", { opacity: 0, delay: 3, duration: 2 }, 0)
+    // immediateRender is off so the load state keeps the CSS -50% centring.
+    // Without it the from-value (x: -12%) is painted on mount, which shifts
+    // the portrait ~173px left of centre on a 1440 viewport.
     .fromTo(
       ".character-model",
       { pointerEvents: "inherit", x: "-12%" },
-      { pointerEvents: "none", x: "-5%", delay: 2, duration: 5 },
+      { pointerEvents: "none", x: "-5%", delay: 2, duration: 5, immediateRender: false },
       0
     )
     .fromTo(

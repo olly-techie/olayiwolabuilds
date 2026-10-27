@@ -16,7 +16,7 @@ const Contact = () => {
                 rel="noreferrer"
                 data-cursor="disable"
               >
-                WhatsApp — +234 808 393 8484
+                WhatsApp: +234 808 393 8484
               </a>
             </p>
             <p>
@@ -24,7 +24,7 @@ const Contact = () => {
                 href="mailto:ollyphel@gmail.com"
                 data-cursor="disable"
               >
-                Email — ollyphel@gmail.com
+                Email: ollyphel@gmail.com
               </a>
             </p>
           </div>

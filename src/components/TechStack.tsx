@@ -12,7 +12,7 @@ import {
 } from "@react-three/rapier";
 
 /** Keeps WebGL/env-map failures (flaky network, driver issues) from
-    unmounting the whole app — degrade to plain spheres, not a blank page. */
+    unmounting the whole app. Degrade to plain spheres, not a blank page. */
 class FancyEffectsBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -164,7 +164,7 @@ const TechStack = () => {
       if (!section) return;
       // Spheres wake up once the Work section reaches the viewport midpoint
       // and stay lively (rect.top only shrinks as you scroll down). Purely
-      // viewport-relative — the old code compared absolute scrollY against
+      // viewport-relative. The old code compared absolute scrollY against
       // a viewport-relative rect.top, which triggered by accident.
       const isDeepEnough = section.getBoundingClientRect().top <
         window.innerHeight / 2;
@@ -178,7 +178,7 @@ const TechStack = () => {
     };
   }, []);
 
-  // ?noloader: same QA skip as the loader — headless/SwiftShader environments
+  // ?noloader: same QA skip as the loader, headless/SwiftShader environments
   // crash on the physics canvas, and it isn't needed for layout QA.
   if (skip) return null;
 

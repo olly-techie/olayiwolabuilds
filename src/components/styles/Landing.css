@@ -163,7 +163,7 @@
 }
 
 /* Desktop: the character is fixed, so hide the whole slot once "What I Do" is
-   reached — otherwise its rim glow and soft lower gradient bleed over the
+   reached. Otherwise its rim glow and soft lower gradient bleed over the
    sections below it. */
 @media screen and (min-width: 1025px) {
   .character-stopped .character-model {

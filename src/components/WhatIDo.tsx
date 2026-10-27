@@ -91,7 +91,7 @@ const WhatIDo = () => {
               <h3>WEBSITES THAT WATCH WEIGHT</h3>
               <h4>Fast, Responsive, Bloat-Free</h4>
               <p>
-                Sites that hit 90+ Lighthouse without bloat — seen as a
+                Sites that hit 90+ Lighthouse without bloat. I treat that as a
                 competitive edge, not a checkbox.
               </p>
               <h5>Skillset & tools</h5>
@@ -131,8 +131,8 @@ const WhatIDo = () => {
               <h4>Practical AI, Real Workflows</h4>
               <p>
                 LLM features that earn their place by saving time or removing a
-                step the user feels — real workflows, not demos. Small slices,
-                shipped, so progress is visible every week.
+                step the user feels. Real workflows, not demos, shipped in small
+                slices so progress is visible every week.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">

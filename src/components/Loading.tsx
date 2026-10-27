@@ -12,7 +12,7 @@ const Loading = ({ percent }: { percent: number }) => {
   const [clicked, setClicked] = useState(false);
 
   // Once the percent hits 100, stage the loader out. Timers belong in an
-  // effect — previously this lived in the render body, queuing fresh
+  // effect. Previously this lived in the render body, queuing fresh
   // setTimeouts on every re-render after 100%.
   useEffect(() => {
     if (percent < 100) return;

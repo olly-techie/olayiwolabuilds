@@ -1,17 +1,17 @@
-# olayiwolabuilds — Portfolio
+# olayiwolabuilds Portfolio
 
-Single-page portfolio for **Olayiwola Abdullah** (olayiwolabuilds) — software
-engineer & AI product builder.
+Single-page portfolio for **Olayiwola Abdullah** (olayiwolabuilds), a software
+engineer and AI product builder.
 
 Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.com.ng)
 
 ## Stack
 
 - **React 18 + TypeScript + Vite**
-- **GSAP** — ScrollTrigger, ScrollSmoother and SplitText (bundled in the
+- **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + drei + rapier + postprocessing** — the tech-sphere
+- **@react-three/fiber + drei + rapier + postprocessing** for the tech-sphere
   "pit" in `src/components/TechStack.tsx` (31 physics balls of tech logos,
   pointer-repelled while the Work section is on screen).
 - **react-icons / react-fast-marquee** for UI odds and ends.
@@ -51,28 +51,37 @@ pnpm preview    # serve dist/ locally
 
 ## Editing content
 
-- **Bio / career / projects / contact** — the data lives inline at the top of
+- **Bio / career / projects / contact**: the data lives inline at the top of
   `src/components/{About,Career,Work,Contact}.tsx`.
-- **SEO / social cards** — `index.html` (title, description, OG/Twitter cards,
-  JSON-LD). Canonical domain: `olayiwolabuilds.aqinode.com.ng`.
-- **Sphere logos** — `imageUrls` in `src/components/TechStack.tsx` (files in
+- **GitHub panel**: `src/components/Github.tsx` reads the public REST API
+  (`/users/olly-techie`, `/repos`, `/events/public`) at runtime and caches the
+  snapshot in `localStorage` for 15 minutes. Unauthenticated calls are capped at
+  60 per hour per visitor IP, so a stale snapshot is shown rather than an empty
+  section if GitHub throttles. Change `USER` to point it at another account.
+- **SEO / social cards**: `index.html` (title, description, OG/Twitter cards,
+  JSON-LD). Canonical domain: `olayiwolabuilds.aqinode.com.ng`; startup site:
+  `aqinode.com.ng`.
+- **CV**: source lives in `cv/olayiwola-abdullah_CV.html`. Run
+  `node cv/build.mjs` to regenerate `public/olayiwola-abdullah_CV.pdf` (needs
+  Chrome at `/usr/bin/google-chrome`).
+- **Sphere logos**: `imageUrls` in `src/components/TechStack.tsx` (files in
   `public/images/`).
-- **Design tokens** — `--accentColor` / `--backgroundColor` in
+- **Design tokens**: `--accentColor` / `--backgroundColor` in
   `src/index.css`.
 
 ## Architecture notes
 
 - The character slot is a **static portrait** (`public/images/char.png`)
-  gated by load progress — the old 3D character pipeline (GLTF/rig/decryption)
+  gated by load progress. The old 3D character pipeline (GLTF/rig/decryption)
   was removed.
 - `src/components/utils/GsapScroll.ts` creates the scroll-scrubbed timelines;
   it kills its own previous timelines when the character slot remounts (the
   desktop/mobile breakpoint flip), so stale ScrollTriggers never accumulate.
-- `splitText.ts` registers at most one ScrollTrigger `refresh` listener —
-  guard against stacking, or refreshes compound indefinitely.
+- `splitText.ts` registers at most one ScrollTrigger `refresh` listener.
+  Guard against stacking, or refreshes compound indefinitely.
 - Deploy target is static hosting; the repo is pnpm-only (`pnpm-lock.yaml`,
   no `package-lock.json`).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

@@ -21,9 +21,9 @@ const Career = () => {
               <h3>NOW</h3>
             </div>
             <p>
-              Building Aqinode — a platform for testing AI ideas in production
+              Building Aqinode, a platform for testing AI ideas in production
               and turning them into useful products. Practical AI, live at
-              aqinode.click.
+              aqinode.com.ng.
             </p>
           </div>
           <div className="career-info-box">
@@ -36,9 +36,9 @@ const Career = () => {
             </div>
             <p>
               5 shipped products: Lyrics-TUI (Python TUI with synced ASCII
-              lyrics), Auracle (AI-powered tool hub), LANShare (local-WiFi file
-              drop), Vibe Checker (AI output quality analytics), and Syncro
-              (wireless screen mirroring).
+              lyrics), Kayla (voice assistant with realtime speech and local
+              memory), LANShare (local-WiFi file drop), Vibe Checker (AI output
+              quality analytics), and Syncro (wireless screen mirroring).
             </p>
           </div>
           <div className="career-info-box">
@@ -50,10 +50,11 @@ const Career = () => {
               <h3>Ongoing</h3>
             </div>
             <p>
-              Fast, responsive sites that hit 90+ Lighthouse without bloat, and
-              practical LLM features wired into real workflows — Node · PHP ·
-              Linux · Groq / LLM integrations. Idea to prod without the theatre,
-              from a Linux daily-driver setup.
+              Fast, responsive sites that hit 90+ Lighthouse without bloat,
+              plus practical LLM features wired into real workflows. I work
+              mostly with Node, PHP, Groq and other LLM APIs, and I take ideas
+              from first sketch to production without the drama. My daily
+              driver is Linux.
             </p>
           </div>
         </div>

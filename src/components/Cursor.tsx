@@ -24,7 +24,7 @@ const Cursor = () => {
         const delay = 6;
         cursorPos.x += (mousePos.x - cursorPos.x) / delay;
         cursorPos.y += (mousePos.y - cursorPos.y) / delay;
-        // overwrite:true — without it a fresh tween started every frame
+        // overwrite:true, without it a fresh tween started every frame
         // stacked on top of the previous one.
         gsap.to(cursor, {
           x: cursorPos.x,
@@ -37,7 +37,7 @@ const Cursor = () => {
     };
     frame = requestAnimationFrame(loop);
 
-    // Delegated handlers instead of querySelectorAll at mount — this keeps
+    // Delegated handlers instead of querySelectorAll at mount. This keeps
     // working for content that exists only after lazy chunks resolve
     // (TechStack, etc.) and never leaks listeners on unmount.
     const onOver = (e: MouseEvent) => {

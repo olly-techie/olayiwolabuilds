@@ -1,5 +1,5 @@
 /* =====================================================================
-   Navbar — port of the gooey-blob nav from github.com/Ferousco-dev/
+   Navbar: port of the gooey-blob nav from github.com/Ferousco-dev/
    portfolio, recolored to THIS site's palette: page background is
    --backgroundColor #0a0e17, accents are --accentColor #5eead4 (the same
    teal the landing title and buttons use). Geometry (56px pills, 42px
@@ -87,7 +87,7 @@
 }
 
 /* GHOST row inside links blob: "flex h-10 items-center border rounded-full
-   border-transparent" — the invisible 1px border is what keeps the ghost row
+   border-transparent". The invisible 1px border is what keeps the ghost row
    exactly as wide as the real ring, so both layers align. 42px = the real
    ring's outer size (40px content + 1px border each side). */
 .blob-ring-h10 {
@@ -194,7 +194,7 @@
   padding: 7px 8px;
 }
 
-/* RING: "rounded-full border border-paper/30" — 42px outer so real and
+/* RING: "rounded-full border border-paper/30". 42px outer so real and
    ghost rings are the same box: 40px content + 1px border per side */
 .ring {
   border-radius: 9999px;
@@ -202,7 +202,7 @@
   height: 42px;
 }
 
-/* links list: "relative flex h-10 items-center overflow-hidden" — 42px
+/* links list: "relative flex h-10 items-center overflow-hidden". 42px
    outer (border-box) so the ul ring matches the CTA ring and the ghost
    ring exactly: 1px border + 40px content + 1px border. */
 .nav-ul {
@@ -243,7 +243,9 @@
   color: var(--f-mail);
 }
 
-.hovered-ink {
+/* The global `a:hover` rule would otherwise override this and paint the icon
+   in the accent colour on top of the accent pill, i.e. invisible. */
+.item.hovered-ink {
   color: var(--f-ink);
 }
 
@@ -299,7 +301,7 @@
   width: 18px;
 }
 
-/* .bar / .bar-1..3 — exact values from Feranmi globals.css */
+/* .bar / .bar-1..3: exact values from Feranmi globals.css */
 .bar {
   position: absolute;
   left: 0;
@@ -368,7 +370,7 @@
   }
 }
 
-/* inner: "min-h-0" — the row cannot collapse without it */
+/* inner: "min-h-0". The row cannot collapse without it */
 .mobile-menu-inner {
   min-height: 0;
 }
@@ -385,12 +387,24 @@
 
 /* items "text-sm text-paper/70" */
 .mobile-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 14px;
   color: var(--f-mail);
   text-decoration: none;
 }
 
-/* ==== intro animations — exact keyframes/delays from Feranmi ========= */
+/* ICONS: 18px on the 40px pill. The ghost layer renders the same icon at the
+   same size, so the goo blob and the real ring stay the same width. */
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.75;
+}
+
+/* ==== intro animations: exact keyframes/delays from Feranmi ========= */
 
 @keyframes nav-pop {
   from { transform: scale(0.2); }
@@ -465,7 +479,7 @@
 
   /* The pills that held the links/CTA are hidden on mobile, so the two bridges
      grow to fill the middle. The goo filter then melts them into the logo and
-     menu pills as one connected bar — the same neck as desktop, but with
+     menu pills as one connected bar, the same neck as desktop, but with
      nothing on the line. */
   .nav-blobs .bridge {
     flex: 1 1 auto;

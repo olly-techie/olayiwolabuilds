@@ -57,13 +57,13 @@ export function initialFX() {
   );
 
   // Rotation of the title text ("AI BUILDER" <-> "PRODUCTS ENGINEER") is
-  // handled solely by the interval in Landing.tsx — the template's
+  // handled solely by the interval in Landing.tsx. The template's
   // LoopText char-slide loop was removed because it fought that swap and
   // made the two phrases render on top of each other.
 
   // The page is fully laid out now (loader gone, smoother unpaused). Every
   // trigger that measured its offsets while the loader was still up is stale,
-  // so re-measure once — while the scroll is still at 0 — before the user
+  // so re-measure once, while the scroll is still at 0, before the user
   // moves. Without this, pin-based sections engage early and sit low.
   requestAnimationFrame(() => ScrollTrigger.refresh());
 }
