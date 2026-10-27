@@ -10,6 +10,12 @@ interface ParaElement extends HTMLElement {
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
+// Re-splitting on every ScrollTrigger refresh is what fixes line wrapping
+// after fonts/layout settle — but the listener must be bound exactly once.
+// Binding it inside setSplitText() without this guard stacked a new listener
+// on every refresh, which multiplied the re-splits each time.
+let refreshBound = false;
+
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
   if (window.innerWidth < 900) return;
@@ -76,5 +82,8 @@ export default function setSplitText() {
     );
   });
 
-  ScrollTrigger.addEventListener("refresh", () => setSplitText());
+  if (!refreshBound) {
+    refreshBound = true;
+    ScrollTrigger.addEventListener("refresh", () => setSplitText());
+  }
 }

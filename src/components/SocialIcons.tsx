@@ -11,7 +11,13 @@ import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   useEffect(() => {
-    const social = document.getElementById("social") as HTMLElement;
+    const social = document.getElementById("social") as HTMLElement | null;
+    if (!social) return;
+
+    // forEach' return value was previously discarded, so cleanups never ran:
+    // document-level mousemove listeners and per-icon rAF loops leaked
+    // forever. Collect them and dispose properly.
+    const cleanups: Array<() => void> = [];
 
     social.querySelectorAll("span").forEach((item) => {
       const elem = item as HTMLElement;
@@ -23,37 +29,60 @@ const SocialIcons = () => {
       let currentX = 0;
       let currentY = 0;
 
-      const updatePosition = () => {
+      let rafId = 0;
+      let running = false;
+
+      const tick = () => {
         currentX += (mouseX - currentX) * 0.1;
         currentY += (mouseY - currentY) * 0.1;
-
         link.style.setProperty("--siLeft", `${currentX}px`);
         link.style.setProperty("--siTop", `${currentY}px`);
 
-        requestAnimationFrame(updatePosition);
+        if (
+          Math.abs(mouseX - currentX) < 0.5 &&
+          Math.abs(mouseY - currentY) < 0.5
+        ) {
+          running = false; // settled; the mouse handler kicks it back up.
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (running) return;
+        running = true;
+        rafId = requestAnimationFrame(tick);
       };
 
       const onMouseMove = (e: MouseEvent) => {
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+        // re-measure: the cached rect went stale the moment the page scrolled.
+        const fresh = elem.getBoundingClientRect();
+        const x = e.clientX - fresh.left;
+        const y = e.clientY - fresh.top;
 
         if (x < 40 && x > 10 && y < 40 && y > 5) {
           mouseX = x;
           mouseY = y;
         } else {
           mouseX = rect.width / 2;
-          mouseY = rect.height / 2;
+          mouseY = fresh.height / 2;
         }
+        start();
       };
 
       document.addEventListener("mousemove", onMouseMove);
+      start();
 
-      updatePosition();
-
-      return () => {
-        elem.removeEventListener("mousemove", onMouseMove);
-      };
+      cleanups.push(() => {
+        document.removeEventListener("mousemove", onMouseMove);
+        cancelAnimationFrame(rafId);
+        running = false;
+      });
     });
+
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+    };
   }, []);
 
   return (

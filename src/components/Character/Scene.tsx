@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setProgress } from "../Loading";
 import { useLoading } from "../../context/LoadingProvider";
-import { setCharTimeline } from "../utils/GsapScroll";
+import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 
 const CharacterScene = () => {
   const [loaded, setLoaded] = useState(false);
@@ -32,10 +32,13 @@ const CharacterScene = () => {
   const onImageLoad = () => {
     setLoaded(true);
     // Fire the scroll timelines keyed to the (now static) character slot.
+    // setCharTimeline/setAllTimeline kill their previous timelines first, so
+    // this stays safe even when the character slot remounts.
     try {
-      setCharTimeline(null, null);
+      setCharTimeline();
+      setAllTimeline();
     } catch (err) {
-      console.warn("character scroll timelines failed", err);
+      console.warn("scroll timelines failed", err);
     }
     progressRef.current?.loaded();
   };

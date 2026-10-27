@@ -6,6 +6,7 @@ import "./styles/Navbar.css";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 export let smoother: ScrollSmoother;
+let smootherInstance: ScrollSmoother | undefined;
 
 // Feranmi's nav.tsx links, swapped for Olly's sections
 const links = [
@@ -13,6 +14,7 @@ const links = [
   { href: "#work", label: "Work" },
   { href: "/olayiwola-abdullah_CV.pdf", label: "Resume" },
 ];
+const SMOOTH_LINK_SELECTOR = ".header ul a, .header a[data-href]";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -38,38 +40,45 @@ export default function Navbar() {
   }, [current, measure]);
 
   useEffect(() => {
-    smoother = ScrollSmoother.create({
-      wrapper: "#smooth-wrapper",
-      content: "#smooth-content",
-      smooth: 1.7,
-      speed: 1.7,
-      effects: true,
-      autoResize: true,
-      ignoreMobileResize: true,
-    });
-    smoother.scrollTop(0);
-    smoother.paused(true);
+    // Guard against StrictMode double-effect: ScrollSmoother is a singleton
+    // per page, so only the first invocation creates it.
+    if (!smootherInstance) {
+      smootherInstance = ScrollSmoother.create({
+        wrapper: "#smooth-wrapper",
+        content: "#smooth-content",
+        smooth: 1.7,
+        speed: 1.7,
+        effects: true,
+        autoResize: true,
+        ignoreMobileResize: true,
+      });
+      smoother = smootherInstance;
+      smoother.scrollTop(0);
+      smoother.paused(true);
+    }
 
     // site-specific: this template uses a GSAP smoother wrapper, so section
     // links smooth-scroll via it. Feranmi's site has no wrapper — his native
     // anchor jumps are the equivalent. Resume PDF passes straight through.
-    const links = document.querySelectorAll(
-      ".header ul a, .header a[data-href]"
-    );
-    links.forEach((elem) => {
+    const bound: Array<{ el: Element; fn: (e: Event) => void }> = [];
+    document.querySelectorAll(SMOOTH_LINK_SELECTOR).forEach((elem) => {
       const element = elem as HTMLAnchorElement;
       const handler = (e: Event) => {
         const href = element.getAttribute("href");
-        if (window.innerWidth > 1024 && href && href.startsWith("#")) {
+        if (window.innerWidth > 1024 && href && href.startsWith("#") && smootherInstance) {
           e.preventDefault();
-          smoother.scrollTo(href, true, "top top");
+          smootherInstance.scrollTo(href, true, "top top");
         }
       };
       element.addEventListener("click", handler);
+      bound.push({ el: element, fn: handler });
     });
     const onResize = () => ScrollSmoother.refresh(true);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      bound.forEach(({ el, fn }) => el.removeEventListener("click", fn));
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   return (

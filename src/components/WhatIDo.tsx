@@ -8,20 +8,21 @@ const WhatIDo = () => {
     containerRef.current[index] = el;
   };
   useEffect(() => {
-    if (ScrollTrigger.isTouch) {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.classList.remove("what-noTouch");
-          container.addEventListener("click", () => handleClick(container));
-        }
-      });
-    }
+    // Register touch-device handlers with stable references so the cleanup
+    // can actually remove them (the old code passed a fresh anonymous
+    // function to removeEventListener, which removed nothing).
+    if (!ScrollTrigger.isTouch) return;
+
+    const active: Array<{ el: HTMLDivElement; fn: () => void }> = [];
+    containerRef.current.forEach((container) => {
+      if (!container) return;
+      container.classList.remove("what-noTouch");
+      const fn = () => handleClick(container);
+      container.addEventListener("click", fn);
+      active.push({ el: container, fn });
+    });
     return () => {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.removeEventListener("click", () => handleClick(container));
-        }
-      });
+      active.forEach(({ el, fn }) => el.removeEventListener("click", fn));
     };
   }, []);
   return (

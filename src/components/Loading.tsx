@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./styles/Loading.css";
 import { useLoading } from "../context/LoadingProvider";
+import { initialFX } from "./utils/initialFX";
 
 import Marquee from "react-fast-marquee";
 
@@ -10,28 +11,34 @@ const Loading = ({ percent }: { percent: number }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  if (percent >= 100) {
-    setTimeout(() => {
-      setLoaded(true);
-      setTimeout(() => {
-        setIsLoaded(true);
-      }, 1000);
-    }, 600);
-  }
-
+  // Once the percent hits 100, stage the loader out. Timers belong in an
+  // effect — previously this lived in the render body, queuing fresh
+  // setTimeouts on every re-render after 100%.
   useEffect(() => {
-    import("./utils/initialFX").then((module) => {
-      if (isLoaded) {
-        setClicked(true);
-        setTimeout(() => {
-          if (module.initialFX) {
-            module.initialFX();
-          }
-          setIsLoading(false);
-        }, 900);
-      }
-    });
-  }, [isLoaded]);
+    if (percent < 100) return;
+    let inner: number | undefined;
+    const outer = window.setTimeout(() => {
+      setLoaded(true);
+      inner = window.setTimeout(() => setIsLoaded(true), 1000);
+    }, 600);
+    return () => {
+      window.clearTimeout(outer);
+      if (inner) window.clearTimeout(inner);
+    };
+  }, [percent]);
+
+  // Kick FX + dismiss the loader after the outer animation had its moment.
+  // initialFX flips the smoother paused state, splits the landing text and
+  // fades the sections in. cleanup guards against StrictMode remounts.
+  useEffect(() => {
+    if (!isLoaded) return;
+    setClicked(true);
+    const timer = window.setTimeout(() => {
+      initialFX();
+      setIsLoading(false);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [isLoaded, setIsLoading]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
     const { currentTarget: target } = e;
@@ -50,7 +57,7 @@ const Loading = ({ percent }: { percent: number }) => {
             .
           </span>
         </a>
-        <div className={`loaderGame ${clicked && "loader-out"}`}>
+        <div className={`loaderGame ${clicked ? "loader-out" : ""}`}>
           <div className="loaderGame-container">
             <div className="loaderGame-in">
               {[...Array(27)].map((_, index) => (
@@ -69,11 +76,11 @@ const Loading = ({ percent }: { percent: number }) => {
           </Marquee>
         </div>
         <div
-          className={`loading-wrap ${clicked && "loading-clicked"}`}
+          className={`loading-wrap ${clicked ? "loading-clicked" : ""}`}
           onMouseMove={(e) => handleMouseMove(e)}
         >
           <div className="loading-hover"></div>
-          <div className={`loading-button ${loaded && "loading-complete"}`}>
+          <div className={`loading-button ${loaded ? "loading-complete" : ""}`}>
             <div className="loading-container">
               <div className="loading-content">
                 <div className="loading-content-in">
@@ -94,21 +101,19 @@ const Loading = ({ percent }: { percent: number }) => {
 
 export default Loading;
 
+/**
+ * Fake-but-fast loading ramp. `loaded()` cuts straight to 100 once the
+ * character has actually arrived; the caller tracks its own interval via
+ * clear/percent handles if it needs them.
+ */
 export const setProgress = (setLoading: (value: number) => void) => {
-  let percent: number = 0;
+  let percent = 0;
 
-  // Fake-but-fast ramp; `loaded()` cuts straight to 100 once
-  // the character has actually arrived.
   let interval = setInterval(() => {
     percent = Math.min(91, percent + Math.round(Math.random() * 4));
     setLoading(percent);
     if (percent >= 91) clearInterval(interval);
   }, 66);
-
-  function clear() {
-    clearInterval(interval);
-    setLoading(100);
-  }
 
   function loaded() {
     return new Promise<number>((resolve) => {
@@ -124,5 +129,5 @@ export const setProgress = (setLoading: (value: number) => void) => {
       }, 40);
     });
   }
-  return { loaded, percent, clear };
+  return { loaded, percent };
 };
