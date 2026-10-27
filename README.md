@@ -1,176 +1,78 @@
-# 3D Portfolio Website
+# olayiwolabuilds — Portfolio
 
-This repository contains the source code for a personal 3D portfolio built with React, TypeScript, Three.js, React Three Fiber, and GSAP. It includes animated page sections, a character scene, custom cursor interactions, and smooth transitions designed for a modern portfolio experience.
+Single-page portfolio for **Olayiwola Abdullah** (olayiwolabuilds) — software
+engineer & AI product builder.
 
-Live site: [https://akashrmalhotra.netlify.app/](https://akashrmalhotra.netlify.app/)
+Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.com.ng)
 
-![Portfolio Preview](public/images/preview1.png)
+## Stack
 
-## Table of Contents
+- **React 18 + TypeScript + Vite**
+- **GSAP** — ScrollTrigger, ScrollSmoother and SplitText (bundled in the
+  standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
+  split-text reveals and scroll-scrubbed section animations.
+- **@react-three/fiber + drei + rapier + postprocessing** — the tech-sphere
+  "pit" in `src/components/TechStack.tsx` (31 physics balls of tech logos,
+  pointer-repelled while the Work section is on screen).
+- **react-icons / react-fast-marquee** for UI odds and ends.
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Available Scripts](#available-scripts)
-- [GSAP License Note](#gsap-license-note)
-- [Customization Guide](#customization-guide)
-- [Troubleshooting](#troubleshooting)
-- [Deployment](#deployment)
-- [License](#license)
-
-## Features
-
-- Responsive one-page portfolio layout with reusable section components.
-- 3D character scene rendering powered by React Three Fiber and Three.js.
-- GSAP-powered animations and transitions for interactive storytelling.
-- Custom cursor, hover interactions, and scroll-driven visual effects.
-- Organized component architecture with dedicated utilities and style modules.
-
-## Tech Stack
-
-### Core
-
-- React 18
-- TypeScript
-- Vite
-
-### Animation and 3D
-
-- GSAP + `@gsap/react`
-- Three.js
-- `@react-three/fiber`
-- `@react-three/drei`
-- `@react-three/postprocessing`
-- `@react-three/cannon`
-- `@react-three/rapier`
-
-### Supporting Libraries
-
-- `react-icons`
-- `react-fast-marquee`
-- `@vercel/analytics`
-
-## Project Structure
+## Project structure
 
 ```text
 .
-├── public/                    # Static assets
-├── src/
-│   ├── assets/                # Local media/assets
-│   ├── components/
-│   │   ├── Character/         # 3D scene + character logic/utilities
-│   │   ├── styles/            # Section/component CSS files
-│   │   ├── About.tsx
-│   │   ├── Career.tsx
-│   │   ├── Contact.tsx
-│   │   ├── Landing.tsx
-│   │   ├── MainContainer.tsx  # Main page composition
-│   │   ├── Navbar.tsx
-│   │   ├── TechStack.tsx
-│   │   ├── WhatIDo.tsx
-│   │   └── Work.tsx
-│   ├── context/               # Global providers (loading state, etc.)
-│   ├── data/                  # Static data/content definitions
-│   ├── App.tsx
-│   └── main.tsx
-├── package.json
-└── vite.config.ts
+├── index.html                     # SEO/OG/Twitter meta + JSON-LD
+├── public/
+│   ├── favicon.svg
+│   ├── images/                    # portrait, project shots, sphere textures
+│   ├── models/char_enviorment.hdr # environment map for the spheres
+│   └── olayiwola-abdullah_CV.pdf
+└── src/
+    ├── App.tsx                    # LoadingProvider + lazy character/sections
+    ├── context/LoadingProvider.tsx
+    └── components/
+        ├── Character/             # static portrait slot + load gating
+        ├── MainContainer.tsx      # page composition & responsive flip
+        ├── Loading.tsx            # loader screen + fake-progress ramp
+        ├── Navbar.tsx             # creates the ScrollSmoother singleton
+        ├── Landing, About, WhatIDo, Career, Work, Contact, TechStack
+        ├── Cursor, SocialIcons, HoverLinks
+        └── utils/                 # initialFX, GsapScroll, splitText
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+```bash
+pnpm install
+pnpm dev        # vite dev server (--host, local network testing)
+pnpm build      # tsc + vite production build → dist/
+pnpm lint       # eslint
+pnpm preview    # serve dist/ locally
+```
 
-- Node.js 18+ (recommended)
-- npm 9+ (or compatible)
+## Editing content
 
-### Installation
+- **Bio / career / projects / contact** — the data lives inline at the top of
+  `src/components/{About,Career,Work,Contact}.tsx`.
+- **SEO / social cards** — `index.html` (title, description, OG/Twitter cards,
+  JSON-LD). Canonical domain: `olayiwolabuilds.aqinode.com.ng`.
+- **Sphere logos** — `imageUrls` in `src/components/TechStack.tsx` (files in
+  `public/images/`).
+- **Design tokens** — `--accentColor` / `--backgroundColor` in
+  `src/index.css`.
 
-1. Clone the repository:
+## Architecture notes
 
-   ```bash
-   git clone <your-repository-url>
-   cd 3d-portfolio
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start the local development server:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Open the URL shown in the terminal (typically `http://localhost:5173`).
-
-## Available Scripts
-
-- `npm run dev`  
-  Starts Vite dev server and exposes host for local network testing.
-
-- `npm run build`  
-  Type-checks and builds a production-ready bundle.
-
-- `npm run preview`  
-  Serves the production build locally for verification.
-
-- `npm run lint`  
-  Runs ESLint checks across the project.
-
-## GSAP License Note
-
-This project uses the standard `gsap` package, including bonus plugins now available in the core package.
-
-- Install dependencies with `npm install`.
-- If migrating from older setups, remove `gsap-trial` from your project.
-
-Read official installation guidance here: [GSAP Installation Docs](https://gsap.com/docs/v3/Installation/)
-
-## Customization Guide
-
-You can adapt this portfolio to your own profile by updating the following areas:
-
-- **Content sections**: Edit files in `src/components/` such as `About.tsx`, `Career.tsx`, `WhatIDo.tsx`, and `Work.tsx`.
-- **Data source**: Update static values in files under `src/data/`.
-- **Styling**: Modify component styles in `src/components/styles/` and global styles in `src/index.css` / `src/App.css`.
-- **3D scene behavior**: Adjust scene logic in `src/components/Character/` and related utilities.
-- **Animations**: Tweak GSAP utilities under `src/components/utils/`.
-
-## Troubleshooting
-
-- **Blank screen in development**  
-  Check browser console for module import errors and verify all dependencies are installed.
-
-- **3D performance issues on low-end devices**  
-  Reduce scene complexity and post-processing effects in the character/scene utilities.
-
-- **GSAP plugin errors**  
-  Ensure you have the correct plugin package and license configuration for your target environment.
-
-- **TypeScript build failures**  
-  Run `npm run build` and address reported type errors before deploying.
-
-## Deployment
-
-1. Create a production build:
-
-   ```bash
-   npm run build
-   ```
-
-2. Validate locally:
-
-   ```bash
-   npm run preview
-   ```
-
-3. Deploy the generated `dist/` folder to your hosting provider (for example Vercel, Netlify, or Cloudflare Pages).
+- The character slot is a **static portrait** (`public/images/char.png`)
+  gated by load progress — the old 3D character pipeline (GLTF/rig/decryption)
+  was removed.
+- `src/components/utils/GsapScroll.ts` creates the scroll-scrubbed timelines;
+  it kills its own previous timelines when the character slot remounts (the
+  desktop/mobile breakpoint flip), so stale ScrollTriggers never accumulate.
+- `splitText.ts` registers at most one ScrollTrigger `refresh` listener —
+  guard against stacking, or refreshes compound indefinitely.
+- Deploy target is static hosting; the repo is pnpm-only (`pnpm-lock.yaml`,
+  no `package-lock.json`).
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE).
