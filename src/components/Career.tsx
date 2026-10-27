@@ -16,12 +16,12 @@ const Career = () => {
             <div className="career-info-in">
               <div className="career-role">
                 <h4>Founder</h4>
-                <h5>AqiNode</h5>
+                <h5>Aqinode</h5>
               </div>
               <h3>NOW</h3>
             </div>
             <p>
-              Building AqiNode — a platform for testing AI ideas in production
+              Building Aqinode — a platform for testing AI ideas in production
               and turning them into useful products. Practical AI, live at
               aqinode.click.
             </p>

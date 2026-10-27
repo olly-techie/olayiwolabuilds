@@ -16,7 +16,7 @@ const About = () => {
             rel="noreferrer"
             style={{ color: "inherit", textDecoration: "underline" }}
           >
-            AqiNode
+            Aqinode
           </a>{" "}
           — a platform for testing AI ideas in production and turning them into
           useful products.

@@ -5,7 +5,7 @@ import { MdArrowBack, MdArrowForward } from "react-icons/md";
 
 const projects = [
   {
-    title: "AqiNode",
+    title: "Aqinode",
     category: "Startup · Practical AI Platform",
     tools: "LLM Integrations, AI Experimentation, Productization",
     image: "/images/aqinode.png",
