@@ -136,9 +136,7 @@ export default function Navbar() {
                 else window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             >
-              <span className="fade-in d1 paper-circle">
-                Ø<span className="text-accent">.</span>
-              </span>
+              <span className="fade-in d1 paper-circle">Ø</span>
             </a>
             <div className="bridge-spacer"></div>
 

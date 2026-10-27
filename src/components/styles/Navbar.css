@@ -1,10 +1,9 @@
 /* =====================================================================
-   Navbar — literal port of github.com/Ferousco-dev/portfolio
-   components/nav.tsx + the nav-related rules in app/globals.css.
-   Every length/color/delay below is the exact Tailwind-expanded value
-   from that repo (h-14 = 56px, p-2 = 8px, h-10 = 40px, px-4 = 16px,
-   text-[14px], bg-ink #26221b, bg-paper #faf6ee, top-5 = 20px, etc).
-   Only class names are de-collided with the old template CSS.
+   Navbar — port of the gooey-blob nav from github.com/Ferousco-dev/
+   portfolio, recolored to THIS site's palette: page background is
+   --backgroundColor #0a0e17, accents are --accentColor #5eead4 (the same
+   teal the landing title and buttons use). Geometry (56px pills, 42px
+   rings) matches the Tailwind-expanded values of the original.
    ===================================================================== */
 
 /* Tailwind's preflight sets box-sizing: border-box everywhere; the original
@@ -17,12 +16,17 @@
   box-sizing: border-box;
 }
 
+/* Color role names keep the Ferousco structure (ink = blob surface,
+   paper = accent surface) but resolve to this site's palette:
+   - blobs sit just above the page background (ink)
+   - the logo disc + hover pill use the site teal (paper)
+   - text on teal is the page background color (ink text) */
 :root {
-  --f-ink: #26221b;
-  --f-paper: #faf6ee;
-  --f-mail: rgba(250, 246, 238, 0.7);   /* text-paper/70 */
-  --f-rule: rgba(250, 246, 238, 0.3);   /* border-paper/30 */
-  --f-accent: #1c4f7c;
+  --f-ink: #131a28;                        /* blob surface, lifted off #0a0e17 */
+  --f-paper: var(--accentColor, #5eead4);  /* teal accent surface */
+  --f-mail: rgba(240, 246, 255, 0.65);     /* muted link text */
+  --f-rule: rgba(94, 234, 212, 0.35);      /* teal ring border */
+  --f-accent: #5eead4;                     /* focus ring */
 }
 
 /* <header class="fixed inset-x-0 top-5 z-50 flex justify-center px-4"> */
@@ -159,10 +163,6 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
-}
-
-.text-accent {
-  color: var(--f-accent);
 }
 
 /* spacer between logo & links: "w-5 -mx-1" */
