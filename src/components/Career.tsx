@@ -52,7 +52,8 @@ const Career = () => {
             <p>
               Fast, responsive sites that hit 90+ Lighthouse without bloat, and
               practical LLM features wired into real workflows — Node · PHP ·
-              Groq / LLM integrations. Idea to prod without the theatre.
+              Linux · Groq / LLM integrations. Idea to prod without the theatre,
+              from a Linux daily-driver setup.
             </p>
           </div>
         </div>

@@ -9,7 +9,8 @@ const About = () => {
           I build things people actually enjoy using. Smooth interfaces, smart
           assistants that stay out of the way — I care about why the code exists,
           not just that it runs. 5 shipped products, from fast websites to
-          practical AI. Right now I'm building{" "}
+          practical AI — all built on Linux, my daily driver. Right now I'm
+          building{" "}
           <a
             href="https://aqinode.click"
             target="_blank"

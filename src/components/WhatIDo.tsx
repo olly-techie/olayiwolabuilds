@@ -101,6 +101,7 @@ const WhatIDo = () => {
                 <div className="what-tags">Tailwind</div>
                 <div className="what-tags">Node</div>
                 <div className="what-tags">PHP</div>
+                <div className="what-tags">Linux</div>
                 <div className="what-tags">Performance tuning</div>
                 <div className="what-tags">Ship weekly</div>
               </div>

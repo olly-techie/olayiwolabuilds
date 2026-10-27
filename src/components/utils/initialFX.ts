@@ -1,5 +1,6 @@
 import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { smoother } from "../Navbar";
 
 export function initialFX() {
@@ -59,5 +60,11 @@ export function initialFX() {
   // handled solely by the interval in Landing.tsx — the template's
   // LoopText char-slide loop was removed because it fought that swap and
   // made the two phrases render on top of each other.
+
+  // The page is fully laid out now (loader gone, smoother unpaused). Every
+  // trigger that measured its offsets while the loader was still up is stale,
+  // so re-measure once — while the scroll is still at 0 — before the user
+  // moves. Without this, pin-based sections engage early and sit low.
+  requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 

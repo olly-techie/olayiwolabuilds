@@ -162,6 +162,16 @@
   }
 }
 
+/* Desktop: the character is fixed, so hide the whole slot once "What I Do" is
+   reached — otherwise its rim glow and soft lower gradient bleed over the
+   sections below it. */
+@media screen and (min-width: 1025px) {
+  .character-stopped .character-model {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .character-model .character-img {
   position: relative;
   height: 100%;
@@ -305,7 +315,7 @@ h2.landing-info-h2 {
 @media screen and (min-width: 1025px) {
   .character-model {
     height: 78vh;
-    bottom: 0;
+    bottom: -40px;
     z-index: 11;
     position: fixed;
   }

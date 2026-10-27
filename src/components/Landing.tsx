@@ -69,6 +69,7 @@ const Landing = ({ children }: PropsWithChildren) => {
               <div className="landing-h2-2">BUILDER</div>
             </h2>
           </div>
+          <br /><br />
         </div>
         {children}
       </div>

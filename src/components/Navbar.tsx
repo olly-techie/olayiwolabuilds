@@ -10,6 +10,7 @@ let smootherInstance: ScrollSmoother | undefined;
 
 // Feranmi's nav.tsx links, swapped for Olly's sections
 const links = [
+  { href: "#landingDiv", label: "Home" },
   { href: "#about", label: "About" },
   { href: "#work", label: "Work" },
   { href: "/olayiwola-abdullah_CV.pdf", label: "Resume" },
