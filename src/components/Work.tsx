@@ -1,7 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles/Work.css";
 import WorkImage from "./WorkImage";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { MdArrowBack, MdArrowForward } from "react-icons/md";
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const projects = [
   {
@@ -48,34 +52,132 @@ const projects = [
   },
 ];
 
+const DESKTOP_QUERY = "(min-width: 1025px)";
+const MOBILE_QUERY = "(max-width: 1024px)";
+
 const Work = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const indexRef = useRef(0);
 
-  const goToSlide = useCallback(
-    (index: number) => {
-      if (isAnimating) return;
-      setIsAnimating(true);
-      setCurrentIndex(index);
-      setTimeout(() => setIsAnimating(false), 500);
-    },
-    [isAnimating]
-  );
+  useEffect(() => {
+    indexRef.current = currentIndex;
+  }, [currentIndex]);
+
+  // Horizontal scroller.
+  //
+  // Desktop: the section is pinned for (projects - 1) container widths of
+  // vertical scroll and the track is scrubbed sideways by ScrollTrigger. This
+  // is registered through gsap.matchMedia so it is created/destroyed whenever
+  // the viewport crosses the desktop breakpoint.
+  //
+  // Mobile/tablet: no pin, no scrub — the arrows/dots animate the track
+  // directly, and the setup below just restores the slide the user was on when
+  // resizing from desktop.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const container = containerRef.current;
+    const track = trackRef.current;
+    if (!section || !container || !track) return;
+
+    const distance = () =>
+      Math.max(0, (projects.length - 1) * container.clientWidth);
+
+    const mm = gsap.matchMedia();
+
+    mm.add(DESKTOP_QUERY, () => {
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => "+=" + distance(),
+          scrub: 1,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const next = Math.round(self.progress * (projects.length - 1));
+            setCurrentIndex((prev) => (prev === next ? prev : next));
+          },
+        },
+      });
+
+      triggerRef.current = tween.scrollTrigger ?? null;
+
+      return () => {
+        triggerRef.current = null;
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(track, { clearProps: "transform" });
+      };
+    });
+
+    mm.add(MOBILE_QUERY, () => {
+      gsap.set(track, { x: -indexRef.current * container.clientWidth });
+
+      return () => {
+        gsap.set(track, { clearProps: "transform" });
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  // Arrow and dot navigation helpers. On desktop the pinned scrub owns the
+  // track, so the buttons drive the page scroll instead of the transform;
+  // animating x directly there would be immediately overwritten by the scrub.
+  const goToSlide = useCallback((index: number) => {
+    const track = trackRef.current;
+    const container = containerRef.current;
+    if (!track || !container) return;
+
+    setCurrentIndex(index);
+
+    const st = triggerRef.current;
+    if (st) {
+      const progress =
+        projects.length > 1 ? index / (projects.length - 1) : 0;
+      const target = st.start + progress * (st.end - st.start);
+      const smoothScroller = ScrollSmoother.get();
+      if (smoothScroller) {
+        // ScrollSmoother.scrollTop() is in content coordinates, so tweening it
+        // works regardless of the configured `speed` (its own scrollTo(number)
+        // path skips the speed divisor when animating).
+        gsap.to(smoothScroller, {
+          scrollTop: target,
+          duration: 0.8,
+          ease: "power3.out",
+          overwrite: true,
+        });
+      } else {
+        window.scrollTo({ top: target, behavior: "smooth" });
+      }
+      return;
+    }
+
+    gsap.to(track, {
+      x: -index * container.clientWidth,
+      duration: 0.5,
+      ease: "power3.out",
+      overwrite: true,
+    });
+  }, []);
 
   const goToPrev = useCallback(() => {
-    const newIndex =
-      currentIndex === 0 ? projects.length - 1 : currentIndex - 1;
-    goToSlide(newIndex);
+    goToSlide(currentIndex === 0 ? projects.length - 1 : currentIndex - 1);
   }, [currentIndex, goToSlide]);
 
   const goToNext = useCallback(() => {
-    const newIndex =
-      currentIndex === projects.length - 1 ? 0 : currentIndex + 1;
-    goToSlide(newIndex);
+    goToSlide(currentIndex === projects.length - 1 ? 0 : currentIndex + 1);
   }, [currentIndex, goToSlide]);
 
   return (
-    <div className="work-section" id="work">
+    <div className="work-section" id="work" ref={sectionRef}>
       <div className="work-container section-container">
         <h2>
           Selected <span>Work</span>
@@ -101,13 +203,8 @@ const Work = () => {
           </button>
 
           {/* Slides */}
-          <div className="carousel-track-container">
-            <div
-              className="carousel-track"
-              style={{
-                transform: `translateX(-${currentIndex * 100}%)`,
-              }}
-            >
+          <div className="carousel-track-container" ref={containerRef}>
+            <div className="carousel-track" ref={trackRef}>
               {projects.map((project, index) => (
                 <div className="carousel-slide" key={index}>
                   <div className="carousel-content">
@@ -144,8 +241,9 @@ const Work = () => {
             {projects.map((_, index) => (
               <button
                 key={index}
-                className={`carousel-dot ${index === currentIndex ? "carousel-dot-active" : ""
-                  }`}
+                className={`carousel-dot ${
+                  index === currentIndex ? "carousel-dot-active" : ""
+                }`}
                 onClick={() => goToSlide(index)}
                 aria-label={`Go to project ${index + 1}`}
                 data-cursor="disable"
