@@ -10,15 +10,16 @@ const PHRASES: [string, string][] = [
 const INTERVAL = 2800;
 
 const Landing = ({ children }: PropsWithChildren) => {
-  // Rotate the split-line title between the two phrases. The classes match
-  // the ones initialFX.ts re-splits per-character at load, so the intro
-  // stutter animation still plays once on the first phrase.
+  // Rotate the two-word title ("AI BUILDER" <-> "PRODUCTS ENGINEER"). The
+  // title is ONE line of two side-by-side word divs; the interval slides
+  // them out, rewrites both, and slides the new phrase in. (The template's
+  // old LoopText char-ticker used absolute-positioned duplicate slots whose
+  // flex static-position collision caused the "words on top of each other"
+  // glitch that commit cb0f3cf worked around.)
   useEffect(() => {
     let i = 0;
     const nodes = () =>
-      document.querySelectorAll<HTMLElement>(
-        ".landing-h2-1, .landing-h2-2, .landing-h2-info, .landing-h2-info-1"
-      );
+      document.querySelectorAll<HTMLElement>(".landing-h2-1, .landing-h2-2");
 
     const swap = () => {
       i = (i + 1) % PHRASES.length;
@@ -30,9 +31,11 @@ const Landing = ({ children }: PropsWithChildren) => {
         ease: "power2.in",
         stagger: 0.04,
         onComplete: () => {
-          document.querySelectorAll<HTMLElement>(".landing-h2-1, .landing-h2-info").forEach((el) => (el.textContent = first));
           document
-            .querySelectorAll<HTMLElement>(".landing-h2-2, .landing-h2-info-1")
+            .querySelectorAll<HTMLElement>(".landing-h2-1")
+            .forEach((el) => (el.textContent = first));
+          document
+            .querySelectorAll<HTMLElement>(".landing-h2-2")
             .forEach((el) => (el.textContent = second));
           gsap.fromTo(
             nodes(),
@@ -64,10 +67,6 @@ const Landing = ({ children }: PropsWithChildren) => {
             <h2 className="landing-info-h2">
               <div className="landing-h2-1">AI</div>
               <div className="landing-h2-2">BUILDER</div>
-            </h2>
-            <h2>
-              <div className="landing-h2-info">AI</div>
-              <div className="landing-h2-info-1">BUILDER</div>
             </h2>
           </div>
         </div>

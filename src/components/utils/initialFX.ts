@@ -33,23 +33,6 @@ export function initialFX() {
     }
   );
 
-  const TextProps = { type: "chars,lines", linesClass: "split-h2" };
-
-  const landingText2 = new SplitText(".landing-h2-info", TextProps);
-  gsap.fromTo(
-    landingText2.chars,
-    { opacity: 0, y: 80, filter: "blur(5px)" },
-    {
-      opacity: 1,
-      duration: 1.2,
-      filter: "blur(0px)",
-      ease: "power3.inOut",
-      y: 0,
-      stagger: 0.025,
-      delay: 0.3,
-    }
-  );
-
   gsap.fromTo(
     ".landing-info-h2",
     { opacity: 0, y: 30 },
