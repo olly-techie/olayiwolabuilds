@@ -10,8 +10,11 @@ interface LoadingType {
 export const LoadingContext = createContext<LoadingType | null>(null);
 
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loading, setLoading] = useState(0);
+  // ?noloader skips the loader (dev/QA affordance; avoids the artificial
+  // ramp when you only want to inspect the page).
+  const skipLoader = new URLSearchParams(window.location.search).has("noloader");
+  const [isLoading, setIsLoading] = useState(!skipLoader);
+  const [loading, setLoading] = useState(skipLoader ? 100 : 0);
 
   const value = {
     isLoading,

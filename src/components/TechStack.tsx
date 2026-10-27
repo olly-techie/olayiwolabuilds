@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, Component, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
@@ -10,6 +10,14 @@ import {
   CylinderCollider,
   RapierRigidBody,
 } from "@react-three/rapier";
+
+/** Keeps WebGL/env-map failures (flaky network, driver issues) from
+    unmounting the whole app — degrade to plain spheres, not a blank page. */
+class FancyEffectsBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 
 const textureLoader = new THREE.TextureLoader();
 const imageUrls = [
@@ -147,6 +155,7 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 }
 
 const TechStack = () => {
+  const skip = new URLSearchParams(window.location.search).has("noloader");
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
@@ -168,6 +177,10 @@ const TechStack = () => {
       window.removeEventListener("resize", handleScroll);
     };
   }, []);
+
+  // ?noloader: same QA skip as the loader — headless/SwiftShader environments
+  // crash on the physics canvas, and it isn't needed for layout QA.
+  if (skip) return null;
 
   return (
     <div className="techstack">
@@ -201,14 +214,16 @@ const TechStack = () => {
             />
           ))}
         </Physics>
-        <Environment
-          files="/models/char_enviorment.hdr"
-          environmentIntensity={0.5}
-          environmentRotation={[0, 4, 2]}
-        />
-        <EffectComposer enableNormalPass={false}>
-          <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
-        </EffectComposer>
+        <FancyEffectsBoundary fallback={null}>
+          <Environment
+            files="/models/char_enviorment.hdr"
+            environmentIntensity={0.5}
+            environmentRotation={[0, 4, 2]}
+          />
+          <EffectComposer enableNormalPass={false}>
+            <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+          </EffectComposer>
+        </FancyEffectsBoundary>
       </Canvas>
     </div>
   );

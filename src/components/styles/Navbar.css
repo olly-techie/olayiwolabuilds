@@ -6,6 +6,17 @@
    text-[14px], bg-ink #26221b, bg-paper #faf6ee, top-5 = 20px, etc).
    Only class names are de-collided with the old template CSS.
    ===================================================================== */
+
+/* Tailwind's preflight sets box-sizing: border-box everywhere; the original
+   was authored against those numbers. The hand-rolled port inherited the UA
+   default (content-box), which made every padded blob 56+16=72px tall and
+   pushed the outline rings 15px inside the pills instead of ~7px.
+   Match Tailwind's model for the nav subtree. */
+.nav-mirror,
+.nav-mirror * {
+  box-sizing: border-box;
+}
+
 :root {
   --f-ink: #26221b;
   --f-paper: #faf6ee;
@@ -46,7 +57,9 @@
   filter: url(#goo);
 }
 
-/* CASE: class="flex h-14 items-center rounded-full bg-ink p-2" */
+/* CASE: class="flex h-14 items-center rounded-full bg-ink p-2"
+   padding 7px vertical so the 42px ring inside sits with a uniform 7px
+   inset (border-box keeps the pill at exactly 56px). */
 .case,
 .case-sm {
   display: flex;
@@ -54,26 +67,28 @@
   align-items: center;
   border-radius: 9999px;
   background: var(--f-ink);
-  padding: 8px;
+  padding: 7px 8px;
   flex-shrink: 0;
 }
 
 /* logo blob: "nav-pop h-14 w-14", mobile menu blob copy */
 .blob-56 {
   width: 56px;
+  padding: 8px; /* logo disc is 40px, keep its original 8px inset */
 }
 
 /* links/CTA case: same, plus hidden sm:flex */
 .case-sm {
-  padding: 8px 8px;
+  padding: 7px 8px;
 }
 
-/* ghost row inside links blob: "flex h-10 items-center border
+/* GHOST row inside links blob: "flex h-10 items-center border rounded-full
    border-transparent" — the invisible 1px border is what keeps the ghost row
-   exactly as wide as the real ring, so both layers align */
+   exactly as wide as the real ring, so both layers align. 42px = the real
+   ring's outer size (40px content + 1px border each side). */
 .blob-ring-h10 {
   display: flex;
-  height: 40px;
+  height: 42px;
   align-items: center;
   border: 1px solid transparent;
 }
@@ -162,20 +177,24 @@
   display: flex;
   height: 56px;
   align-items: center;
-  padding: 8px;
+  padding: 7px 8px;
 }
 
-/* RING: "rounded-full border border-paper/30" */
+/* RING: "rounded-full border border-paper/30" — 42px outer so real and
+   ghost rings are the same box: 40px content + 1px border per side */
 .ring {
   border-radius: 9999px;
   border: 1px solid var(--f-rule);
+  height: 42px;
 }
 
-/* links list: "relative flex h-10 items-center overflow-hidden" */
+/* links list: "relative flex h-10 items-center overflow-hidden" — 42px
+   outer (border-box) so the ul ring matches the CTA ring and the ghost
+   ring exactly: 1px border + 40px content + 1px border. */
 .nav-ul {
   position: relative;
   display: flex;
-  height: 40px;
+  height: 42px;
   align-items: center;
   overflow: hidden;
   list-style: none;
@@ -224,10 +243,10 @@
   }
 }
 
-/* CTA ring body: "nav-fade d6 flex h-10 items-center" */
+/* CTA ring body: "nav-fade d6 flex h-10 items-center" (outer height now 42
+   via .real-slot .ring, matching the ghost ring) */
 .cta-ring {
   display: flex;
-  height: 40px;
   align-items: center;
 }
 

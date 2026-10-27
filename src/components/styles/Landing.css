@@ -250,7 +250,9 @@
 
 h2.landing-info-h2 {
   color: #14b8a6;
-  font-size: clamp(26px, 2.9vw, 55px);
+  /* "PRODUCTS ENGINEER" is the max-content case: 2.5vw keeps it inside the
+     30% column that .landing-info gets on desktop; cap 44px for ultrawide. */
+  font-size: clamp(24px, 2.5vw, 44px);
   line-height: 1.15;
   margin: 6px 0 0 15px;
   font-family: "Geist", sans-serif;
