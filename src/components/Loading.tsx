@@ -112,15 +112,13 @@ export default Loading;
  */
 export const setProgress = (setLoading: (value: number) => void) => {
   let percent = 0;
-  let interval = 0;
-
-  // Faster ramp: ~0.75s to the 91% plateau (was ~1.5s). It is simulated
-  // anyway — the real wait is the portrait image, covered by the deadline in
-  // Scene.tsx.
-  interval = setInterval(() => {
+  // window.setInterval, not the bare global: with @types/node in scope the
+  // ambient setInterval returns NodeJS.Timeout, which is incompatible with
+  // the number id this handle is compared/cleared against elsewhere.
+  let interval: number = window.setInterval(() => {
     percent = Math.min(91, percent + Math.round(Math.random() * 6));
     setLoading(percent);
-    if (percent >= 91) clearInterval(interval);
+    if (percent >= 91) window.clearInterval(interval);
   }, 50);
 
   function loaded() {
@@ -131,14 +129,14 @@ export const setProgress = (setLoading: (value: number) => void) => {
       return Promise.resolve(percent);
     }
     return new Promise<number>((resolve) => {
-      clearInterval(interval);
-      interval = setInterval(() => {
+      window.clearInterval(interval);
+      interval = window.setInterval(() => {
         if (percent < 100) {
           percent++;
           setLoading(percent);
         } else {
           resolve(percent);
-          clearInterval(interval);
+          window.clearInterval(interval);
         }
       }, 30);
     });
