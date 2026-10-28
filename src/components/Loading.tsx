@@ -14,13 +14,17 @@ const Loading = ({ percent }: { percent: number }) => {
   // Once the percent hits 100, stage the loader out. Timers belong in an
   // effect. Previously this lived in the render body, queuing fresh
   // setTimeouts on every re-render after 100%.
+  //
+  // 350ms for the "complete" beat, 450ms for the swap, 400ms before the
+  // content FX: the tiers keep their rhythm but the total after-100 run time
+  // drops from 2.5s of pure theater to 1.2s.
   useEffect(() => {
     if (percent < 100) return;
     let inner: number | undefined;
     const outer = window.setTimeout(() => {
       setLoaded(true);
-      inner = window.setTimeout(() => setIsLoaded(true), 1000);
-    }, 600);
+      inner = window.setTimeout(() => setIsLoaded(true), 450);
+    }, 350);
     return () => {
       window.clearTimeout(outer);
       if (inner) window.clearTimeout(inner);
@@ -36,7 +40,7 @@ const Loading = ({ percent }: { percent: number }) => {
     const timer = window.setTimeout(() => {
       initialFX();
       setIsLoading(false);
-    }, 900);
+    }, 400);
     return () => window.clearTimeout(timer);
   }, [isLoaded, setIsLoading]);
 
@@ -108,14 +112,24 @@ export default Loading;
  */
 export const setProgress = (setLoading: (value: number) => void) => {
   let percent = 0;
+  let interval = 0;
 
-  let interval = setInterval(() => {
-    percent = Math.min(91, percent + Math.round(Math.random() * 4));
+  // Faster ramp: ~0.75s to the 91% plateau (was ~1.5s). It is simulated
+  // anyway — the real wait is the portrait image, covered by the deadline in
+  // Scene.tsx.
+  interval = setInterval(() => {
+    percent = Math.min(91, percent + Math.round(Math.random() * 6));
     setLoading(percent);
     if (percent >= 91) clearInterval(interval);
-  }, 66);
+  }, 50);
 
   function loaded() {
+    // Guard: after the ramp resolved, a late double-call (image lands after
+    // the deadline release) must not start another interval.
+    if (percent >= 100) {
+      setLoading(100);
+      return Promise.resolve(percent);
+    }
     return new Promise<number>((resolve) => {
       clearInterval(interval);
       interval = setInterval(() => {
@@ -126,7 +140,7 @@ export const setProgress = (setLoading: (value: number) => void) => {
           resolve(percent);
           clearInterval(interval);
         }
-      }, 40);
+      }, 30);
     });
   }
   return { loaded, percent };

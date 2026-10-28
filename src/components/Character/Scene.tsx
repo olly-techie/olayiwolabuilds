@@ -12,6 +12,7 @@ const CharacterScene = () => {
   const [loaded, setLoaded] = useState(false);
   const [stopped, setStopped] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const releasedRef = useRef(false);
   const progressRef = useRef<ReturnType<typeof setProgress> | null>(null);
   const { setLoading } = useLoading();
 
@@ -28,7 +29,14 @@ const CharacterScene = () => {
       img?.addEventListener("error", onImageLoad);
     }
 
+    // Safety net: the loader must never hang on a single asset. If the
+    // portrait is still trickling in after 2.5s (throttled mobile network),
+    // release the ramp anyway — the character container fades in on its own
+    // whenever the img finally lands, so the page never waits for it.
+    const deadline = window.setTimeout(onImageLoad, 2500);
+
     return () => {
+      window.clearTimeout(deadline);
       img?.removeEventListener("load", onImageLoad);
       img?.removeEventListener("error", onImageLoad);
     };
@@ -66,6 +74,10 @@ const CharacterScene = () => {
   }, []);
 
   const onImageLoad = () => {
+    // Idempotent: the deadline and the img's own load event race, so a
+    // second fire must be a no-op.
+    if (releasedRef.current) return;
+    releasedRef.current = true;
     setLoaded(true);
     // Fire the scroll timelines keyed to the (now static) character slot.
     // setCharTimeline/setAllTimeline kill their previous timelines first, so
