@@ -118,6 +118,10 @@ deliverability dependency.
   (individual CSS animations still respect it). Lite skips the loader,
   ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP entrances. A
   toggle lives in the shortcuts panel (`?`).
+- **Mobile/lite stack grid**: the WebGL pit only runs on desktop full-fat.
+  Everywhere else (≤1024px viewport, lite mode) a lightweight static grid in
+  `src/components/TechGrid.tsx` shows the same 13 techs as logo tiles — pure
+  markup + CSS, so phones never download the 220KB three.js chunk for it.
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.

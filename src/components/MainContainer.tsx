@@ -13,6 +13,7 @@ import Shortcuts from "./Shortcuts";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import Work from "./Work";
+import TechGrid from "./TechGrid";
 import setSplitText from "./utils/splitText";
 import { isLiteMode } from "../utils/lite";
 
@@ -79,13 +80,16 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
+            {/* The WebGL pit only renders on desktop full-fat; this static
+                grid is the stack section everywhere else (≤1024px, lite). */}
+            {(lite || !isDesktopView) && <TechGrid />}
             {isDesktopView && !lite && (
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  {/* Deferred to idle (capped at 2s): the chunk is ~1.1MB
-                      gzipped and the canvas is four sections deep — mounting
-                      it during the loader made its download + WASM decode
-                      fight char.webp for the first-paint window. */}
+                  {/* Deferred to idle (capped at 2s): still a ~220KB chunk
+                      (three.js) and four sections deep — mounting it during
+                      the loader made its download fight char.webp for the
+                      first-paint window. */}
                   {techReady && <TechStack />}
                 </Suspense>
               </SceneBoundary>

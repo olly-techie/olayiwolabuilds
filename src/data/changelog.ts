@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-28",
+    title: "Mobile finally sees the stack",
+    detail:
+      "The tech-stack section was desktop-only — phones got nothing. A static logo grid now shows the same 13 techs on mobile and lite mode, without downloading the 3D chunk.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
     title: "The pit lost 60% of its weight",
     detail:
       "The tech-sphere physics now runs on a hand-rolled velocity sim instead of a WASM engine — the chunk dropped from 1.1MB to 220KB gzipped, with no runtime env-map file.",
