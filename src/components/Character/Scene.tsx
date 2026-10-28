@@ -37,6 +37,15 @@ const CharacterScene = () => {
 
     return () => {
       window.clearTimeout(deadline);
+      // Kill this mount's ramp: a StrictMode remount creates its own handle,
+      // and letting the old one keep firing setLoading made the percentage
+      // flicker non-monotonically between two racing ramps.
+      progressRef.current?.stop();
+      // The img events above belong to this mount; reset release state so the
+      // next mount can run its own onImageLoad and release its own fresh
+      // ramp (releasedRef persisting across remounts would starve the new
+      // mount's release path).
+      releasedRef.current = false;
       img?.removeEventListener("load", onImageLoad);
       img?.removeEventListener("error", onImageLoad);
     };

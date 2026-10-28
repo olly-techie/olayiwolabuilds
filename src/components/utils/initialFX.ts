@@ -16,7 +16,12 @@ export function initialFX() {
   ran = true;
 
   document.body.style.overflowY = "auto";
-  ScrollSmoother.get()?.paused(false);
+  // A deep link (#work/<slug>) can open a dialog before the loader dismisses
+  // this sequence; the dialog's lock() paused the smoother and set
+  // dialog-open, so leave both standing until the dialog's own unlock runs.
+  if (!document.body.classList.contains("dialog-open")) {
+    ScrollSmoother.get()?.paused(false);
+  }
   const shell =
     document.querySelector<HTMLElement>("main") ??
     document.getElementById("root");

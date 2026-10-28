@@ -25,6 +25,26 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   // Resolve once per page load: the class is already on <html> before React
   // renders (see main.tsx), so this only decides which components mount.
   const [lite] = useState(isLiteMode);
+  // The physics pit's chunk is deferred to browser-idle (capped at 2s,
+  // rAF-frame fallback where requestIdleCallback is missing) so its download
+  // and WASM decode never race the loader's char.webp.
+  const [techReady, setTechReady] = useState(false);
+
+  useEffect(() => {
+    if (lite) return;
+    const idle = window.requestIdleCallback ?? null;
+    let cancel = () => {};
+    if (idle) {
+      const id = idle.call(window, () => setTechReady(true), {
+        timeout: 2000,
+      });
+      cancel = () => window.cancelIdleCallback(id);
+    } else {
+      const timer = window.setTimeout(() => setTechReady(true), 1200);
+      cancel = () => window.clearTimeout(timer);
+    }
+    return cancel;
+  }, [lite]);
 
   useEffect(() => {
     let splitTimer = 0;
@@ -62,7 +82,11 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             {isDesktopView && !lite && (
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  <TechStack />
+                  {/* Deferred to idle (capped at 2s): the chunk is ~1.1MB
+                      gzipped and the canvas is four sections deep — mounting
+                      it during the loader made its download + WASM decode
+                      fight char.webp for the first-paint window. */}
+                  {techReady && <TechStack />}
                 </Suspense>
               </SceneBoundary>
             )}

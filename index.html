@@ -20,7 +20,19 @@
   <meta name="theme-color" content="#0a0e17" />
   <!-- Production domain: olayiwolabuilds.aqinode.com.ng (update if deploy URL differs) -->
   <link rel="canonical" href="https://olayiwolabuilds.aqinode.com.ng/" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <!-- ===== Critical path hints ===== -->
+  <!-- Fonts from head with preconnects, instead of a blocking CSS @import
+       inside the stylesheet itself (one extra round trip before first paint).
+       src/index.css deliberately no longer imports this. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" />
+  <!-- The loader gates completion on this portrait; start fetching it
+       immediately at high priority instead of waiting for the lazy chunk
+       that contains the <img>: -->
+  <link rel="preload" as="image" href="/images/char.webp" fetchpriority="high" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- ===== Open Graph (WhatsApp/LinkedIn/Telegram/Discord unfurl) ===== -->
@@ -32,8 +44,8 @@
     content="Full-stack engineer building practical AI products with Gemini, Groq, OpenRouter and RAG. Take a look at Olayiwola Abdullah's projects, stack and experience."
   />
   <meta property="og:url" content="https://olayiwolabuilds.aqinode.com.ng/" />
-  <meta property="og:image" content="https://olayiwolabuilds.aqinode.com.ng/og.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://olayiwolabuilds.aqinode.com.ng/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1366" />
   <meta property="og:image:height" content="768" />
   <meta property="og:image:alt" content="Olayiwola Abdullah portfolio hero, with his portrait and the title Software Engineer and AI Builder" />
@@ -48,7 +60,7 @@
     name="twitter:description"
     content="Full-stack engineer building practical AI products with Gemini, Groq, OpenRouter and RAG. Take a look at Olayiwola Abdullah's projects, stack and experience."
   />
-  <meta name="twitter:image" content="https://olayiwolabuilds.aqinode.com.ng/og.png" />
+  <meta name="twitter:image" content="https://olayiwolabuilds.aqinode.com.ng/og.jpg" />
   <meta name="twitter:image:alt" content="Olayiwola Abdullah portfolio hero, with his portrait and the title Software Engineer and AI Builder" />
 
   <!-- ===== Structured data ===== -->

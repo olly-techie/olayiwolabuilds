@@ -30,6 +30,10 @@ export default function setSplitText() {
     para.classList.add("visible");
     if (para.anim) {
       para.anim.progress(1).kill();
+      // Killing a tween/timeline does NOT remove its ScrollTrigger; every
+      // re-split (fonts.ready, load, resize) would otherwise pile up dead
+      // triggers that still ping every global refresh.
+      para.anim.scrollTrigger?.kill();
       para.split?.revert();
     }
 
@@ -58,6 +62,7 @@ export default function setSplitText() {
   titles.forEach((title: ParaElement) => {
     if (title.anim) {
       title.anim.progress(1).kill();
+      title.anim.scrollTrigger?.kill();
       title.split?.revert();
     }
     title.split = new SplitText(title, {

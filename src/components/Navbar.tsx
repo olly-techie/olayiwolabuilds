@@ -158,7 +158,15 @@ export default function Navbar() {
 
     if (skipLoader) initialFX();
 
-    const onResize = () => ScrollSmoother.refresh(true);
+    // Desktop only: on phones the address-bar show/hide produces a resize
+    // storm that ScrollSmoother is already told to ignore
+    // (ignoreMobileResize), and a full refresh mid-scroll there resets the
+    // pinned Work scrub while the user is still moving. Same breakpoint as
+    // the nav-scroll helpers above.
+    const onResize = () => {
+      if (window.innerWidth <= 1024) return;
+      ScrollSmoother.refresh(true);
+    };
     window.addEventListener("resize", onResize);
     return () => {
       bound.forEach(({ el, fn }) => el.removeEventListener("click", fn));

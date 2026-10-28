@@ -141,5 +141,12 @@ export const setProgress = (setLoading: (value: number) => void) => {
       }, 30);
     });
   }
-  return { loaded, percent };
+
+  // Aborts the ramp. StrictMode remounts start a fresh handle, so a dead
+  // interval from a previous mount must not keep ticking setLoading forever.
+  function stop() {
+    window.clearInterval(interval);
+  }
+
+  return { loaded, percent, stop };
 };

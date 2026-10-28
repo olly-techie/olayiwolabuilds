@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+/* Geist is linked from index.html <head> with preconnects — a CSS @import
+   here would add a blocking third-party round trip before first paint. */
 
 :root {
   font-family: "Geist", sans-serif;
@@ -155,4 +156,14 @@ body {
 
 .lite .availability-dot {
   box-shadow: none;
+}
+
+/* No GSAP runs in lite mode, so nothing flips these initial states. Show
+   them statically instead of blanking whole sections. */
+.lite .what-box-in {
+  display: flex;
+}
+
+.lite .career-timeline {
+  max-height: 100%;
 }

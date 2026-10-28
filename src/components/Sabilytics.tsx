@@ -10,6 +10,11 @@ import { useEffect } from "react";
  */
 export function Sabilytics() {
   useEffect(() => {
+    // StrictMode double-invokes effects in dev, and HMR can remount the
+    // component — appending exactly one script is worth the guard, otherwise
+    // page views beacon twice.
+    if (document.querySelector("script[data-site='0s1j8l307bix']")) return;
+
     const script = document.createElement("script");
     script.async = true;
     script.src = "https://www.sabilytics.com/script.js";

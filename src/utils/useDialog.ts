@@ -11,12 +11,24 @@ import { ScrollSmoother } from "gsap/ScrollSmoother";
  */
 
 let locks = 0;
+// What inline overflow was live before the first lock. initialFX unlocks the
+// page by setting `body.style.overflowY = "auto"`; clearing the shorthand on
+// unlock (`overflow = ""`) would drop that longhand and let the stylesheet's
+// `body { overflow: hidden }` rule win again — the page becomes permanently
+// unscrollable after the first dialog closes. Capture and restore instead.
+let prevOverflow = "";
+let prevOverflowY = "";
 
 function lock() {
   locks += 1;
   if (locks > 1) return;
+  prevOverflow = document.body.style.overflow;
+  prevOverflowY = document.body.style.overflowY;
   document.body.classList.add("dialog-open");
-  document.body.style.overflow = "hidden";
+  // Longhands, not the shorthand: assigning the shorthand would clobber the
+  // captured longhands in CSSOM before we get a chance to restore them.
+  document.body.style.overflowX = "hidden";
+  document.body.style.overflowY = "hidden";
   ScrollSmoother.get()?.paused(true);
 }
 
@@ -25,7 +37,8 @@ function unlock() {
   locks -= 1;
   if (locks > 0) return;
   document.body.classList.remove("dialog-open");
-  document.body.style.overflow = "";
+  document.body.style.overflow = prevOverflow;
+  document.body.style.overflowY = prevOverflowY;
   ScrollSmoother.get()?.paused(false);
 }
 
