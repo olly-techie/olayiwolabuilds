@@ -11,6 +11,8 @@ import {
 } from "react-icons/lu";
 import "./styles/Navbar.css";
 import { initialFX } from "./utils/initialFX";
+import { openCv } from "../utils/openers";
+import { isLiteMode } from "../utils/lite";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 let smootherInstance: ScrollSmoother | undefined;
@@ -51,11 +53,15 @@ export default function Navbar() {
   useEffect(() => {
     // ?noloader is the QA escape hatch: no loader means nothing will call
     // initialFX() later, so this effect bootstraps the ready state itself.
-    const skipLoader = new URLSearchParams(window.location.search).has("noloader");
+    // Lite mode skips the loader for the same reason.
+    const skipLoader =
+      new URLSearchParams(window.location.search).has("noloader") ||
+      isLiteMode();
 
     // Guard against StrictMode double-effect: ScrollSmoother is a singleton
-    // per page, so only the first invocation creates it.
-    if (!smootherInstance) {
+    // per page, so only the first invocation creates it. Lite mode skips it
+    // entirely and lets the browser scroll natively.
+    if (!smootherInstance && !isLiteMode()) {
       smootherInstance = ScrollSmoother.create({
         wrapper: "#smooth-wrapper",
         content: "#smooth-content",
@@ -186,6 +192,11 @@ export default function Navbar() {
                       onMouseEnter={() => setHovered(i)}
                       onFocus={() => setHovered(i)}
                       onBlur={() => setHovered(null)}
+                      onClick={(event) => {
+                        if (!link.href.endsWith(".pdf")) return;
+                        event.preventDefault();
+                        openCv();
+                      }}
                       className={`item ${current === i ? "hovered-ink" : "muted-paper"}`}
                       {...(link.href.endsWith(".pdf")
                         ? { target: "_blank", rel: "noopener" }
@@ -239,7 +250,12 @@ export default function Navbar() {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      onClick={() => setOpen(false)}
+                      onClick={(event) => {
+                        setOpen(false);
+                        if (!link.href.endsWith(".pdf")) return;
+                        event.preventDefault();
+                        openCv();
+                      }}
                       tabIndex={open ? 0 : -1}
                       {...(link.href.endsWith(".pdf")
                         ? { target: "_blank", rel: "noopener" }

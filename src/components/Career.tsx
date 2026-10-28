@@ -38,7 +38,8 @@ const Career = () => {
               5 shipped products: Lyrics-TUI (Python TUI with synced ASCII
               lyrics), Kayla (voice assistant with realtime speech and local
               memory), LANShare (local-WiFi file drop), Vibe Checker (AI output
-              quality analytics), and Syncro (wireless screen mirroring).
+              quality analytics), and Syncro (wireless screen mirroring, one
+              Bash script).
             </p>
           </div>
           <div className="career-info-box">
@@ -52,9 +53,9 @@ const Career = () => {
             <p>
               Fast, responsive sites that hit 90+ Lighthouse without bloat,
               plus practical LLM features wired into real workflows. I work
-              mostly with Node, PHP, Groq and other LLM APIs, and I take ideas
-              from first sketch to production without the drama. My daily
-              driver is Linux.
+              mostly with TypeScript, Go, Bash, Node, PHP, Groq and other LLM
+              APIs, and I take ideas from first sketch to production without the
+              drama. My daily driver is Linux.
             </p>
           </div>
         </div>

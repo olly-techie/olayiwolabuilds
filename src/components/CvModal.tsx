@@ -2,13 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdClose, MdDownload, MdOpenInNew } from "react-icons/md";
 import { cvVariants } from "../data/cv";
+import { OPEN_CV } from "../utils/openers";
 import { useDialog } from "../utils/useDialog";
 import "./styles/Overlay.css";
-
-const OPEN_EVENT = "olly:open-cv";
-
-/** Lets the hero's RESUME affordance open the preview without prop drilling. */
-export const openCv = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
 const CvModal = () => {
   const [open, setOpen] = useState(false);
@@ -18,8 +14,8 @@ const CvModal = () => {
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
-    window.addEventListener(OPEN_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+    window.addEventListener(OPEN_CV, onOpen);
+    return () => window.removeEventListener(OPEN_CV, onOpen);
   }, []);
 
   if (!open) return null;

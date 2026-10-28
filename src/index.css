@@ -128,3 +128,31 @@ body {
     font-size: 40px;
   }
 }
+
+/* ── Lite mode ────────────────────────────────────────────────────────
+   Applied on <html> before React mounts (?lite, saved choice, or
+   prefers-reduced-motion). Keeps the layout identical, drops motion. */
+.lite {
+  scroll-behavior: auto;
+}
+
+.lite *,
+.lite *::before,
+.lite *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+.lite .main-active {
+  opacity: 1;
+  animation: none;
+}
+
+.lite .cursor-main {
+  display: none !important;
+}
+
+.lite .availability-dot {
+  box-shadow: none;
+}

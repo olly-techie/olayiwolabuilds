@@ -9,7 +9,12 @@ const formatDate = (iso: string) =>
     timeZone: "UTC",
   }).format(new Date(iso));
 
+/** The data file stays complete; the page shows the three newest entries. */
+const LATEST = 3;
+
 const Changelog = () => {
+  const latest = changelog.slice(0, LATEST);
+
   return (
     <section
       className="changelog-section"
@@ -27,7 +32,7 @@ const Changelog = () => {
         </div>
 
         <ol className="changelog-list">
-          {changelog.map((entry) => (
+          {latest.map((entry) => (
             <li className="changelog-entry" key={`${entry.date}-${entry.title}`}>
               <time dateTime={entry.date}>{formatDate(entry.date)}</time>
               <div>

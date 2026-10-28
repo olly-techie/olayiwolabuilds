@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MdArrowOutward } from "react-icons/md";
+import ContributionHeatmap from "./ContributionHeatmap";
 import "./styles/Github.css";
 
 /**
@@ -13,7 +14,7 @@ import "./styles/Github.css";
 
 const USER = "olly-techie";
 const PROFILE = `https://github.com/${USER}`;
-const CACHE_KEY = "gh-live-v1";
+const CACHE_KEY = "gh-live-v3";
 const FRESH_FOR = 15 * 60 * 1000;
 const ACTIVE_WINDOW_DAYS = 14;
 
@@ -192,6 +193,7 @@ function readCache(): Snapshot | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Snapshot;
     if (!parsed || typeof parsed.fetchedAt !== "number") return null;
+    if (!Array.isArray(parsed.activity)) return null;
     return parsed;
   } catch {
     return null;
@@ -314,16 +316,22 @@ const Github = () => {
         )}
 
         {state === "ready" && snapshot && (
-          <>
-            <dl className="github-stats">
-              {stats.map((stat) => (
-                <div className="github-stat" key={stat.label}>
-                  <dd>{stat.value}</dd>
-                  <dt>{stat.label}</dt>
-                </div>
-              ))}
-            </dl>
+          <dl className="github-stats">
+            {stats.map((stat) => (
+              <div className="github-stat" key={stat.label}>
+                <dd>{stat.value}</dd>
+                <dt>{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
 
+        {/* Fetches its own source, so it keeps working when the REST stats
+            above are rate-limited. */}
+        <ContributionHeatmap />
+
+        {state === "ready" && snapshot && (
+          <>
             <div className="github-feed">
               <h3>Recent activity</h3>
               {snapshot.activity.length === 0 ? (

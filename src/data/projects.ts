@@ -19,7 +19,7 @@ export const projects: Project[] = [
     slug: "aqinode",
     title: "Aqinode",
     category: "Startup · Practical AI",
-    tools: "LLM integrations, AI experiments, shipping useful products",
+    tools: "Gemini, Groq, OpenRouter, Julian, RAG",
     image: "/images/aqinode.webp",
     link: "https://aqinode.com.ng",
     year: "2025 — now",
@@ -28,13 +28,13 @@ export const projects: Project[] = [
       "Aqinode is a platform for testing AI ideas in production instead of in a notebook. Experiments run against real workflows, and the ones that survive get turned into small, useful products.",
     highlights: [
       "Runs live experiments against real user workflows, not curated demos.",
-      "Turns validated experiments into shipped tools rather than parked prototypes.",
-      "Pairs LLM features with fast, conventional web backends so they can actually be operated.",
+      "Model-agnostic LLM plumbing: Gemini, Groq, OpenRouter and OkeyMeta's Julian behind one OpenAI-compatible interface.",
+      "RAG and grounded prompts where an answer needs a source, not a guess.",
     ],
     facts: [
       { value: "Live", label: "in production" },
       { value: "Founder", label: "product + build" },
-      { value: "Next.js · PHP · Groq", label: "core stack" },
+      { value: "Gemini · Groq · Julian", label: "core AI stack" },
     ],
   },
   {
@@ -107,13 +107,13 @@ export const projects: Project[] = [
     slug: "syncro",
     title: "Syncro",
     category: "Tools · Screen Mirroring",
-    tools: "Wireless scrcpy mirroring, one shell script",
+    tools: "Wireless scrcpy mirroring, one Bash script",
     image: "/images/syncro.webp",
     link: "https://github.com/olly-techie/syncro",
     year: "2025",
     role: "Solo build",
     summary:
-      "Wireless Android screen mirroring wrapped in a single shell script. Plug in once to pair, unplug, and the phone screen lands on the desktop over WiFi with no extra configuration.",
+      "Wireless Android screen mirroring wrapped in a single Bash script. Plug in once to pair, unplug, and the phone screen lands on the desktop over WiFi with no extra configuration.",
     highlights: [
       "One script covers pairing and the wireless mirror session.",
       "Wraps scrcpy over adb so the flags live in one place.",

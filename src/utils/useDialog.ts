@@ -5,6 +5,9 @@ import { ScrollSmoother } from "gsap/ScrollSmoother";
  * Shared modal plumbing: body scroll lock (which also pauses ScrollSmoother,
  * otherwise the page keeps sliding behind the dialog), Escape to close, focus
  * restore and a Tab loop. The returned ref must be attached to the panel.
+ *
+ * Dialogs nest (a lightbox over a case study), so they are kept on a stack:
+ * only the topmost one handles Escape and traps Tab.
  */
 
 let locks = 0;
@@ -29,6 +32,9 @@ function unlock() {
 const FOCUSABLE =
   'a[href], button:not([disabled]), iframe, input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+let nextId = 0;
+const stack: number[] = [];
+
 export function useDialog(open: boolean, onClose: () => void) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -36,10 +42,16 @@ export function useDialog(open: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!open) return;
+    const id = ++nextId;
     const previous = document.activeElement as HTMLElement | null;
+    stack.push(id);
     lock();
 
     const onKey = (event: KeyboardEvent) => {
+      // A parent dialog is still mounted underneath the lightbox; it must not
+      // also react to the same keydown.
+      if (stack[stack.length - 1] !== id) return;
+
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -72,6 +84,8 @@ export function useDialog(open: boolean, onClose: () => void) {
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKey, true);
+      const index = stack.lastIndexOf(id);
+      if (index >= 0) stack.splice(index, 1);
       unlock();
       previous?.focus?.();
     };

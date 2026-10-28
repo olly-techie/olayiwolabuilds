@@ -8,6 +8,7 @@ import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
 import { useEffect } from "react";
 import HoverLinks from "./HoverLinks";
+import { openCv } from "../utils/openers";
 
 const SocialIcons = () => {
   useEffect(() => {
@@ -125,17 +126,18 @@ const SocialIcons = () => {
           </a>
         </span>
       </div>
-      <a
+      <button
         className="resume-button"
-        href="/olayiwola-abdullah_CV.pdf"
-        target="_blank"
-        rel="noreferrer"
+        type="button"
+        onClick={openCv}
+        aria-haspopup="dialog"
+        aria-label="Preview résumé"
       >
         <HoverLinks text="RESUME" />
         <span>
           <TbNotes />
         </span>
-      </a>
+      </button>
     </div>
   );
 };

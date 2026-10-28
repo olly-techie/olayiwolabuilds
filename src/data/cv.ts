@@ -9,8 +9,8 @@ export type CvVariant = {
 export const cvVariants: CvVariant[] = [
   {
     id: "fullstack",
-    label: "Full-stack · frontend",
-    blurb: "Frontend-heavy full-stack: React, TypeScript, UI performance.",
+    label: "Full-stack",
+    blurb: "Full-stack: React, TypeScript, Node, UI performance.",
     href: "/olayiwola-abdullah_CV.pdf",
   },
   {

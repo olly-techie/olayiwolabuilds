@@ -1,15 +1,19 @@
 import { lazy, PropsWithChildren, Suspense, useEffect, useState } from "react";
 import About from "./About";
 import Career from "./Career";
+import Changelog from "./Changelog";
 import Contact from "./Contact";
 import Cursor from "./Cursor";
+import CvModal from "./CvModal";
 import Github from "./Github";
 import Landing from "./Landing";
 import Navbar from "./Navbar";
+import Shortcuts from "./Shortcuts";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import Work from "./Work";
 import setSplitText from "./utils/splitText";
+import { isLiteMode } from "../utils/lite";
 
 const TechStack = lazy(() => import("./TechStack"));
 
@@ -17,11 +21,15 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   const [isDesktopView, setIsDesktopView] = useState<boolean>(
     window.innerWidth > 1024
   );
+  // Resolve once per page load: the class is already on <html> before React
+  // renders (see main.tsx), so this only decides which components mount.
+  const [lite] = useState(isLiteMode);
 
   useEffect(() => {
     let splitTimer = 0;
     const resizeHandler = () => {
       setIsDesktopView(window.innerWidth > 1024);
+      if (lite) return;
       // setSplitText() walks every paragraph/title, tears down its SplitText
       // instance and rebuilds the ScrollTriggers. Doing that inside the raw
       // resize event fires dozens of times per drag; debounce it.
@@ -34,11 +42,11 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       window.removeEventListener("resize", resizeHandler);
       window.clearTimeout(splitTimer);
     };
-  }, []);
+  }, [lite]);
 
   return (
     <div className="container-main">
-      <Cursor />
+      {!lite && <Cursor />}
       <Navbar />
       <SocialIcons />
       {isDesktopView && children}
@@ -50,16 +58,19 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
-            {isDesktopView && (
+            {isDesktopView && !lite && (
               <Suspense fallback={<div>Loading....</div>}>
                 <TechStack />
               </Suspense>
             )}
             <Github />
+            <Changelog />
             <Contact />
           </div>
         </div>
       </div>
+      <CvModal />
+      <Shortcuts />
     </div>
   );
 };

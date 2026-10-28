@@ -43,6 +43,8 @@
   width: 100%;
   border-top: 1px solid #363636;
   border-bottom: 1px solid #363636;
+  /* Vertical page scroll stays native; horizontal gestures become a swipe. */
+  touch-action: pan-y;
 }
 
 .carousel-track {
@@ -122,6 +124,30 @@
   color: #adacac;
   margin: 6px 0 0;
   font-size: 15px;
+}
+
+.carousel-case {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(94, 234, 212, 0.35);
+  background: none;
+  color: #eae5ec;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.carousel-case:hover {
+  color: var(--accentColor);
+  border-color: var(--accentColor);
 }
 
 .carousel-image-wrapper {
@@ -208,11 +234,35 @@
 
 .work-image-in {
   position: relative;
+  display: inline-block;
   max-width: 100%;
+}
+
+.work-image-zoom {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.work-image-zoom img {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 8px;
+}
+
+.work-image-zoom:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 .work-link {
   position: absolute;
+  z-index: 2;
   bottom: 10px;
   right: 10px;
   background-color: var(--backgroundColor);
@@ -227,14 +277,25 @@
     inset 0px 0px 10px 0px #393939;
   transition: 0.3s;
   opacity: 0;
+  pointer-events: none;
+}
+
+.work-image-in:hover .work-link,
+.work-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Touch devices have no hover: keep the outbound link visible. */
+@media (hover: none) {
+  .work-link {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .work-image a:hover {
   color: inherit;
-}
-
-.work-image a:hover .work-link {
-  opacity: 1;
 }
 
 .work-image video {

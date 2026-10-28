@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setProgress } from "../Loading";
 import { useLoading } from "../../context/LoadingProvider";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
+import { isLiteMode } from "../../utils/lite";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,8 +71,10 @@ const CharacterScene = () => {
     // setCharTimeline/setAllTimeline kill their previous timelines first, so
     // this stays safe even when the character slot remounts.
     try {
-      setCharTimeline();
-      setAllTimeline();
+      if (!isLiteMode()) {
+        setCharTimeline();
+        setAllTimeline();
+      }
     } catch (err) {
       console.warn("scroll timelines failed", err);
     }

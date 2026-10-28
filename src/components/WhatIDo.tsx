@@ -97,6 +97,8 @@ const WhatIDo = () => {
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
                 <div className="what-tags">JavaScript / TypeScript</div>
+                <div className="what-tags">Go</div>
+                <div className="what-tags">Bash</div>
                 <div className="what-tags">Next.js</div>
                 <div className="what-tags">Tailwind</div>
                 <div className="what-tags">Node</div>
@@ -131,17 +133,18 @@ const WhatIDo = () => {
               <h4>Practical AI, Real Workflows</h4>
               <p>
                 LLM features that earn their place by saving time or removing a
-                step the user feels. Real workflows, not demos, shipped in small
-                slices so progress is visible every week.
+                step the user feels. Gemini, Groq, OpenRouter and OkeyMeta's
+                Julian behind one OpenAI-compatible layer, with RAG when an
+                answer needs to be grounded.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">LLM integrations</div>
+                <div className="what-tags">Gemini</div>
                 <div className="what-tags">Groq</div>
-                <div className="what-tags">PHP</div>
-                <div className="what-tags">APIs</div>
-                <div className="what-tags">CLI tools</div>
-                <div className="what-tags">Idea → prod</div>
+                <div className="what-tags">OpenRouter</div>
+                <div className="what-tags">Julian · OkeyMeta</div>
+                <div className="what-tags">RAG</div>
+                <div className="what-tags">LLM integrations</div>
               </div>
               <div className="what-arrow"></div>
             </div>

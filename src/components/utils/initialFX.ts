@@ -2,6 +2,7 @@ import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { isLiteMode } from "../../utils/lite";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -16,7 +17,15 @@ export function initialFX() {
 
   document.body.style.overflowY = "auto";
   ScrollSmoother.get()?.paused(false);
-  document.getElementsByTagName("main")[0].classList.add("main-active");
+  const shell =
+    document.querySelector<HTMLElement>("main") ??
+    document.getElementById("root");
+  shell?.classList.add("main-active");
+
+  // Lite mode still needs the page unlocked and visible, but no entrance
+  // animation and no SplitText (which would restructure the hero markup).
+  if (isLiteMode()) return;
+
   gsap.to("body", {
     backgroundColor: "#0a0e17",
     duration: 0.5,

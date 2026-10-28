@@ -17,6 +17,10 @@
         box-sizing: border-box;
       }
 
+      .variant[hidden] {
+        display: none !important;
+      }
+
       html {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -229,7 +233,12 @@
     <header class="top">
       <div>
         <h1>Olayiwola Abdullah <span class="aka">(Ølly)</span></h1>
-        <p class="role">Software Engineer · Web &amp; AI Products</p>
+        <p class="role variant" data-variant="fullstack">
+          Software Engineer · Full-stack &amp; AI Products
+        </p>
+        <p class="role variant" data-variant="ai">
+          Software Engineer · AI &amp; LLM Integration
+        </p>
       </div>
       <div class="contact">
         <div>
@@ -249,31 +258,62 @@
       </div>
     </header>
 
-    <p class="summary">
-      Software engineer building fast, reliable web products and practical AI
-      integrations. Founder of Aqinode, a startup for testing LLM workflows in
-      production and turning them into tools people actually use. Comfortable
-      across frontend and backend architecture, performance and clean,
-      maintainable code, from first prototype through to deployment.
+    <p class="summary variant" data-variant="fullstack">
+      Full-stack engineer building fast, reliable web products with React,
+      TypeScript and a performance-first eye. Comfortable owning the backend
+      too — Node, PHP, Go and APIs — and shipping from first prototype to
+      deployment. Founder of Aqinode, where LLM workflows are tested in
+      production and turned into tools people actually use.
+    </p>
+    <p class="summary variant" data-variant="ai">
+      Software engineer focused on AI and LLM integration. Ships production
+      features on Gemini, Groq, OpenRouter and OkeyMeta's Julian, using RAG and
+      grounded prompts to make model output useful rather than impressive in a
+      demo. Strong frontend and API foundations, so the AI layer lands inside a
+      product people can actually operate. Founder of Aqinode.
     </p>
 
     <h2>Technical Skills</h2>
-    <div class="skills">
+    <div class="skills variant" data-variant="fullstack">
       <div>
         <h3>Languages</h3>
-        <p>JavaScript / TypeScript<br />Python<br />PHP<br />HTML / CSS</p>
+        <p>JavaScript / TypeScript<br />Go, Python<br />PHP, Bash<br />HTML / CSS</p>
       </div>
       <div>
         <h3>Tools &amp; Platforms</h3>
         <p>
-          React, Vue<br />Tailwind CSS, Node.js<br />Vercel, Supabase / Firebase<br />Git
-          &amp; GitHub, LLM APIs
+          React, Vue, Next.js<br />Tailwind CSS, Node.js<br />Vercel, Supabase /
+          Firebase<br />Git &amp; GitHub, LLM APIs
         </p>
       </div>
       <div>
         <h3>Strengths</h3>
         <p>
-          Product thinking<br />Performance<br />Rapid learning<br />Mobile-first UI<br />Prompt engineering
+          Product thinking<br />Frontend performance<br />Rapid learning<br />Mobile-first
+          UI<br />LLM integration
+        </p>
+      </div>
+    </div>
+    <div class="skills variant" data-variant="ai">
+      <div>
+        <h3>AI &amp; LLM</h3>
+        <p>
+          Gemini, Groq<br />OpenRouter<br />OkeyMeta Julian (OpenAI-compatible)<br />RAG,
+          grounded prompts
+        </p>
+      </div>
+      <div>
+        <h3>Engineering</h3>
+        <p>
+          JavaScript / TypeScript<br />React, Next.js, Node<br />Go, Python, PHP<br />Bash,
+          REST APIs
+        </p>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <p>
+          Evaluation &amp; human-in-the-loop<br />Tool calling<br />Fast
+          prototyping<br />Shipping to production<br />Product thinking
         </p>
       </div>
     </div>
@@ -291,7 +331,7 @@
         automation and web tools that turn LLM ideas into simple products, with
         live experiments running in production.
       </p>
-      <p class="p-tech">Next.js · Tailwind CSS · Groq · PHP</p>
+      <p class="p-tech">Next.js · Tailwind CSS · Gemini · Groq · OpenRouter · RAG</p>
     </div>
 
     <div class="project">
@@ -373,5 +413,17 @@
       <span>References available on request</span>
       <span>Last updated October 2026</span>
     </footer>
+
+    <script>
+      // cv/build.mjs prints ?variant=ai for the AI-targeted PDF. The full-stack
+      // version is the default (file:// with no query string).
+      const variant =
+        new URLSearchParams(window.location.search).get("variant") === "ai"
+          ? "ai"
+          : "fullstack";
+      document.querySelectorAll("[data-variant]").forEach((el) => {
+        el.hidden = el.dataset.variant !== variant;
+      });
+    </script>
   </body>
 </html>

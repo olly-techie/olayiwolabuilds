@@ -7,8 +7,7 @@ import {
 import { site } from "../data/site";
 import { copyText } from "../utils/clipboard";
 import ContactForm from "./ContactForm";
-import { openCv } from "./CvModal";
-import { openShortcuts } from "./Shortcuts";
+import { openCv, openShortcuts } from "../utils/openers";
 import "./styles/Contact.css";
 
 const Contact = () => {

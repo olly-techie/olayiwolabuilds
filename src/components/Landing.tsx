@@ -1,5 +1,7 @@
 import { PropsWithChildren, useEffect } from "react";
 import { gsap } from "gsap";
+import Availability from "./Availability";
+import { isLiteMode } from "../utils/lite";
 import "./styles/Landing.css";
 
 // "changing text on the pic": alternates on the right of the character
@@ -17,6 +19,8 @@ const Landing = ({ children }: PropsWithChildren) => {
   // flex static-position collision caused the "words on top of each other"
   // glitch that commit cb0f3cf worked around.)
   useEffect(() => {
+    if (isLiteMode()) return;
+
     let i = 0;
     const nodes = () =>
       document.querySelectorAll<HTMLElement>(".landing-h2-1, .landing-h2-2");
@@ -61,6 +65,7 @@ const Landing = ({ children }: PropsWithChildren) => {
               <br />
               <span>ABDULLAH</span>
             </h1>
+            <Availability />
           </div>
           <div className="landing-info">
             <h3>Software Engineer &&</h3>

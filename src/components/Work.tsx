@@ -1,67 +1,34 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import "./styles/Work.css";
-import WorkImage from "./WorkImage";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
-import { MdArrowBack, MdArrowForward } from "react-icons/md";
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+import { MdArrowBack, MdArrowForward, MdArrowOutward } from "react-icons/md";
+import { projects, projectBySlug } from "../data/projects";
+import { isLiteMode } from "../utils/lite";
+import Lightbox, { type LightboxImage } from "./Lightbox";
+import ProjectDrawer from "./ProjectDrawer";
+import WorkImage from "./WorkImage";
+import "./styles/Work.css";
 
-const projects = [
-  {
-    title: "Aqinode",
-    category: "Startup · Practical AI",
-    tools: "LLM integrations, AI experiments, shipping useful products",
-    image: "/images/aqinode.webp",
-    link: "https://aqinode.com.ng",
-  },
-  {
-    title: "Kayla",
-    category: "AI · Voice Assistant",
-    tools: "Realtime speech, local memory, desktop control",
-    image: "/images/kayla.webp",
-    link: "https://github.com/olly-techie/kayla-the-assistant",
-  },
-  {
-    title: "LANShare",
-    category: "Web · File Sharing",
-    tools: "Node.js, local WiFi, link and QR transfers",
-    image: "/images/lanshare.webp",
-    link: "https://github.com/olly-techie/lanshare",
-  },
-  {
-    title: "Lyrics-TUI",
-    category: "CLI · Music",
-    tools: "Python, terminal UI, synced LRC lyrics from LRCLIB",
-    image: "/images/lyrics-tui.webp",
-    link: "https://github.com/olly-techie/lyrics-tui",
-  },
-  {
-    title: "Syncro",
-    category: "Tools · Screen Mirroring",
-    tools: "Wireless scrcpy mirroring, one shell script",
-    image: "/images/syncro.webp",
-    link: "https://github.com/olly-techie/syncro",
-  },
-  {
-    title: "Vibe Checker",
-    category: "Analytics",
-    tools: "Checks AI output quality with a human in the loop",
-    image: "/images/vibechecker.webp",
-    link: "https://vibechecker-web.vercel.app",
-  },
-];
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const DESKTOP_QUERY = "(min-width: 1025px)";
 const MOBILE_QUERY = "(max-width: 1024px)";
 
 const Work = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{
+    images: LightboxImage[];
+    index: number;
+  } | null>(null);
+
   const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const indexRef = useRef(0);
+  const sectionInView = useRef(false);
 
   useEffect(() => {
     indexRef.current = currentIndex;
@@ -74,9 +41,9 @@ const Work = () => {
   // is registered through gsap.matchMedia so it is created/destroyed whenever
   // the viewport crosses the desktop breakpoint.
   //
-  // Mobile/tablet: no pin, no scrub. The arrows/dots animate the track
-  // directly, and the setup below just restores the slide the user was on when
-  // resizing from desktop.
+  // Mobile/tablet: no pin, no scrub. The arrows/dots (and a horizontal swipe)
+  // animate the track directly, and the setup below just restores the slide the
+  // user was on when resizing from desktop.
   useEffect(() => {
     const section = sectionRef.current;
     const container = containerRef.current;
@@ -85,6 +52,19 @@ const Work = () => {
 
     const distance = () =>
       Math.max(0, (projects.length - 1) * container.clientWidth);
+
+    // Lite mode keeps the arrows/dots but drops the pinned, scroll-scrubbed
+    // track. The slides still move horizontally, just on click/tap only.
+    if (isLiteMode()) {
+      const place = () =>
+        gsap.set(track, { x: -indexRef.current * container.clientWidth });
+      place();
+      window.addEventListener("resize", place);
+      return () => {
+        window.removeEventListener("resize", place);
+        gsap.set(track, { clearProps: "transform" });
+      };
+    }
 
     const mm = gsap.matchMedia();
 
@@ -176,6 +156,169 @@ const Work = () => {
     goToSlide(currentIndex === projects.length - 1 ? 0 : currentIndex + 1);
   }, [currentIndex, goToSlide]);
 
+  // Mobile swipe. The slides live in a transformed track (not a native scroll
+  // container), so a horizontal drag maps to the same helpers as the arrows.
+  // `touch-action: pan-y` on the container keeps vertical page scrolling and
+  // releases horizontal gestures to us.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let startX = 0;
+    let startY = 0;
+    let pointerId: number | null = null;
+
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" || pointerId !== null) return;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+    };
+
+    const finish = (event: PointerEvent, navigate: boolean) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      if (!navigate) return;
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      // Ignore taps, short drags and mostly-vertical gestures.
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+      if (dx < 0) goToNext();
+      else goToPrev();
+    };
+
+    const onUp = (event: PointerEvent) => finish(event, true);
+    const onCancel = (event: PointerEvent) => finish(event, false);
+
+    container.addEventListener("pointerdown", onDown);
+    container.addEventListener("pointerup", onUp);
+    container.addEventListener("pointercancel", onCancel);
+
+    return () => {
+      container.removeEventListener("pointerdown", onDown);
+      container.removeEventListener("pointerup", onUp);
+      container.removeEventListener("pointercancel", onCancel);
+    };
+  }, [goToNext, goToPrev]);
+
+  // Deep links: #work/<slug> opens that case study (and survives a refresh,
+  // so the link can be shared). Back/forward reuse the same handler.
+  useEffect(() => {
+    const sync = () => {
+      const match = window.location.hash.match(/^#work\/([a-z0-9-]+)$/i);
+      const project = match ? projectBySlug(match[1]) : undefined;
+      if (!project) {
+        setActiveSlug(null);
+        return;
+      }
+      setActiveSlug(project.slug);
+      setCurrentIndex(projects.indexOf(project));
+    };
+
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
+
+  const openProject = useCallback((index: number) => {
+    const project = projects[index];
+    if (!project) return;
+    setCurrentIndex(index);
+    setActiveSlug(project.slug);
+    const hash = `#work/${project.slug}`;
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, "", hash);
+    }
+  }, []);
+
+  const closeProject = useCallback(() => {
+    const index = projects.findIndex((p) => p.slug === activeSlug);
+    setActiveSlug(null);
+    window.history.replaceState(null, "", "#work");
+    // The drawer was open while the page was scroll-locked; bring the
+    // carousel to the slide the visitor was reading.
+    window.setTimeout(() => goToSlide(index >= 0 ? index : 0), 80);
+  }, [activeSlug, goToSlide]);
+
+  const stepProject = useCallback(
+    (direction: 1 | -1) => {
+      const index = projects.findIndex((p) => p.slug === activeSlug);
+      if (index < 0) return;
+      const next = (index + direction + projects.length) % projects.length;
+      const project = projects[next];
+      if (!project) return;
+      setCurrentIndex(next);
+      setActiveSlug(project.slug);
+      window.history.replaceState(null, "", `#work/${project.slug}`);
+    },
+    [activeSlug]
+  );
+
+  // Arrow keys only own the carousel while it is actually on screen, and never
+  // while a dialog is open or the visitor is typing.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        sectionInView.current = entry.isIntersecting;
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!sectionInView.current) return;
+      if (document.body.classList.contains("dialog-open")) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      switch (event.key) {
+        case "ArrowRight":
+          event.preventDefault();
+          goToNext();
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          goToPrev();
+          break;
+        case "Home":
+          event.preventDefault();
+          goToSlide(0);
+          break;
+        case "End":
+          event.preventDefault();
+          goToSlide(projects.length - 1);
+          break;
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goToNext, goToPrev, goToSlide]);
+
+  const changeLightboxIndex = useCallback((index: number) => {
+    setLightbox((prev) => (prev ? { ...prev, index } : prev));
+  }, []);
+
+  const activeProject = activeSlug ? projectBySlug(activeSlug) : undefined;
+
   return (
     <div className="work-section" id="work" ref={sectionRef}>
       <div className="work-container section-container">
@@ -189,6 +332,7 @@ const Work = () => {
             className="carousel-arrow carousel-arrow-left"
             onClick={goToPrev}
             aria-label="Previous project"
+            aria-keyshortcuts="ArrowLeft"
             data-cursor="disable"
           >
             <MdArrowBack />
@@ -197,6 +341,7 @@ const Work = () => {
             className="carousel-arrow carousel-arrow-right"
             onClick={goToNext}
             aria-label="Next project"
+            aria-keyshortcuts="ArrowRight"
             data-cursor="disable"
           >
             <MdArrowForward />
@@ -206,7 +351,7 @@ const Work = () => {
           <div className="carousel-track-container" ref={containerRef}>
             <div className="carousel-track" ref={trackRef}>
               {projects.map((project, index) => (
-                <div className="carousel-slide" key={index}>
+                <div className="carousel-slide" key={project.slug}>
                   <div className="carousel-content">
                     <div className="carousel-info">
                       <div className="carousel-number">
@@ -221,13 +366,33 @@ const Work = () => {
                           <span className="tools-label">Tools & Features</span>
                           <p>{project.tools}</p>
                         </div>
+                        <button
+                          type="button"
+                          className="carousel-case"
+                          onClick={() => openProject(index)}
+                          aria-haspopup="dialog"
+                        >
+                          Read case study{" "}
+                          <MdArrowOutward aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                     <div className="carousel-image-wrapper">
                       <WorkImage
                         image={project.image}
-                        alt={project.title}
+                        alt={`${project.title} screenshot`}
                         link={project.link}
+                        onImageClick={() =>
+                          setLightbox({
+                            images: [
+                              {
+                                src: project.image,
+                                alt: `${project.title} screenshot`,
+                              },
+                            ],
+                            index: 0,
+                          })
+                        }
                       />
                     </div>
                   </div>
@@ -238,20 +403,50 @@ const Work = () => {
 
           {/* Dot Indicators */}
           <div className="carousel-dots">
-            {projects.map((_, index) => (
+            {projects.map((project, index) => (
               <button
-                key={index}
+                key={project.slug}
                 className={`carousel-dot ${
                   index === currentIndex ? "carousel-dot-active" : ""
                 }`}
                 onClick={() => goToSlide(index)}
-                aria-label={`Go to project ${index + 1}`}
+                aria-label={`Go to ${project.title}`}
+                aria-current={index === currentIndex}
                 data-cursor="disable"
               />
             ))}
           </div>
         </div>
       </div>
+
+      {activeProject && (
+        <ProjectDrawer
+          project={activeProject}
+          onClose={closeProject}
+          onPrev={() => stepProject(-1)}
+          onNext={() => stepProject(1)}
+          onOpenImage={() =>
+            setLightbox({
+              images: [
+                {
+                  src: activeProject.image,
+                  alt: `${activeProject.title} screenshot`,
+                },
+              ],
+              index: 0,
+            })
+          }
+        />
+      )}
+
+      {lightbox && (
+        <Lightbox
+          images={lightbox.images}
+          index={lightbox.index}
+          onIndexChange={changeLightboxIndex}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 };

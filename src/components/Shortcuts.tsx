@@ -2,13 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdClose } from "react-icons/md";
 import { isLiteMode, setLiteMode } from "../utils/lite";
+import { OPEN_SHORTCUTS } from "../utils/openers";
 import { useDialog } from "../utils/useDialog";
 import "./styles/Overlay.css";
-
-const OPEN_EVENT = "olly:open-shortcuts";
-
-export const openShortcuts = () =>
-  window.dispatchEvent(new Event(OPEN_EVENT));
 
 const isTyping = (target: EventTarget | null) => {
   const el = target as HTMLElement | null;
@@ -37,10 +33,10 @@ const Shortcuts = () => {
       event.preventDefault();
       setOpen(true);
     };
-    window.addEventListener(OPEN_EVENT, onOpen);
+    window.addEventListener(OPEN_SHORTCUTS, onOpen);
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener(OPEN_EVENT, onOpen);
+      window.removeEventListener(OPEN_SHORTCUTS, onOpen);
       window.removeEventListener("keydown", onKey);
     };
   }, []);
@@ -49,7 +45,11 @@ const Shortcuts = () => {
 
   const toggleMotion = () => {
     setLiteMode(!lite);
-    window.location.reload();
+    // ?lite / ?lite=0 wins over the saved choice, so leaving it in the URL
+    // would make the toggle look broken. Drop it, keep the hash, reload.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("lite");
+    window.location.replace(url.toString());
   };
 
   return createPortal(
