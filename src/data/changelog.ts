@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-29",
+    title: "The kiosks grew screens",
+    detail:
+      "When you roll up to a tech now, its projects lift off the yard and orbit the kiosk as little screens — click one to jump into the case study. Boost with Shift (⚡ on touch), reel the audio in with the corner toggle, and the kart eases to a stop at the kiosk so the panel is readable.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-29",
     title: "The Yard went live",
     detail:
       "Driving the tech section: a kart, twelve kiosks, and the stack laid out across the yard. Approach a kiosk to see where the tech shows up, with direct jumps into the case studies. Touch got its own pad; the kart steered the right way once I stopped confusing myself with the math.",

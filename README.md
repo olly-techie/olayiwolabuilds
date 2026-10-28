@@ -123,10 +123,15 @@ deliverability dependency.
   playable world in `src/components/TechWorld.tsx`. Click the yard (or Drive)
   to take the kart; WASD/arrows drive, Esc hops out, and approaching a kiosk
   opens that tech's panel with project chips that deep-link into
-  `#work/<slug>`. Touch devices get an on-screen pad (hold to steer/gas) or
-  tap a kiosk to glide there; keyboard is released when you leave the
-  section; engine/chime/bump audio is synthesized in WebAudio (no files) and
-  only starts once you drive. Lite mode instead renders a lightweight static
+  `#work/<slug>`. The live kiosk also spins its projects in 3D — screenshot
+  planes orbit the kiosk and click straight into their case studies. Shift
+  (or the pad's ⚡) boosts, the camera widens a touch, and rolling into a
+  kiosk radius softly brakes so the panel reads; any throttle leaves it.
+  Touch devices get an on-screen pad (hold to steer/gas/boost) or tap a
+  kiosk to glide there. Keyboard is released when you leave the section;
+  engine/chime/bump audio is synthesized in WebAudio (no files), starts
+  only once you drive, and a corner toggle mutes it (kept in
+  localStorage). Lite mode instead renders a lightweight static
   grid in `src/components/TechGrid.tsx` with the same 12 techs as logo tiles
   — pure markup + CSS. The white icosahedron remains reviewable behind
   `?icosa`; Rust left the stack in 2026-10 (12 techs).

@@ -173,7 +173,7 @@ const STEER_RATE = 1.9; // rad/s at full speed
 const STATION_RADIUS = 1.7;
 const APPROACH_DIST = 4.6;
 
-type Keys = { up: boolean; down: boolean; left: boolean; right: boolean };
+type Keys = { up: boolean; down: boolean; left: boolean; right: boolean; boost: boolean };
 
 const scratchD = new THREE.Vector3();
 const scratchL = new THREE.Vector3();
@@ -238,12 +238,17 @@ function blip(
 function WorldScene({
   driving,
   focus,
+  active,
+  muted,
   onNear,
   onPick,
   keys,
 }: {
   driving: boolean;
   focus: number | null;
+  /** the station the panel is currently showing (focus ?? near while driving) */
+  active: number | null;
+  muted: boolean;
   onNear: (i: number | null) => void;
   onPick: (i: number) => void;
   keys: MutableRefObject<Keys>;
@@ -268,7 +273,7 @@ function WorldScene({
       if (!engine.current) engine.current = makeEngine();
       engine.current?.ctx.resume().catch(() => {});
     } else {
-      keys.current = { up: false, down: false, left: false, right: false };
+      keys.current = { up: false, down: false, left: false, right: false, boost: false };
       if (near.current !== null) {
         near.current = null;
         onNear(null);
@@ -295,6 +300,7 @@ function WorldScene({
         case "ArrowDown": case "KeyS": keys.current.down = down; break;
         case "ArrowLeft": case "KeyA": keys.current.left = down; break;
         case "ArrowRight": case "KeyD": keys.current.right = down; break;
+        case "ShiftLeft": case "ShiftRight": keys.current.boost = down; break;
         default: return;
       }
       e.preventDefault();
@@ -308,7 +314,7 @@ function WorldScene({
       if (drivingRef.current) apply(e, false);
     };
     const drop = () =>
-      (keys.current = { up: false, down: false, left: false, right: false });
+      (keys.current = { up: false, down: false, left: false, right: false, boost: false });
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
     window.addEventListener("blur", drop);
@@ -327,13 +333,18 @@ function WorldScene({
     /* Kart kinematics */
     if (drivingRef.current) {
       const k = keys.current;
+      const boosted = k.boost;
+      const accel = boosted ? 14 : ACCEL;
+      const top = boosted ? 10.5 : MAX_SPEED;
       const throttle = (k.up ? 1 : 0) - (k.down ? 1 : 0);
       const steer = (k.right ? 1 : 0) - (k.left ? 1 : 0);
-      if (throttle > 0) speed.current += ACCEL * dt;
+      if (throttle > 0) speed.current += accel * dt;
       else if (throttle < 0)
-        speed.current = Math.max(REVERSE_TOP, speed.current - ACCEL * dt);
+        speed.current = Math.max(REVERSE_TOP, speed.current - accel * dt);
       else speed.current *= Math.exp(-2.2 * dt);
-      speed.current = THREE.MathUtils.clamp(speed.current, REVERSE_TOP, MAX_SPEED);
+      // Boost released while still fast: bleed back down instead of a clamp.
+      if (Math.abs(speed.current) > top) speed.current *= Math.exp(-1.4 * dt);
+      speed.current = THREE.MathUtils.clamp(speed.current, REVERSE_TOP, top);
 
       // Facing +Z (h=0), screen-right is -X. heading +ε tilts forward toward
       // +X = screen-left, so steering right must DECREASE heading. (v.1 got
@@ -359,7 +370,11 @@ function WorldScene({
         if (d < min && d > 0.001) {
           pos.current.x += (dx / d) * (min - d);
           pos.current.z += (dz / d) * (min - d);
-          if (Math.abs(speed.current) > 1.5 && t - lastBump.current > 0.35) {
+          if (
+            Math.abs(speed.current) > 1.5 &&
+            t - lastBump.current > 0.35 &&
+            !muted
+          ) {
             lastBump.current = t;
             blip(engine.current, 85, 0, 0.14, 0.06);
           }
@@ -390,12 +405,16 @@ function WorldScene({
       });
       if (best !== near.current) {
         near.current = best;
-        if (best != null) {
+        if (best != null && !muted) {
           blip(engine.current, 880, 0, 0.18, 0.045);
           blip(engine.current, 1318, 0.09, 0.3, 0.04);
         }
         onNear(best);
       }
+
+      // Soft auto-brake once inside the kiosk radius (v3): panels read best
+      // at a stop; any throttle overrides so leaving stays fluid.
+      if (best != null && throttle <= 0) speed.current *= Math.exp(-3.2 * dt);
     }
 
     /* Kart transforms */
@@ -414,11 +433,11 @@ function WorldScene({
       });
     }
 
-    /* Engine audio tracks speed */
+    /* Engine audio tracks speed (mute = silent, no blips elsewhere) */
     const eng = engine.current;
     if (eng && eng.ctx.state !== "closed") {
       const abs = Math.abs(speed.current);
-      const target = drivingRef.current ? 0.03 + abs * 0.006 : 0;
+      const target = drivingRef.current && !muted ? 0.03 + abs * 0.006 : 0;
       eng.gain.gain.setTargetAtTime(target, eng.ctx.currentTime, 0.1);
       eng.osc.frequency.setTargetAtTime(38 + abs * 9, eng.ctx.currentTime, 0.05);
       eng.filter.frequency.setTargetAtTime(150 + abs * 40, eng.ctx.currentTime, 0.1);
@@ -443,6 +462,14 @@ function WorldScene({
     camera.position.lerp(scratchD, s);
     camLook.current.lerp(scratchL, s);
     camera.lookAt(camLook.current);
+
+    /* Boost FOV kick: subtle widen while boosting, back to base otherwise */
+    const cam = camera as THREE.PerspectiveCamera;
+    const targetFov = drivingRef.current && keys.current.boost ? 49 : 42;
+    if (Math.abs(cam.fov - targetFov) > 0.05) {
+      cam.fov += (targetFov - cam.fov) * Math.min(1, 5 * dt);
+      cam.updateProjectionMatrix();
+    }
 
     /* Floating name sprites bob gently */
     spriteRefs.current.forEach((sp, i) => {
@@ -509,6 +536,19 @@ function WorldScene({
         <ringGeometry args={[0.88, 1.14, 40]} />
         <meshBasicMaterial color={ACCENT} transparent opacity={0.85} />
       </mesh>
+
+      {/* v3: the live kiosk's Work projects orbit in 3D, click-through to
+          their case studies */}
+      {active != null && (() => {
+        const stop = STOPS[STATION_IMAGES[active]];
+        return stop.chips.length > 0 ? (
+          <Showcase
+            key={active}
+            station={stations[active]}
+            slugs={stop.chips.map((c) => c.slug)}
+          />
+        ) : null;
+      })()}
     </>
   );
 }
@@ -615,6 +655,106 @@ function StationGroup({
   );
 }
 
+/* ── Kiosk showcase: the active kiosk's Work projects orbit in 3D ─────── */
+
+const texCache = new Map<string, THREE.Texture>();
+
+function useProjectTex(slug: string) {
+  const [tex, setTex] = useState<THREE.Texture | null>(
+    () => texCache.get(slug) ?? null
+  );
+
+  useEffect(() => {
+    const cached = texCache.get(slug);
+    if (cached) {
+      setTex(cached);
+      return;
+    }
+    let alive = true;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = `/images/${slug}.webp`; // project showcase images share this scheme
+    img.onload = () => {
+      if (!alive) return;
+      const t = new THREE.CanvasTexture(img);
+      t.colorSpace = THREE.SRGBColorSpace;
+      texCache.set(slug, t);
+      setTex(t);
+    };
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  return tex;
+}
+
+function ShowcasePlane({ slug }: { slug: string }) {
+  const tex = useProjectTex(slug);
+  const plane = useRef<THREE.Mesh>(null);
+
+  // Billboard toward the camera + pointer cursor while hoverable.
+  useFrame(({ camera }) => {
+    plane.current?.lookAt(camera.position);
+  });
+  return (
+    <mesh
+      ref={plane}
+      onPointerOver={() => (document.body.style.cursor = "pointer")}
+      onPointerOut={() => (document.body.style.cursor = "")}
+      onClick={(e) => {
+        e.stopPropagation();
+        window.location.hash = `#work/${slug}`;
+      }}
+    >
+      <planeGeometry args={[1.9, 1.2]} />
+      {tex ? (
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      ) : (
+        <meshBasicMaterial color="#121a26" />
+      )}
+    </mesh>
+  );
+}
+
+function Showcase({
+  station,
+  slugs,
+}: {
+  station: StationXZ;
+  slugs: string[];
+}) {
+  const group = useRef<THREE.Group>(null);
+
+  // Entrance pop + slow orbit; children billboard themselves each frame.
+  useFrame((_, delta) => {
+    const g = group.current;
+    if (!g) return;
+    const t = ((g.userData.t as number) ?? 0) + Math.min(0.1, delta);
+    g.userData.t = t;
+    const enter = Math.min(1, t / 0.45);
+    g.scale.setScalar(0.25 + 0.75 * (1 - Math.pow(1 - enter, 3)));
+    g.rotation.y = t * 0.45;
+  });
+
+  return (
+    <group ref={group} position={[station.x, 3.5, station.z]}>
+      {slugs.map((slug, i) => (
+        <group
+          key={slug}
+          position={[
+            Math.sin((i / slugs.length) * Math.PI * 2) * 3.0,
+            0,
+            Math.cos((i / slugs.length) * Math.PI * 2) * 3.0,
+          ]}
+        >
+          <ShowcasePlane slug={slug} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
 /* ── Ground: canvas-grid plane ───────────────────────────────────────── */
 
 function Ground() {
@@ -646,13 +786,22 @@ function Ground() {
 
 /* ── Section: canvas + HUD + D-pad + mode wiring ─────────────────────── */
 
+const AUDIO_KEY = "olly-yard-audio";
+
 const TechWorld = () => {
   const [inView, setInView] = useState(false);
   const [driving, setDriving] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
   const [near, setNear] = useState<number | null>(null);
+  const [muted, setMuted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(AUDIO_KEY) === "off";
+    } catch {
+      return false;
+    }
+  });
   const wrapRef = useRef<HTMLDivElement>(null);
-  const keys = useRef<Keys>({ up: false, down: false, left: false, right: false });
+  const keys = useRef<Keys>({ up: false, down: false, left: false, right: false, boost: false });
 
   const coarse = useMemo(
     () => window.matchMedia("(pointer: coarse)").matches,
@@ -685,6 +834,18 @@ const TechWorld = () => {
     window.addEventListener("techworld:exit", exit);
     return () => window.removeEventListener("techworld:exit", exit);
   }, []);
+
+  const toggleSound = () => {
+    setMuted((m) => {
+      const next = !m;
+      try {
+        localStorage.setItem(AUDIO_KEY, next ? "off" : "on");
+      } catch {
+        /* storage disabled: setting stays session-only */
+      }
+      return next;
+    });
+  };
 
   const active = focus ?? (driving ? near : null);
   const stop = active != null ? STOPS[STATION_IMAGES[active]] : null;
@@ -723,6 +884,8 @@ const TechWorld = () => {
         <WorldScene
           driving={driving}
           focus={focus}
+          active={active}
+          muted={muted}
           onNear={setNear}
           onPick={setFocus}
           keys={keys}
@@ -732,13 +895,21 @@ const TechWorld = () => {
       <div className={`tech-hint${driving ? " is-driving" : ""}`}>
         {coarse
           ? driving
-            ? "Hold the pad to drive · tap a station to read it"
+            ? "Hold the pad to drive · ⚡ boosts · tap a station to read it"
             : "Tap a station to look it over — or hit Drive"
           : driving
-            ? "WASD / arrows to drive · Esc hops out"
+            ? "WASD / arrows · Shift boosts · Esc hops out"
             : "Click the yard to take the wheel — or click a station"}
       </div>
 
+      <button
+        type="button"
+        className={`tech-sound${muted ? " is-off" : ""}`}
+        aria-label={muted ? "Turn yard audio on" : "Turn yard audio off"}
+        onClick={toggleSound}
+      >
+        {muted ? "🔇" : "🔊"}
+      </button>
       <button
         type="button"
         className={`tech-drive${coarse ? (driving ? " tech-hop" : " tech-drive-top") : ""}`}
@@ -781,6 +952,17 @@ const TechWorld = () => {
               onPointerLeave={hold("up", false)}
             >
               ▲
+            </button>
+            <button
+              type="button"
+              aria-label="Boost"
+              className="tech-pad-boost"
+              onPointerDown={hold("boost", true)}
+              onPointerUp={hold("boost", false)}
+              onPointerCancel={hold("boost", false)}
+              onPointerLeave={hold("boost", false)}
+            >
+              ⚡
             </button>
             <button
               type="button"

@@ -50,13 +50,39 @@
 .tech-hop {
   bottom: auto;
   top: 16px;
-  right: 16px;
+  right: 72px;
 }
 
 .tech-hop {
   background: rgba(10, 14, 23, 0.78);
   color: var(--accentColor);
   border: 1px solid rgba(94, 234, 212, 0.4);
+}
+
+/* Audio toggle — owns the top-right corner slot beside the drive buttons. */
+.tech-sound {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(10, 14, 23, 0.78);
+  border: 1px solid #263342;
+  color: #9aa4b2;
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.tech-sound:hover {
+  border-color: rgba(94, 234, 212, 0.45);
+  color: var(--accentColor);
+}
+
+.tech-sound.is-off {
+  opacity: 0.65;
 }
 
 /* On-screen tap pad for coarse pointers while driving. Left cluster steers,
@@ -86,7 +112,7 @@
 }
 
 .tech-pad-gas {
-  grid-template-rows: 64px 64px;
+  grid-template-rows: 64px 64px 64px;
 }
 
 .tech-pad button {
@@ -106,6 +132,11 @@
 .tech-pad button:active {
   border-color: rgba(94, 234, 212, 0.55);
   color: var(--accentColor);
+}
+
+.tech-pad .tech-pad-boost:active {
+  color: #fbce5e;
+  border-color: rgba(251, 206, 94, 0.6);
 }
 
 .tech-panel {
