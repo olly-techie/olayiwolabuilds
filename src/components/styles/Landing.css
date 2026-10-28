@@ -69,7 +69,7 @@
   width: 100%;
   left: 50%;
   z-index: 0;
-  bottom: 130px;
+  bottom: 110px;
   pointer-events: inherit;
 }
 
@@ -199,6 +199,7 @@
   font-weight: 300;
   color: var(--accentColor);
   margin: 0;
+  white-space: nowrap;
 }
 
 .landing-info h2 {
@@ -213,13 +214,17 @@
   gap: 0.35em;
   text-transform: uppercase;
   letter-spacing: 2px;
+  white-space: nowrap;
 }
 
 h2.landing-info-h2 {
   color: #14b8a6;
-  /* "PRODUCTS ENGINEER" is the max-content case: 2.5vw keeps it inside the
-     30% column that .landing-info gets on desktop; cap 44px for ultrawide. */
-  font-size: clamp(24px, 2.5vw, 44px);
+  /* "PRODUCTS ENGINEER" is the max-content case. The info column sits at 70%
+     on desktop, so it has ~30vw minus the outer gutter to work with: 2.4vw
+     and a 1px tracking keep the longest phrase inside that gutter (2.5vw/44px
+     used to run the text right up against the viewport edge at 1440-1920). */
+  font-size: clamp(24px, 2.4vw, 42px);
+  letter-spacing: 1px;
   line-height: 1.15;
   margin: 6px 0 0 15px;
   font-family: "Geist", sans-serif;
@@ -279,7 +284,7 @@ h2.landing-info-h2 {
   }
 
   .landing-intro {
-    top: 50%;
+    top: 40%;
     left: auto;
     right: 66%;
     transform: translate(0%, -50%);
@@ -287,7 +292,7 @@ h2.landing-info-h2 {
 
   .landing-info {
     bottom: auto;
-    top: 51%;
+    top: 41%;
     z-index: inherit;
     text-align: left;
     transform: translate(0%, -50%);
@@ -298,7 +303,7 @@ h2.landing-info-h2 {
 
 @media screen and (min-width: 1200px) {
   .landing-intro {
-    top: 50%;
+    top: 40%;
     left: auto;
     right: 70%;
     transform: translate(0%, -50%);
@@ -306,7 +311,7 @@ h2.landing-info-h2 {
 
   .landing-info {
     bottom: auto;
-    top: 51%;
+    top: 41%;
     z-index: inherit;
     text-align: left;
     transform: translate(0%, -50%);

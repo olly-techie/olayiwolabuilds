@@ -24,7 +24,14 @@ export function initialFX() {
 
   // Lite mode still needs the page unlocked and visible, but no entrance
   // animation and no SplitText (which would restructure the hero markup).
-  if (isLiteMode()) return;
+  if (isLiteMode()) {
+    // Let the browser lay the page out once, then let nav/deep-link code
+    // measure the real section offsets.
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("portfolio:ready"));
+    });
+    return;
+  }
 
   gsap.to("body", {
     backgroundColor: "#0a0e17",
@@ -84,6 +91,10 @@ export function initialFX() {
   // trigger that measured its offsets while the loader was still up is stale,
   // so re-measure once, while the scroll is still at 0, before the user
   // moves. Without this, pin-based sections engage early and sit low.
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+  requestAnimationFrame(() => {
+    ScrollTrigger.refresh();
+    // Navbar listens for this to honour a #section deep link after the loader.
+    window.dispatchEvent(new Event("portfolio:ready"));
+  });
 }
 

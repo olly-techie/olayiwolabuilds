@@ -25,7 +25,8 @@ const links = [
   { href: "#work", label: "Work", Icon: LuBriefcaseBusiness },
   { href: "/olayiwola-abdullah_CV.pdf", label: "Resume", Icon: LuFileText },
 ];
-const SMOOTH_LINK_SELECTOR = ".header ul a, .header a[data-href]";
+// Any in-page nav link, including the logo and the Contact CTA.
+const SMOOTH_LINK_SELECTOR = '.header a[href^="#"]';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -78,28 +79,92 @@ export default function Navbar() {
       if (!skipLoader) smootherInstance.paused(true);
     }
 
-    if (skipLoader) initialFX();
+    const getSmoother = () => ScrollSmoother.get() ?? smootherInstance;
 
-    // site-specific: this template uses a GSAP smoother wrapper, so section
-    // links smooth-scroll via it. Feranmi's site has no wrapper, so his native
-    // anchor jumps are the equivalent. Resume PDF passes straight through.
+    const targetFor = (hash: string) => {
+      if (!hash.startsWith("#") || hash.length < 2) return null;
+      try {
+        return document.getElementById(decodeURIComponent(hash.slice(1)));
+      } catch {
+        return null;
+      }
+    };
+
+    const scrollToHash = (hash: string, smooth: boolean) => {
+      const smoother = getSmoother();
+
+      if (!hash || hash === "#") {
+        if (smoother && window.innerWidth > 1024) {
+          smoother.scrollTo(0, smooth, "top top");
+        } else {
+          window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+        }
+        return;
+      }
+
+      const target = targetFor(hash);
+      if (!target) return;
+
+      if (smoother && window.innerWidth > 1024) {
+        smoother.scrollTo(target, smooth, "top top");
+      } else {
+        // Native scrolling (mobile, or lite mode): leave room for the fixed nav.
+        const top =
+          target.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: smooth ? "smooth" : "auto",
+        });
+      }
+    };
+
+    // In-page links get the smoother (or native scroll) plus a real history
+    // entry, so the hash updates, refresh keeps the section, and Back returns
+    // to the previous section instead of the top of the page.
     const bound: Array<{ el: Element; fn: (e: Event) => void }> = [];
     document.querySelectorAll(SMOOTH_LINK_SELECTOR).forEach((elem) => {
       const element = elem as HTMLAnchorElement;
       const handler = (e: Event) => {
         const href = element.getAttribute("href");
-        if (window.innerWidth > 1024 && href && href.startsWith("#") && smootherInstance) {
-          e.preventDefault();
-          smootherInstance.scrollTo(href, true, "top top");
+        if (!href || !href.startsWith("#")) return;
+        // Ignore case-study hashes (#work/slug) and anything without a target.
+        if (!targetFor(href) && href !== "#") return;
+
+        e.preventDefault();
+        if (window.location.hash !== href) {
+          window.history.pushState(null, "", href);
         }
+        scrollToHash(href, true);
       };
       element.addEventListener("click", handler);
       bound.push({ el: element, fn: handler });
     });
+
+    // A hard load with #about / #work / #contact must land on that section once
+    // the loader has finished and ScrollTrigger has re-measured.
+    const onReady = () => {
+      if (window.location.hash) scrollToHash(window.location.hash, false);
+    };
+    const onHistory = () => {
+      const hash = window.location.hash;
+      // #work/<slug> is the drawer's own route; leave it alone.
+      if (hash && !targetFor(hash)) return;
+      scrollToHash(hash, true);
+    };
+
+    window.addEventListener("portfolio:ready", onReady);
+    window.addEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
+
+    if (skipLoader) initialFX();
+
     const onResize = () => ScrollSmoother.refresh(true);
     window.addEventListener("resize", onResize);
     return () => {
       bound.forEach(({ el, fn }) => el.removeEventListener("click", fn));
+      window.removeEventListener("portfolio:ready", onReady);
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -150,16 +215,9 @@ export default function Navbar() {
           {/* real content, absolutely positioned over the blobs */}
           <div className="nav-over">
             <a
-              href="#top"
+              href="#landingDiv"
               aria-label="Home"
               className="real-logo"
-              onClick={(e) => {
-                e.preventDefault();
-                const smoother = ScrollSmoother.get();
-                if (window.innerWidth > 1024 && smoother)
-                  smoother.scrollTo(0, true, "top top");
-                else window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
             >
               <span className="fade-in d1 paper-circle">Ø</span>
             </a>

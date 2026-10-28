@@ -352,6 +352,33 @@
 }
 
 @media only screen and (max-width: 1024px) {
+  /* No pin/scrub here: the container is a real horizontal scroller, so the
+     browser owns the swipe (momentum, scroll-snap) and the component just
+     syncs the dots/arrows to scrollLeft. */
+  .carousel-track-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .carousel-track-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel-track {
+    will-change: auto;
+  }
+
+  .carousel-slide {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
   .carousel-content {
     flex-direction: column;
     gap: 30px;

@@ -53,9 +53,36 @@ const Work = () => {
     const distance = () =>
       Math.max(0, (projects.length - 1) * container.clientWidth);
 
+    // On phones/tablets the carousel is a real horizontal scroll container, so
+    // swiping is handled natively by the browser (with CSS scroll-snap). Keep
+    // the slide index in sync for the dots/arrows.
+    const setupMobileScroll = () => {
+      const width = () => Math.max(1, container.clientWidth);
+      const place = () => {
+        container.scrollTo({ left: indexRef.current * width(), behavior: "auto" });
+      };
+      const syncIndex = () => {
+        const next = Math.round(container.scrollLeft / width());
+        setCurrentIndex((prev) => (prev === next ? prev : next));
+      };
+
+      gsap.set(track, { clearProps: "transform" });
+      place();
+      container.addEventListener("scroll", syncIndex, { passive: true });
+      window.addEventListener("resize", place);
+
+      return () => {
+        container.removeEventListener("scroll", syncIndex);
+        window.removeEventListener("resize", place);
+      };
+    };
+
+    const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
     // Lite mode keeps the arrows/dots but drops the pinned, scroll-scrubbed
-    // track. The slides still move horizontally, just on click/tap only.
+    // track. Mobile still scrolls natively; desktop needs the transform.
     if (isLiteMode()) {
+      if (isMobile()) return setupMobileScroll();
       const place = () =>
         gsap.set(track, { x: -indexRef.current * container.clientWidth });
       place();
@@ -97,13 +124,7 @@ const Work = () => {
       };
     });
 
-    mm.add(MOBILE_QUERY, () => {
-      gsap.set(track, { x: -indexRef.current * container.clientWidth });
-
-      return () => {
-        gsap.set(track, { clearProps: "transform" });
-      };
-    });
+    mm.add(MOBILE_QUERY, setupMobileScroll);
 
     return () => mm.revert();
   }, []);
@@ -140,6 +161,16 @@ const Work = () => {
       return;
     }
 
+    // Mobile uses the native horizontal scroller; desktop/lite desktop keeps
+    // the GSAP transform (there is no scroll overflow there).
+    if (window.matchMedia(MOBILE_QUERY).matches) {
+      container.scrollTo({
+        left: index * container.clientWidth,
+        behavior: isLiteMode() ? "auto" : "smooth",
+      });
+      return;
+    }
+
     gsap.to(track, {
       x: -index * container.clientWidth,
       duration: 0.5,
@@ -155,53 +186,6 @@ const Work = () => {
   const goToNext = useCallback(() => {
     goToSlide(currentIndex === projects.length - 1 ? 0 : currentIndex + 1);
   }, [currentIndex, goToSlide]);
-
-  // Mobile swipe. The slides live in a transformed track (not a native scroll
-  // container), so a horizontal drag maps to the same helpers as the arrows.
-  // `touch-action: pan-y` on the container keeps vertical page scrolling and
-  // releases horizontal gestures to us.
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let startX = 0;
-    let startY = 0;
-    let pointerId: number | null = null;
-
-    const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" || pointerId !== null) return;
-      pointerId = event.pointerId;
-      startX = event.clientX;
-      startY = event.clientY;
-    };
-
-    const finish = (event: PointerEvent, navigate: boolean) => {
-      if (event.pointerId !== pointerId) return;
-      pointerId = null;
-      if (!navigate) return;
-
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      // Ignore taps, short drags and mostly-vertical gestures.
-      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-
-      if (dx < 0) goToNext();
-      else goToPrev();
-    };
-
-    const onUp = (event: PointerEvent) => finish(event, true);
-    const onCancel = (event: PointerEvent) => finish(event, false);
-
-    container.addEventListener("pointerdown", onDown);
-    container.addEventListener("pointerup", onUp);
-    container.addEventListener("pointercancel", onCancel);
-
-    return () => {
-      container.removeEventListener("pointerdown", onDown);
-      container.removeEventListener("pointerup", onUp);
-      container.removeEventListener("pointercancel", onCancel);
-    };
-  }, [goToNext, goToPrev]);
 
   // Deep links: #work/<slug> opens that case study (and survives a refresh,
   // so the link can be shared). Back/forward reuse the same handler.
