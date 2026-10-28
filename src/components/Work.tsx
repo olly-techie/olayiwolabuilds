@@ -54,25 +54,116 @@ const Work = () => {
       Math.max(0, (projects.length - 1) * container.clientWidth);
 
     // On phones/tablets the carousel is a real horizontal scroll container, so
-    // swiping is handled natively by the browser (with CSS scroll-snap). Keep
-    // the slide index in sync for the dots/arrows.
+    // there is no transform and no pin. Native panning alone was not reliable
+    // on every mobile browser (iOS in a transformed smoother wrapper, older
+    // Android WebViews), so a pointer drag moves scrollLeft directly and the
+    // release snaps to the nearest slide. `touch-action: pan-y` in CSS keeps
+    // vertical page scrolling native while handing horizontal gestures to us.
     const setupMobileScroll = () => {
       const width = () => Math.max(1, container.clientWidth);
+      const maxLeft = () => Math.max(0, container.scrollWidth - width());
       const place = () => {
-        container.scrollTo({ left: indexRef.current * width(), behavior: "auto" });
+        gsap.killTweensOf(container);
+        container.scrollLeft = indexRef.current * width();
       };
       const syncIndex = () => {
         const next = Math.round(container.scrollLeft / width());
         setCurrentIndex((prev) => (prev === next ? prev : next));
       };
 
+      // Called on release (and by the arrows via goToSlide) so the carousel
+      // always stops on a slide boundary.
+      const snapTo = (index: number, smooth = true) => {
+        const target = Math.min(maxLeft(), Math.max(0, index) * width());
+        gsap.killTweensOf(container);
+        if (!smooth || isLiteMode()) {
+          container.scrollLeft = target;
+          return;
+        }
+        gsap.to(container, {
+          scrollLeft: target,
+          duration: 0.42,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      };
+
+      let pointerId: number | null = null;
+      let startX = 0;
+      let startY = 0;
+      let startLeft = 0;
+      let dragging = false;
+      let suppressClickUntil = 0;
+
+      const onDown = (event: PointerEvent) => {
+        // Mouse already gets the pinned scrub on desktop; on a narrow window
+        // the arrows/dots remain the mouse path, so don't hijack text drags.
+        if (event.pointerType === "mouse" || pointerId !== null) return;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        startLeft = container.scrollLeft;
+        dragging = false;
+      };
+
+      const onMove = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        if (!dragging) {
+          // Give the first few pixels to a vertical gesture so the page can
+          // still be scrolled from on top of the carousel.
+          if (Math.abs(dx) < 6) return;
+          if (Math.abs(dx) < Math.abs(dy) * 1.1) {
+            pointerId = null;
+            return;
+          }
+          dragging = true;
+          gsap.killTweensOf(container);
+        }
+
+        container.scrollLeft = startLeft - dx;
+      };
+
+      const finish = () => {
+        if (pointerId === null) return;
+        pointerId = null;
+        if (!dragging) return;
+        dragging = false;
+        // The browser fires a click after a touch drag; don't let it open the
+        // case study or lightbox.
+        suppressClickUntil = performance.now() + 350;
+        // Snap to the slide currently nearest the left edge (this also gives
+        // the swipe its threshold: less than half a slide springs back).
+        snapTo(Math.round(container.scrollLeft / width()));
+      };
+
+      const onClickCapture = (event: MouseEvent) => {
+        if (performance.now() < suppressClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      };
+
       gsap.set(track, { clearProps: "transform" });
       place();
       container.addEventListener("scroll", syncIndex, { passive: true });
+      container.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", finish);
+      window.addEventListener("pointercancel", finish);
+      container.addEventListener("click", onClickCapture, true);
       window.addEventListener("resize", place);
 
       return () => {
+        gsap.killTweensOf(container);
         container.removeEventListener("scroll", syncIndex);
+        container.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", finish);
+        window.removeEventListener("pointercancel", finish);
+        container.removeEventListener("click", onClickCapture, true);
         window.removeEventListener("resize", place);
       };
     };
@@ -161,13 +252,30 @@ const Work = () => {
       return;
     }
 
-    // Mobile uses the native horizontal scroller; desktop/lite desktop keeps
-    // the GSAP transform (there is no scroll overflow there).
+    // Mobile scrolls the real container. Tween scrollLeft with GSAP instead of
+    // relying on scrollTo({behavior:"smooth"}), which silently does nothing in
+    // some mobile WebViews when the page uses a transformed smooth-scroll
+    // wrapper. Desktop/lite desktop keeps the GSAP x transform.
     if (window.matchMedia(MOBILE_QUERY).matches) {
-      container.scrollTo({
-        left: index * container.clientWidth,
-        behavior: isLiteMode() ? "auto" : "smooth",
-      });
+      const maxLeft = Math.max(
+        0,
+        container.scrollWidth - container.clientWidth
+      );
+      const target = Math.min(
+        maxLeft,
+        index * container.clientWidth
+      );
+      gsap.killTweensOf(container);
+      if (isLiteMode()) {
+        container.scrollLeft = target;
+      } else {
+        gsap.to(container, {
+          scrollLeft: target,
+          duration: 0.42,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      }
       return;
     }
 

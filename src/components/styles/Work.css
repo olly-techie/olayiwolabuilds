@@ -352,16 +352,18 @@
 }
 
 @media only screen and (max-width: 1024px) {
-  /* No pin/scrub here: the container is a real horizontal scroller, so the
-     browser owns the swipe (momentum, scroll-snap) and the component just
-     syncs the dots/arrows to scrollLeft. */
+  /* No pin/scrub here: the container scrolls horizontally, but the horizontal
+     gesture is handled in JS (Work.tsx moves scrollLeft) because nested native
+     panning is unreliable inside the transformed ScrollSmoother wrapper on
+     mobile Safari/older WebViews. pan-y leaves vertical page scrolling to the
+     browser. */
   .carousel-track-container {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
+    touch-action: pan-y;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
