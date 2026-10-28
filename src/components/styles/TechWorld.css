@@ -44,6 +44,70 @@
   transform: translateY(-1px);
 }
 
+/* Coarse pointers: single control slot pinned top-right for both states —
+   never under the tap pad or the panel. */
+.tech-drive-top,
+.tech-hop {
+  bottom: auto;
+  top: 16px;
+  right: 16px;
+}
+
+.tech-hop {
+  background: rgba(10, 14, 23, 0.78);
+  color: var(--accentColor);
+  border: 1px solid rgba(94, 234, 212, 0.4);
+}
+
+/* On-screen tap pad for coarse pointers while driving. Left cluster steers,
+   right cluster is gas/reverse; every button is hold-to-press. */
+.tech-pad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 18px 18px;
+  pointer-events: none;
+}
+
+.tech-pad-steer,
+.tech-pad-gas {
+  pointer-events: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.tech-pad-steer {
+  grid-template-columns: 64px 64px;
+}
+
+.tech-pad-gas {
+  grid-template-rows: 64px 64px;
+}
+
+.tech-pad button {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(10, 14, 23, 0.82);
+  border: 1px solid #263342;
+  color: #b9c2ce;
+  font-size: 20px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tech-pad button:active {
+  border-color: rgba(94, 234, 212, 0.55);
+  color: var(--accentColor);
+}
+
 .tech-panel {
   position: absolute;
   left: 26px;
@@ -142,5 +206,12 @@
     max-width: calc(100% - 32px);
     white-space: normal;
     text-align: center;
+  }
+}
+
+/* Coarse pointers while the pad is up: park the panel above the pad zone. */
+@media (pointer: coarse) {
+  .tech-panel {
+    bottom: 140px;
   }
 }

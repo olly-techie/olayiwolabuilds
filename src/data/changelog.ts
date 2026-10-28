@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-29",
+    title: "The Yard went live",
+    detail:
+      "Driving the tech section: a kart, twelve kiosks, and the stack laid out across the yard. Approach a kiosk to see where the tech shows up, with direct jumps into the case studies. Touch got its own pad; the kart steered the right way once I stopped confusing myself with the math.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-29",
     title: "Every facet signed",
     detail:
       "The icosahedron's blank faces are gone — all 20 now carry a logo (the core eight get one twin apiece, placed on the opposite hemisphere so they never share an edge). The heavy facet outlines got a much lighter touch.",

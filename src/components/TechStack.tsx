@@ -354,7 +354,7 @@ function Icosa({ radius }: { radius: number }) {
   );
 }
 
-const TechStack = () => {
+const IcosaSection = () => {
   const skip = new URLSearchParams(window.location.search).has("noloader");
   const [inView, setInView] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -375,12 +375,6 @@ const TechStack = () => {
   // ?noloader: same QA skip as the loader, headless/SwiftShader environments
   // crash on the WebGL canvas, which layout QA doesn't need.
   if (skip) return null;
-
-  // ?techworld: playable "yard" prototype (Bruno-Simon-style stations). The
-  // icosahedron stays the shipped default until the concept wins review.
-  if (new URLSearchParams(window.location.search).has("techworld")) {
-    return <TechWorld />;
-  }
 
   return (
     <div className="techstack" ref={wrapRef}>
@@ -403,6 +397,18 @@ const TechStack = () => {
       </Canvas>
     </div>
   );
+};
+
+/**
+ * Section dispatcher: "The Yard" — the playable tech world — is the shipped
+ * default now; the white icosahedron stays reviewable behind ?icosa.
+ * ?noloader kills both, same headless/SwiftShader guard as the loader.
+ */
+const TechStack = () => {
+  if (new URLSearchParams(window.location.search).has("noloader")) return null;
+
+  const params = new URLSearchParams(window.location.search);
+  return params.has("icosa") ? <IcosaSection /> : <TechWorld />;
 };
 
 export default TechStack;

@@ -1,20 +1,28 @@
 import * as THREE from "three";
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { projects } from "../data/projects";
 import "./styles/TechWorld.css";
 
 /**
- * "The Yard" — a Bruno-Simon-style playable tech section: a small kart you
- * drive around a yard of 12 station pedestals, each carrying a stack logo.
- * Driving near a station opens a panel with that tech's story and the Work
- * projects built on it (deep-links into the carousel via #work/<slug>).
+ * "The Yard" — the shipped tech section (v2): a Bruno-Simon-style playable
+ * yard. A small kart drives between 12 station kiosks, each carrying a stack
+ * logo; driving up (or tapping on touch) opens that tech's panel with the
+ * Work projects built on it, deep-linking into #work/<slug> case studies.
  *
- * Shipped as the experimental variant of the tech section behind
- * `?techworld` — the white icosahedron stays the default until the concept
- * beats it in review. No physics engine, no extra deps: kinematic kart math
- * in one useFrame, tap-to-visit for touch users, and an idle tour orbit so
- * visitors who never touch the keys still see every station.
+ * - Kinematic kart math in one useFrame; no physics engine, no extra deps.
+ * - Keyboard engages only while the wheel is held; Esc hops out; scrolling
+ *   away releases. Touch devices drive with the on-screen pad (coarse
+ *   pointers only), tap a kiosk to glide there, pan-y keeps page scroll.
+ * - Audio is synthesized in WebAudio (engine drone, station chime, bump
+ *   thud) — no sound files, and it only starts once the visitor drives.
  */
 
 /* ── Station content ─────────────────────────────────────────────────── */
@@ -121,8 +129,7 @@ const ACCENT = "#5eead4";
 
 type StationXZ = { x: number; z: number };
 
-/** Alternating radii + steady golden-angle-ish spacing, so the skyline
-    isn't a carousel but the ring stays readable. */
+/** Alternating radii + steady spacing: not a carousel, still a readable ring. */
 const stations: StationXZ[] = STATION_IMAGES.map((_, i) => {
   const angle = (i / STATION_IMAGES.length) * Math.PI * 2 + 0.22;
   const radius = RING + (i % 2 ? 2.2 : -2.2);
@@ -133,6 +140,7 @@ const stations: StationXZ[] = STATION_IMAGES.map((_, i) => {
 
 const STATION_W = 512;
 const STATION_H = 700;
+const SPRITE_Y = 5.0; // clears the kiosk signboard
 
 function drawStation(name: string, img: HTMLImageElement) {
   const canvas = document.createElement("canvas");
@@ -170,16 +178,75 @@ type Keys = { up: boolean; down: boolean; left: boolean; right: boolean };
 const scratchD = new THREE.Vector3();
 const scratchL = new THREE.Vector3();
 
+/* WebAudio, all synthesized: engine drone tracks speed, a two-note chime on
+   approach, a thud on station bumps. Created lazily on first drive (user
+   gesture unlocks the context); closed on unmount. */
+type Engine = {
+  ctx: AudioContext;
+  osc: OscillatorNode;
+  filter: BiquadFilterNode;
+  gain: GainNode;
+};
+
+function makeEngine(): Engine | null {
+  try {
+    const AC =
+      window.AudioContext ??
+      (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.value = 40;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 180;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    return { ctx, osc, filter, gain };
+  } catch {
+    return null;
+  }
+}
+
+function blip(
+  engine: Engine | null,
+  freq: number,
+  when: number,
+  dur: number,
+  vol: number
+) {
+  if (!engine) return;
+  const { ctx } = engine;
+  const o = ctx.createOscillator();
+  o.type = "triangle";
+  o.frequency.value = freq;
+  const g = ctx.createGain();
+  const t0 = ctx.currentTime + when;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g);
+  g.connect(ctx.destination);
+  o.start(t0);
+  o.stop(t0 + dur);
+}
+
 function WorldScene({
   driving,
   focus,
   onNear,
   onPick,
+  keys,
 }: {
   driving: boolean;
   focus: number | null;
   onNear: (i: number | null) => void;
   onPick: (i: number) => void;
+  keys: MutableRefObject<Keys>;
 }) {
   const car = useRef<THREE.Group>(null);
   const spriteRefs = useRef<(THREE.Sprite | null)[]>([]);
@@ -189,24 +256,37 @@ function WorldScene({
   const pos = useRef(new THREE.Vector3(0, 0, 6));
   const heading = useRef(Math.PI); // facing the ring from the spawn pad
   const speed = useRef(0);
-  const keys = useRef<Keys>({ up: false, down: false, left: false, right: false });
   const drivingRef = useRef(driving);
   const near = useRef<number | null>(null);
   const camLook = useRef(new THREE.Vector3(0, 1.4, 0));
+  const engine = useRef<Engine | null>(null);
+  const lastBump = useRef(0);
 
   useEffect(() => {
     drivingRef.current = driving;
-    if (!driving) {
+    if (driving) {
+      if (!engine.current) engine.current = makeEngine();
+      engine.current?.ctx.resume().catch(() => {});
+    } else {
       keys.current = { up: false, down: false, left: false, right: false };
       if (near.current !== null) {
         near.current = null;
         onNear(null);
       }
     }
-  }, [driving, onNear]);
+  }, [driving, keys, onNear]);
 
-  // Keyboard engages only while driving (arrows stop scrolling the page —
-  // intended: the kart is the scroll). Esc hops out via a custom event so
+  useEffect(
+    () => () => {
+      engine.current?.osc.stop();
+      engine.current?.ctx.close().catch(() => {});
+      engine.current = null;
+    },
+    []
+  );
+
+  // Keyboard engages only while driving (arrows deliberately stop scrolling
+  // the page: the kart is the scroll). Esc hops out via a custom event so
   // the DOM layer owns the mode state in one place.
   useEffect(() => {
     const apply = (e: KeyboardEvent, down: boolean) => {
@@ -237,7 +317,7 @@ function WorldScene({
       window.removeEventListener("keyup", ku);
       window.removeEventListener("blur", drop);
     };
-  }, []);
+  }, [keys]);
 
   useFrame((_, delta) => {
     const dt = Math.min(0.05, delta);
@@ -255,8 +335,11 @@ function WorldScene({
       else speed.current *= Math.exp(-2.2 * dt);
       speed.current = THREE.MathUtils.clamp(speed.current, REVERSE_TOP, MAX_SPEED);
 
+      // Facing +Z (h=0), screen-right is -X. heading +ε tilts forward toward
+      // +X = screen-left, so steering right must DECREASE heading. (v.1 got
+      // this backwards — press right, kart went left.)
       const turn =
-        steer *
+        -steer *
         STEER_RATE *
         dt *
         Math.min(1, Math.abs(speed.current) / 5) *
@@ -267,7 +350,7 @@ function WorldScene({
       pos.current.x += fx * speed.current * dt;
       pos.current.z += fz * speed.current * dt;
 
-      // Station colliders: soft bump + speed bleed.
+      // Station colliders: soft bump + speed bleed + a thud.
       for (const st of stations) {
         const dx = pos.current.x - st.x;
         const dz = pos.current.z - st.z;
@@ -276,6 +359,10 @@ function WorldScene({
         if (d < min && d > 0.001) {
           pos.current.x += (dx / d) * (min - d);
           pos.current.z += (dz / d) * (min - d);
+          if (Math.abs(speed.current) > 1.5 && t - lastBump.current > 0.35) {
+            lastBump.current = t;
+            blip(engine.current, 85, 0, 0.14, 0.06);
+          }
           speed.current *= 0.35;
         }
       }
@@ -303,6 +390,10 @@ function WorldScene({
       });
       if (best !== near.current) {
         near.current = best;
+        if (best != null) {
+          blip(engine.current, 880, 0, 0.18, 0.045);
+          blip(engine.current, 1318, 0.09, 0.3, 0.04);
+        }
         onNear(best);
       }
     }
@@ -311,15 +402,26 @@ function WorldScene({
     if (car.current) {
       car.current.position.copy(pos.current);
       const k = keys.current;
+      const steer = (k.right ? 1 : 0) - (k.left ? 1 : 0);
       car.current.rotation.set(
         Math.abs(speed.current) * 0.006,
         heading.current,
-        ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * -0.05
+        steer * 0.05 // lean into the turn (positive z = lean toward kart's right)
       );
       const w = speed.current * dt * 3.5;
       car.current.children.forEach((child) => {
         if (child.userData.wheel) child.rotation.x += w;
       });
+    }
+
+    /* Engine audio tracks speed */
+    const eng = engine.current;
+    if (eng && eng.ctx.state !== "closed") {
+      const abs = Math.abs(speed.current);
+      const target = drivingRef.current ? 0.03 + abs * 0.006 : 0;
+      eng.gain.gain.setTargetAtTime(target, eng.ctx.currentTime, 0.1);
+      eng.osc.frequency.setTargetAtTime(38 + abs * 9, eng.ctx.currentTime, 0.05);
+      eng.filter.frequency.setTargetAtTime(150 + abs * 40, eng.ctx.currentTime, 0.1);
     }
 
     /* Camera: chase while driving, glide to focus, slow tour orbit otherwise */
@@ -330,8 +432,8 @@ function WorldScene({
       scratchL.set(pos.current.x + fx * 2, 0.9, pos.current.z + fz * 2);
     } else if (focus != null) {
       const st = stations[focus];
-      scratchD.set(st.x * 1.24 + 3.4, 2.9, st.z * 1.24 + 3.4);
-      scratchL.set(st.x, 2.1, st.z);
+      scratchD.set(st.x * 1.24 + 3.4, 3.1, st.z * 1.24 + 3.4);
+      scratchL.set(st.x, 3.0, st.z);
     } else {
       const a = t * 0.065 + Math.PI * 0.25;
       scratchD.set(Math.sin(a) * 16.5, 6.2, Math.cos(a) * 16.5);
@@ -344,7 +446,7 @@ function WorldScene({
 
     /* Floating name sprites bob gently */
     spriteRefs.current.forEach((sp, i) => {
-      if (sp) sp.position.y = 3.05 + Math.sin(t * 1.2 + i * 1.7) * 0.12;
+      if (sp) sp.position.y = SPRITE_Y + Math.sin(t * 1.2 + i * 1.7) * 0.12;
     });
 
     /* Pulse ring over the live station */
@@ -363,7 +465,13 @@ function WorldScene({
   return (
     <>
       {stations.map((st, i) => (
-        <StationGroup key={i} index={i} pos={st} spriteRefs={spriteRefs} onPick={onPick} />
+        <StationGroup
+          key={i}
+          index={i}
+          pos={st}
+          spriteRefs={spriteRefs}
+          onPick={onPick}
+        />
       ))}
 
       {/* kart: nose at +Z; rotation.y = heading maps +Z to (sin, cos) */}
@@ -403,7 +511,6 @@ function WorldScene({
       </mesh>
     </>
   );
-
 }
 
 function StationGroup({
@@ -441,12 +548,20 @@ function StationGroup({
     };
   }, [index]);
 
+  // Kiosk: pedestal + signboard facing the yard center so the skyline reads
+  // from the tour orbit.
+  const angle = Math.atan2(pos.x, pos.z);
+  const awayX = Math.sin(angle);
+  const awayZ = Math.cos(angle);
+  const boardX = pos.x + awayX * 2.05;
+  const boardZ = pos.z + awayZ * 2.05;
+
   const sprite = texture ? (
     <sprite
       ref={(node: THREE.Sprite | null) => {
         spriteRefs.current[index] = node;
       }}
-      position={[0, 3.05, 0]}
+      position={[0, SPRITE_Y, 0]}
       scale={[2.0, (STATION_H / STATION_W) * 2.0, 2.0]}
     >
       <spriteMaterial map={texture} transparent />
@@ -478,6 +593,23 @@ function StationGroup({
         <ringGeometry args={[1.9, 2.15, 40]} />
         <meshBasicMaterial color="#263342" transparent opacity={0.5} />
       </mesh>
+
+      {/* signboard: white panel grounded with trim strips, facing the yard */}
+      <group position={[boardX - pos.x, 0, boardZ - pos.z]} rotation={[0, angle + Math.PI, 0]}>
+        <mesh position={[0, 1.5, 0]} castShadow>
+          <boxGeometry args={[3.1, 3.0, 0.16]} />
+          <meshStandardMaterial color="#f1f3f7" roughness={0.5} metalness={0.05} />
+        </mesh>
+        <mesh position={[0, 3.06, 0]}>
+          <boxGeometry args={[3.25, 0.14, 0.22]} />
+          <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.9} />
+        </mesh>
+        <mesh position={[0, 0.07, 0]}>
+          <boxGeometry args={[3.25, 0.14, 0.22]} />
+          <meshStandardMaterial color="#263342" roughness={0.6} />
+        </mesh>
+      </group>
+
       {sprite}
     </group>
   );
@@ -512,15 +644,15 @@ function Ground() {
   );
 }
 
-/* ── Section: canvas + HUD + mode wiring ─────────────────────────────── */
+/* ── Section: canvas + HUD + D-pad + mode wiring ─────────────────────── */
 
 const TechWorld = () => {
-  const skip = new URLSearchParams(window.location.search).has("noloader");
   const [inView, setInView] = useState(false);
   const [driving, setDriving] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
   const [near, setNear] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const keys = useRef<Keys>({ up: false, down: false, left: false, right: false });
 
   const coarse = useMemo(
     () => window.matchMedia("(pointer: coarse)").matches,
@@ -557,13 +689,11 @@ const TechWorld = () => {
   const active = focus ?? (driving ? near : null);
   const stop = active != null ? STOPS[STATION_IMAGES[active]] : null;
 
-  // Click on bare yard → take the wheel. Station groups stopPropagation a
-  // miss → enter drive (only for fine pointers; touch taps instead focus).
-  const misses = () => {
-    if (!coarse) setDriving(true);
-  };
-
-  if (skip) return null;
+  const hold = (key: keyof Keys, down: boolean) =>
+    (e: ReactPointerEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      keys.current[key] = down;
+    };
 
   return (
     <div className="techstack techworld-wrap" ref={wrapRef}>
@@ -575,7 +705,9 @@ const TechWorld = () => {
         gl={{ alpha: true, stencil: false, antialias: true }}
         dpr={[1, 1.75]}
         camera={{ position: [0, 6.4, 15.5], fov: 42, far: 120 }}
-        onPointerMissed={misses}
+        onPointerMissed={() => {
+          if (!coarse) setDriving(true);
+        }}
         className="tech-canvas"
       >
         <fog attach="fog" args={["#0a0e17", 26, 72]} />
@@ -593,25 +725,77 @@ const TechWorld = () => {
           focus={focus}
           onNear={setNear}
           onPick={setFocus}
+          keys={keys}
         />
       </Canvas>
 
       <div className={`tech-hint${driving ? " is-driving" : ""}`}>
         {coarse
-          ? "Tap a station to look it over"
+          ? driving
+            ? "Hold the pad to drive · tap a station to read it"
+            : "Tap a station to look it over — or hit Drive"
           : driving
             ? "WASD / arrows to drive · Esc hops out"
             : "Click the yard to take the wheel — or click a station"}
       </div>
-      {!coarse && (
-        <button
-          type="button"
-          className="tech-drive"
-          onClick={() => setDriving((d) => !d)}
-        >
-          {driving ? "Hop out" : "Drive"}
-        </button>
+
+      <button
+        type="button"
+        className={`tech-drive${coarse ? (driving ? " tech-hop" : " tech-drive-top") : ""}`}
+        onClick={() => setDriving((d) => !d)}
+      >
+        {driving ? "Hop out" : "Drive"}
+      </button>
+
+      {coarse && driving && (
+        <div className="tech-pad">
+          <div className="tech-pad-steer">
+            <button
+              type="button"
+              aria-label="Steer left"
+              onPointerDown={hold("left", true)}
+              onPointerUp={hold("left", false)}
+              onPointerCancel={hold("left", false)}
+              onPointerLeave={hold("left", false)}
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              aria-label="Steer right"
+              onPointerDown={hold("right", true)}
+              onPointerUp={hold("right", false)}
+              onPointerCancel={hold("right", false)}
+              onPointerLeave={hold("right", false)}
+            >
+              ▶
+            </button>
+          </div>
+          <div className="tech-pad-gas">
+            <button
+              type="button"
+              aria-label="Drive forward"
+              onPointerDown={hold("up", true)}
+              onPointerUp={hold("up", false)}
+              onPointerCancel={hold("up", false)}
+              onPointerLeave={hold("up", false)}
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              aria-label="Reverse"
+              onPointerDown={hold("down", true)}
+              onPointerUp={hold("down", false)}
+              onPointerCancel={hold("down", false)}
+              onPointerLeave={hold("down", false)}
+            >
+              ▼
+            </button>
+          </div>
+        </div>
       )}
+
       {stop && (
         <aside className="tech-panel" key={stop.label}>
           <button

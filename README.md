@@ -119,19 +119,17 @@ deliverability dependency.
   (individual CSS animations still respect it). Lite skips the loader,
   ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP entrances. A
   toggle lives in the shortcuts panel (`?`).
-- **Mobile/lite stack section**: the WebGL icosahedron renders on every
-  non-lite viewport — desktop *and* phones (drags rotate it,
-  `touch-action: pan-y` keeps vertical scrolling free; portrait gets a
-  lower-set shape so it clears the heading). Lite mode instead renders a
-  lightweight static grid in `src/components/TechGrid.tsx` with the same
-  12 techs as logo tiles — pure markup + CSS, no three.js at all.
-- **`?techworld` (experimental)**: swaps the section for "The Yard" — a
-  Bruno-Simon-style playable tech world in `src/components/TechWorld.tsx`.
-  Click the yard (or the Drive button) to take the kart; WASD/arrows drive,
-  Esc hops out, and approaching a pedestal opens that tech's panel with
-  project chips that deep-link into `#work/<slug>`. Touch users tap a
-  station and the camera glides to it; leave the section and the wheel is
-  released. Behind the flag until it beats the icosahedron in review.
+- **The Yard (tech section, v2)**: the techstack section is a Bruno-Simon-style
+  playable world in `src/components/TechWorld.tsx`. Click the yard (or Drive)
+  to take the kart; WASD/arrows drive, Esc hops out, and approaching a kiosk
+  opens that tech's panel with project chips that deep-link into
+  `#work/<slug>`. Touch devices get an on-screen pad (hold to steer/gas) or
+  tap a kiosk to glide there; keyboard is released when you leave the
+  section; engine/chime/bump audio is synthesized in WebAudio (no files) and
+  only starts once you drive. Lite mode instead renders a lightweight static
+  grid in `src/components/TechGrid.tsx` with the same 12 techs as logo tiles
+  — pure markup + CSS. The white icosahedron remains reviewable behind
+  `?icosa`; Rust left the stack in 2026-10 (12 techs).
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.
