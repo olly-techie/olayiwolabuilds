@@ -11,12 +11,13 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + three** for the tech-sphere "pit" in
-  `src/components/TechStack.tsx` (30 logo balls, pointer-repelled while the
-  Work section is on screen). The physics is a hand-rolled velocity sim —
-  rapier, drei and postprocessing were removed and the chunk dropped from
-  ~1.1 MB to ~220 KB gzipped. The environment map is baked at runtime from
-  three's `RoomEnvironment`, no HDR asset.
+- **@react-three/fiber + three** for the tech section in
+  `src/components/TechStack.tsx`: a white, draggable icosahedron whose 20
+  facets carry the stack logos from a single runtime-painted texture atlas
+  (the 30-ball pointer-repel physics pit was dropped, so there is no physics
+  runtime at all — the chunk is ~220 KB gzipped of three.js core). The
+  environment map is baked at runtime from three's `RoomEnvironment`, no HDR
+  asset. Rust left the stack; the techs are 12.
 - **react-icons / react-fast-marquee** for UI odds and ends.
 - **Go and Bash** for services, scripts and tooling where they fit better than
   the web stack.
@@ -120,7 +121,7 @@ deliverability dependency.
   toggle lives in the shortcuts panel (`?`).
 - **Mobile/lite stack grid**: the WebGL pit only runs on desktop full-fat.
   Everywhere else (≤1024px viewport, lite mode) a lightweight static grid in
-  `src/components/TechGrid.tsx` shows the same 13 techs as logo tiles — pure
+  `src/components/TechGrid.tsx` shows the same 12 techs as logo tiles — pure
   markup + CSS, so phones never download the 220KB three.js chunk for it.
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes

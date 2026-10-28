@@ -8,12 +8,11 @@ import "./styles/TechGrid.css";
  * chunk, so phones never pay for WebGL just to see a logo list.
  */
 
-const techs = [
+const techLogos = [
   ["typescript", "TypeScript"],
   ["javascript", "JavaScript"],
   ["python", "Python"],
   ["php", "PHP"],
-  ["rust", "Rust"],
   ["react2", "React"],
   ["next2", "Next.js"],
   ["node2", "Node.js"],
@@ -28,7 +27,7 @@ const TechGrid = () => (
   <section className="techgrid" aria-label="My tech stack">
     <h2> My Techstack</h2>
     <ul className="techgrid-tiles">
-      {techs.map(([image, label]) => (
+      {techLogos.map(([image, label]) => (
         <li className="techgrid-tile" key={image}>
           <img
             src={`/images/${image}.webp`}

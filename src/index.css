@@ -118,6 +118,12 @@ body {
   text-transform: uppercase;
 }
 
+.tech-canvas {
+  /* Horizontal drags rotate the shape; vertical passes through to page
+     scroll, so touch users never get trapped in the canvas. */
+  touch-action: pan-y;
+}
+
 @media screen and (min-width: 768px) {
   body {
     --cWidth: 94%;

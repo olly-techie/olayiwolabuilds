@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-28",
+    title: "One shape, twenty faces, no Rust",
+    detail:
+      "The logo balls made way for a white, fully draggable icosahedron — every facet signed with a tech from the stack. Rust left the list; the remaining 12 logos come from the same assets the mobile grid already uses.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
     title: "Mobile finally sees the stack",
     detail:
       "The tech-stack section was desktop-only — phones got nothing. A static logo grid now shows the same 13 techs on mobile and lite mode, without downloading the 3D chunk.",
