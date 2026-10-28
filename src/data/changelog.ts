@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-29",
+    title: "Every facet signed",
+    detail:
+      "The icosahedron's blank faces are gone — all 20 now carry a logo (the core eight get one twin apiece, placed on the opposite hemisphere so they never share an edge). The heavy facet outlines got a much lighter touch.",
+    kind: "fix",
+  },
+  {
+    date: "2026-10-29",
     title: "The icosahedron owns mobile too",
     detail:
       "Phones now get the same draggable white shape desktop does (spin with a horizontal swipe — vertical scroll stays yours). The static logo grid remains only as what lite mode shows.",

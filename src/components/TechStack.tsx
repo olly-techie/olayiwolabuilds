@@ -9,9 +9,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
  * share ONE runtime-painted texture atlas (no logo downloads beyond the webp
  * files TechGrid already uses, no HDR, no physics runtime):
  *
- *   - 12 unique logos, the 4 core ones (TypeScript, JavaScript, React,
- *     Python) repeated once, and 4 deliberately blank facets — 16/20 faces
- *     signed, like a portfolio flipped inside out.
+ *   - every one of the 20 facets is signed: the 12 logos plus twins of the
+ *     8 core ones placed on the opposite hemisphere (twins were checked
+ *     against the geometry's real face-adjacency, so no twin ever sits
+ *     edge-to-edge with its original). No blank faces — they read as
+ *     unfinished next to signed ones.
  *   - each face's UVs are computed with a similarity transform (face → plane,
  *     one edge horizontal, uniform pixel-per-unit scale), so logos render
  *     upright and unstretched on every facet.
@@ -27,15 +29,15 @@ class FancyEffectsBoundary extends Component<{ children: ReactNode; fallback: Re
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-/** 20 faces = 12 unique + core 4 repeated + 4 blank white facets, arranged
-    so repeats and blanks never sit side by side. Names map to
-    /images/<name>.webp — the same files TechGrid uses. */
+/** 20 faces = 12 unique + twins of the 8 core logos (indices 12..19).
+    Twin placement checked against the icosahedron's real face adjacency
+    (face i neighbors i's edge-sharing faces only) — no twin touches its
+    original. Names map to /images/<name>.webp, same files TechGrid uses. */
 const FACE_CONTENTS: (string | null)[] = [
-  "typescript", "javascript", "python", "php",
-  null, "react2", "next2", "node2",
-  "go", null, "javascript", "bash",
-  "git", "css3", null, "github",
-  "typescript", null, "react2", "python",
+  "typescript", "javascript", "python", "php", "react2",
+  "next2", "node2", "go", "bash", "git", "css3", "github",
+  "typescript", "javascript", "python", "php", "react2",
+  "next2", "node2", "go",
 ];
 
 const ATLAS_COLS = 5;
@@ -122,21 +124,23 @@ function paintAtlas(paints: FacePaint[], images: Map<string, HTMLImageElement>) 
     const ox = col * CELL;
     const oy = row * CELL;
 
-    // Soft vignette so flat facets read as surfaces, not paper cutouts.
-    const g = ctx.createRadialGradient(ox + CELL / 2, oy + CELL / 2, CELL * 0.18, ox + CELL / 2, oy + CELL / 2, CELL * 0.62);
+    // Barely-there surface shading; the env reflections and lights do the real
+    // facet modeling.
+    const g = ctx.createRadialGradient(ox + CELL / 2, oy + CELL / 2, 120, ox + CELL / 2, oy + CELL / 2, 230);
     g.addColorStop(0, "#ffffff");
-    g.addColorStop(1, "#e8eaef");
+    g.addColorStop(1, "#eef0f4");
     ctx.fillStyle = g;
     ctx.fillRect(ox, oy, CELL, CELL);
 
-    // Beveled edge line hugging the facet silhouette.
+    // Hairline edge — enough to keep facet silhouettes from melting together
+    // under flat light, without the drafting-board look of a heavy outline.
     ctx.beginPath();
     pts.forEach(([px, py], i) =>
       i === 0 ? ctx.moveTo(ox + px, oy + py) : ctx.lineTo(ox + px, oy + py)
     );
     ctx.closePath();
-    ctx.strokeStyle = "#c9ced8";
-    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#dde1e8";
+    ctx.lineWidth = 4;
     ctx.lineJoin = "round";
     ctx.stroke();
 
