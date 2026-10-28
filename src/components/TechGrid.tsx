@@ -1,3 +1,4 @@
+import { WORDMARK_LOGOS } from "../data/site";
 import "./styles/TechGrid.css";
 
 /**
@@ -35,7 +36,9 @@ const TechGrid = () => (
             loading="lazy"
             decoding="async"
           />
-          <span>{label}</span>
+          {/* Wordmark logos spell their own name; a caption would show the
+              tech twice in one tile. */}
+          {!WORDMARK_LOGOS.has(image) && <span>{label}</span>}
         </li>
       ))}
     </ul>

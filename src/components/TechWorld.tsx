@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { projects } from "../data/projects";
+import { WORDMARK_LOGOS } from "../data/site";
 import "./styles/TechWorld.css";
 
 /**
@@ -150,17 +151,29 @@ function drawStation(name: string, img: HTMLImageElement) {
   ctx.fillStyle = "#0a0e17";
   ctx.fillRect(0, 0, STATION_W, STATION_H);
 
-  const fit = Math.min(340 / img.naturalWidth, 340 / img.naturalHeight);
+  // Wordmark logos carry their own name in the art — no second caption, and
+  // they get the freed vertical space back.
+  const isWordmark = WORDMARK_LOGOS.has(name);
+  const box = isWordmark ? 400 : 340;
+  const fit = Math.min(box / img.naturalWidth, box / img.naturalHeight);
   const dw = img.naturalWidth * fit;
   const dh = img.naturalHeight * fit;
-  ctx.drawImage(img, (STATION_W - dw) / 2, (STATION_H / 2 - dh) / 2 + 24, dw, dh);
+  ctx.drawImage(
+    img,
+    (STATION_W - dw) / 2,
+    (STATION_H / 2 - dh) / 2 + (isWordmark ? 0 : 24),
+    dw,
+    dh
+  );
 
-  const label = STOPS[name]?.label ?? name;
-  ctx.fillStyle = "#eae5ec";
-  ctx.font = "700 60px Geist, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, STATION_W / 2, STATION_H * 0.76, STATION_W - 40);
+  if (!isWordmark) {
+    const label = STOPS[name]?.label ?? name;
+    ctx.fillStyle = "#eae5ec";
+    ctx.font = "700 60px Geist, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, STATION_W / 2, STATION_H * 0.76, STATION_W - 40);
+  }
   return canvas;
 }
 

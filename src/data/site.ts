@@ -44,3 +44,17 @@ export function yearsInTech(now = new Date()) {
 
 export const yearsInTechLabel = (now = new Date()) =>
   `${ordinal(yearsInTech(now))} year in tech`;
+
+/**
+ * Tech logo webps that already contain the tech's name as a wordmark in the
+ * image art (TypeScript-style lockups, 1404x966). Everything that draws a
+ * LIST of these (yard kiosk sprites, the mobile grid) must not add its own
+ * caption on top, or the tech name shows twice in one card.
+ */
+export const WORDMARK_LOGOS = new Set([
+  "typescript",
+  "javascript",
+  "react2",
+  "next2",
+  "node2",
+]);
