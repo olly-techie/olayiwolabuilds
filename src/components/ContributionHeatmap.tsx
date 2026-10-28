@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./styles/ContributionHeatmap.css";
 
 /**
@@ -180,6 +180,40 @@ const ContributionHeatmap = () => {
       ? "ready"
       : "loading";
   });
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  // The calendar starts on the oldest week, so a fresh visitor reads the
+  // least interesting edge. When the panel scrolls into view, land it on the
+  // most recent weeks (the right end) instead. IntersectionObserver because
+  // the site's pinned/scrubbed scroll section shifts content around; a raw
+  // scroll listener would disagree with ScrollSmoother.
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!inView || !el) return;
+    const target = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (el.scrollLeft === target) return;
+    const reduce =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      el.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" });
+    } catch {
+      // Very old WebViews without scrollTo(options)
+      el.scrollLeft = target;
+    }
+  }, [inView]);
 
   useEffect(() => {
     let cancelled = false;
@@ -293,7 +327,7 @@ const ContributionHeatmap = () => {
           ))}
         </div>
 
-        <div className="heatmap-scroll">
+        <div className="heatmap-scroll" ref={scrollRef}>
           <div
             className="heatmap-months"
             style={{ ["--heat-weeks" as string]: weeks.length }}

@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-28",
+    title: "The heatmap greets you at today",
+    detail:
+      "Scrolling to the contribution panel now lands the calendar on the most recent weeks, eased in and never fighting your own scroll.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
     title: "Case studies and shareable project links",
     detail:
       "Every project opens a case study with the problem, the build and what it runs on. #work/kayla links straight to one.",
