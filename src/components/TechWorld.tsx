@@ -1,0 +1,643 @@
+import * as THREE from "three";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { projects } from "../data/projects";
+import "./styles/TechWorld.css";
+
+/**
+ * "The Yard" — a Bruno-Simon-style playable tech section: a small kart you
+ * drive around a yard of 12 station pedestals, each carrying a stack logo.
+ * Driving near a station opens a panel with that tech's story and the Work
+ * projects built on it (deep-links into the carousel via #work/<slug>).
+ *
+ * Shipped as the experimental variant of the tech section behind
+ * `?techworld` — the white icosahedron stays the default until the concept
+ * beats it in review. No physics engine, no extra deps: kinematic kart math
+ * in one useFrame, tap-to-visit for touch users, and an idle tour orbit so
+ * visitors who never touch the keys still see every station.
+ */
+
+/* ── Station content ─────────────────────────────────────────────────── */
+
+type Stop = {
+  label: string;
+  blurb: string;
+  chips: { slug: string; label: string }[];
+  note?: string;
+};
+
+const chip = (slug: string) => {
+  const p = projects.find((x) => x.slug === slug)!;
+  return { slug, label: p.title };
+};
+
+const STOPS: Record<string, Stop> = {
+  typescript: {
+    label: "TypeScript",
+    blurb:
+      "This portfolio is TypeScript end to end — including the three.js yard you're driving through. Types carry the architecture so refactors stay boring.",
+    chips: [],
+    note: "See the Work section for what it's carrying.",
+  },
+  javascript: {
+    label: "JavaScript",
+    blurb:
+      "The reliable glue: drag-and-drop pages, analytics, and dashboards that ship in days.",
+    chips: [chip("lanshare"), chip("vibe-checker")],
+  },
+  python: {
+    label: "Python",
+    blurb:
+      "Scripting that ships — a terminal that sings, plus the daily-job glue scripts.",
+    chips: [chip("lyrics-tui")],
+  },
+  php: {
+    label: "PHP",
+    blurb:
+      "The CGI-era workhorse, still the fast honest answer for a small web backend.",
+    chips: [chip("vibe-checker")],
+  },
+  react2: {
+    label: "React",
+    blurb:
+      "Component thinking, hooks everywhere — the same habits scale from a score dashboard to the WebGL yard under your wheels.",
+    chips: [chip("vibe-checker")],
+    note: "This portfolio is React + three.js, Vite-built.",
+  },
+  next2: {
+    label: "Next.js",
+    blurb:
+      "App-router React for pages that need a server behind them — routing and caching in one move.",
+    chips: [],
+    note: "Currently on internal builds; nothing case-study ready in Work yet.",
+  },
+  node2: {
+    label: "Node.js",
+    blurb:
+      "One-command servers other devices use over the local network, with zero accounts.",
+    chips: [chip("lanshare")],
+  },
+  go: {
+    label: "Go",
+    blurb:
+      "Where Node is overkill: static binaries and boring reliability for the services layer.",
+    chips: [],
+    note: "No showcase in Work yet — it lives in deployed services and tooling.",
+  },
+  bash: {
+    label: "Bash",
+    blurb:
+      "Deployment scripts, backups, and one-command glue — plain Bash, own your toolchain.",
+    chips: [chip("syncro")],
+  },
+  git: {
+    label: "Git",
+    blurb:
+      "Branch-first repos with real history; releases and rollbacks are one tag away.",
+    chips: [chip("lanshare"), chip("lyrics-tui"), chip("syncro"), chip("kayla")],
+  },
+  css3: {
+    label: "CSS 3",
+    blurb:
+      "Layout and motion. This page is hand-rolled modern CSS — and the yard's whole surface under your wheels.",
+    chips: [chip("vibe-checker")],
+  },
+  github: {
+    label: "GitHub",
+    blurb: "Every repo above, public where it can be.",
+    chips: [chip("lanshare"), chip("lyrics-tui"), chip("syncro"), chip("kayla")],
+  },
+};
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+
+const YARD = 26; // ground half-size
+const RING = 13.5; // station ring average radius
+const STATION_IMAGES = [
+  "typescript", "javascript", "python", "php", "react2", "next2",
+  "node2", "go", "bash", "git", "css3", "github",
+];
+const ACCENT = "#5eead4";
+
+type StationXZ = { x: number; z: number };
+
+/** Alternating radii + steady golden-angle-ish spacing, so the skyline
+    isn't a carousel but the ring stays readable. */
+const stations: StationXZ[] = STATION_IMAGES.map((_, i) => {
+  const angle = (i / STATION_IMAGES.length) * Math.PI * 2 + 0.22;
+  const radius = RING + (i % 2 ? 2.2 : -2.2);
+  return { x: Math.sin(angle) * radius, z: Math.cos(angle) * radius };
+});
+
+/* ── Station sprite: logo + name on one canvas ───────────────────────── */
+
+const STATION_W = 512;
+const STATION_H = 700;
+
+function drawStation(name: string, img: HTMLImageElement) {
+  const canvas = document.createElement("canvas");
+  canvas.width = STATION_W;
+  canvas.height = STATION_H;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#0a0e17";
+  ctx.fillRect(0, 0, STATION_W, STATION_H);
+
+  const fit = Math.min(340 / img.naturalWidth, 340 / img.naturalHeight);
+  const dw = img.naturalWidth * fit;
+  const dh = img.naturalHeight * fit;
+  ctx.drawImage(img, (STATION_W - dw) / 2, (STATION_H / 2 - dh) / 2 + 24, dw, dh);
+
+  const label = STOPS[name]?.label ?? name;
+  ctx.fillStyle = "#eae5ec";
+  ctx.font = "700 60px Geist, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, STATION_W / 2, STATION_H * 0.76, STATION_W - 40);
+  return canvas;
+}
+
+/* ── Scene: kart + approach + camera step in one frame loop ──────────── */
+
+const ACCEL = 9;
+const MAX_SPEED = 7.5;
+const REVERSE_TOP = -3.5;
+const STEER_RATE = 1.9; // rad/s at full speed
+const STATION_RADIUS = 1.7;
+const APPROACH_DIST = 4.6;
+
+type Keys = { up: boolean; down: boolean; left: boolean; right: boolean };
+
+const scratchD = new THREE.Vector3();
+const scratchL = new THREE.Vector3();
+
+function WorldScene({
+  driving,
+  focus,
+  onNear,
+  onPick,
+}: {
+  driving: boolean;
+  focus: number | null;
+  onNear: (i: number | null) => void;
+  onPick: (i: number) => void;
+}) {
+  const car = useRef<THREE.Group>(null);
+  const spriteRefs = useRef<(THREE.Sprite | null)[]>([]);
+  const ring = useRef<THREE.Mesh>(null);
+  const camera = useThree((s) => s.camera);
+  const clock = useRef(0);
+  const pos = useRef(new THREE.Vector3(0, 0, 6));
+  const heading = useRef(Math.PI); // facing the ring from the spawn pad
+  const speed = useRef(0);
+  const keys = useRef<Keys>({ up: false, down: false, left: false, right: false });
+  const drivingRef = useRef(driving);
+  const near = useRef<number | null>(null);
+  const camLook = useRef(new THREE.Vector3(0, 1.4, 0));
+
+  useEffect(() => {
+    drivingRef.current = driving;
+    if (!driving) {
+      keys.current = { up: false, down: false, left: false, right: false };
+      if (near.current !== null) {
+        near.current = null;
+        onNear(null);
+      }
+    }
+  }, [driving, onNear]);
+
+  // Keyboard engages only while driving (arrows stop scrolling the page —
+  // intended: the kart is the scroll). Esc hops out via a custom event so
+  // the DOM layer owns the mode state in one place.
+  useEffect(() => {
+    const apply = (e: KeyboardEvent, down: boolean) => {
+      switch (e.code) {
+        case "ArrowUp": case "KeyW": keys.current.up = down; break;
+        case "ArrowDown": case "KeyS": keys.current.down = down; break;
+        case "ArrowLeft": case "KeyA": keys.current.left = down; break;
+        case "ArrowRight": case "KeyD": keys.current.right = down; break;
+        default: return;
+      }
+      e.preventDefault();
+    };
+    const kd = (e: KeyboardEvent) => {
+      if (!drivingRef.current) return;
+      if (e.code === "Escape") window.dispatchEvent(new CustomEvent("techworld:exit"));
+      else apply(e, true);
+    };
+    const ku = (e: KeyboardEvent) => {
+      if (drivingRef.current) apply(e, false);
+    };
+    const drop = () =>
+      (keys.current = { up: false, down: false, left: false, right: false });
+    window.addEventListener("keydown", kd);
+    window.addEventListener("keyup", ku);
+    window.addEventListener("blur", drop);
+    return () => {
+      window.removeEventListener("keydown", kd);
+      window.removeEventListener("keyup", ku);
+      window.removeEventListener("blur", drop);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(0.05, delta);
+    clock.current += dt;
+    const t = clock.current;
+
+    /* Kart kinematics */
+    if (drivingRef.current) {
+      const k = keys.current;
+      const throttle = (k.up ? 1 : 0) - (k.down ? 1 : 0);
+      const steer = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+      if (throttle > 0) speed.current += ACCEL * dt;
+      else if (throttle < 0)
+        speed.current = Math.max(REVERSE_TOP, speed.current - ACCEL * dt);
+      else speed.current *= Math.exp(-2.2 * dt);
+      speed.current = THREE.MathUtils.clamp(speed.current, REVERSE_TOP, MAX_SPEED);
+
+      const turn =
+        steer *
+        STEER_RATE *
+        dt *
+        Math.min(1, Math.abs(speed.current) / 5) *
+        Math.sign(speed.current);
+      heading.current += turn;
+      const fx = Math.sin(heading.current);
+      const fz = Math.cos(heading.current);
+      pos.current.x += fx * speed.current * dt;
+      pos.current.z += fz * speed.current * dt;
+
+      // Station colliders: soft bump + speed bleed.
+      for (const st of stations) {
+        const dx = pos.current.x - st.x;
+        const dz = pos.current.z - st.z;
+        const d = Math.hypot(dx, dz);
+        const min = STATION_RADIUS + 1;
+        if (d < min && d > 0.001) {
+          pos.current.x += (dx / d) * (min - d);
+          pos.current.z += (dz / d) * (min - d);
+          speed.current *= 0.35;
+        }
+      }
+      // Yard bounds.
+      for (const axis of ["x", "z"] as const) {
+        if (Math.abs(pos.current[axis]) > YARD - 3) {
+          pos.current[axis] = THREE.MathUtils.clamp(
+            pos.current[axis],
+            -(YARD - 3),
+            YARD - 3
+          );
+          speed.current *= 0.4;
+        }
+      }
+
+      /* Approach: nearest station within reach opens its panel. */
+      let best: number | null = null;
+      let bestD = APPROACH_DIST;
+      stations.forEach((st, i) => {
+        const d = Math.hypot(pos.current.x - st.x, pos.current.z - st.z);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      if (best !== near.current) {
+        near.current = best;
+        onNear(best);
+      }
+    }
+
+    /* Kart transforms */
+    if (car.current) {
+      car.current.position.copy(pos.current);
+      const k = keys.current;
+      car.current.rotation.set(
+        Math.abs(speed.current) * 0.006,
+        heading.current,
+        ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * -0.05
+      );
+      const w = speed.current * dt * 3.5;
+      car.current.children.forEach((child) => {
+        if (child.userData.wheel) child.rotation.x += w;
+      });
+    }
+
+    /* Camera: chase while driving, glide to focus, slow tour orbit otherwise */
+    if (drivingRef.current) {
+      const fx = Math.sin(heading.current);
+      const fz = Math.cos(heading.current);
+      scratchD.set(pos.current.x - fx * 7.2, 3.1, pos.current.z - fz * 7.2);
+      scratchL.set(pos.current.x + fx * 2, 0.9, pos.current.z + fz * 2);
+    } else if (focus != null) {
+      const st = stations[focus];
+      scratchD.set(st.x * 1.24 + 3.4, 2.9, st.z * 1.24 + 3.4);
+      scratchL.set(st.x, 2.1, st.z);
+    } else {
+      const a = t * 0.065 + Math.PI * 0.25;
+      scratchD.set(Math.sin(a) * 16.5, 6.2, Math.cos(a) * 16.5);
+      scratchL.set(0, 1.6, 0);
+    }
+    const s = 1 - Math.exp(-3.6 * dt);
+    camera.position.lerp(scratchD, s);
+    camLook.current.lerp(scratchL, s);
+    camera.lookAt(camLook.current);
+
+    /* Floating name sprites bob gently */
+    spriteRefs.current.forEach((sp, i) => {
+      if (sp) sp.position.y = 3.05 + Math.sin(t * 1.2 + i * 1.7) * 0.12;
+    });
+
+    /* Pulse ring over the live station */
+    if (ring.current) {
+      const idx = focus ?? near.current;
+      if (idx != null) {
+        ring.current.visible = true;
+        ring.current.position.set(stations[idx].x, 0.02, stations[idx].z);
+        ring.current.scale.setScalar(1.9 + Math.sin(t * 3.2) * 0.08);
+      } else {
+        ring.current.visible = false;
+      }
+    }
+  });
+
+  return (
+    <>
+      {stations.map((st, i) => (
+        <StationGroup key={i} index={i} pos={st} spriteRefs={spriteRefs} onPick={onPick} />
+      ))}
+
+      {/* kart: nose at +Z; rotation.y = heading maps +Z to (sin, cos) */}
+      <group ref={car}>
+        <mesh position={[0, 0.62, 0]} castShadow>
+          <boxGeometry args={[1.7, 0.55, 2.6]} />
+          <meshStandardMaterial color="#f2f4f8" roughness={0.45} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, 1.02, -0.25]} castShadow>
+          <boxGeometry args={[1.25, 0.5, 1.05]} />
+          <meshStandardMaterial color="#151b26" roughness={0.2} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.72, 1.31]}>
+          <boxGeometry args={[1.4, 0.18, 0.06]} />
+          <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={1.6} />
+        </mesh>
+        {([[0.62, 0.95], [-0.62, 0.95], [0.62, -0.85], [-0.62, -0.85]] as const).map(
+          ([x, z], i) => (
+            <mesh
+              key={i}
+              userData={{ wheel: true }}
+              position={[x, 0.3, z]}
+              rotation={[0, 0, Math.PI / 2]}
+              castShadow
+            >
+              <cylinderGeometry args={[0.3, 0.3, 0.22, 18]} />
+              <meshStandardMaterial color="#141920" roughness={0.8} />
+            </mesh>
+          )
+        )}
+      </group>
+
+      {/* live-station pulse ring */}
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[0.88, 1.14, 40]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.85} />
+      </mesh>
+    </>
+  );
+
+}
+
+function StationGroup({
+  index,
+  pos,
+  spriteRefs,
+  onPick,
+}: {
+  index: number;
+  pos: StationXZ;
+  spriteRefs: MutableRefObject<(THREE.Sprite | null)[]>;
+  onPick: (i: number) => void;
+}) {
+  const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
+
+  // One canvas per station (logo + name), drawn once the webp arrives.
+  useEffect(() => {
+    let alive = true;
+    const name = STATION_IMAGES[index];
+    const img = new Image();
+    img.decoding = "async";
+    img.src = `/images/${name}.webp`;
+    img.onload = () => {
+      if (!alive) return;
+      const tex = new THREE.CanvasTexture(drawStation(name, img));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setTexture(tex);
+    };
+    return () => {
+      alive = false;
+      setTexture((prev) => {
+        prev?.dispose();
+        return null;
+      });
+    };
+  }, [index]);
+
+  const sprite = texture ? (
+    <sprite
+      ref={(node: THREE.Sprite | null) => {
+        spriteRefs.current[index] = node;
+      }}
+      position={[0, 3.05, 0]}
+      scale={[2.0, (STATION_H / STATION_W) * 2.0, 2.0]}
+    >
+      <spriteMaterial map={texture} transparent />
+    </sprite>
+  ) : null;
+
+  return (
+    <group
+      position={[pos.x, 0, pos.z]}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        onPick(index);
+      }}
+    >
+      <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.15, 1.45, 1.6, 26]} />
+        <meshStandardMaterial color="#e9ecf1" roughness={0.5} metalness={0.05} />
+      </mesh>
+      <mesh position={[0, 1.612, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.15, 26]} />
+        <meshStandardMaterial
+          color={ACCENT}
+          emissive={ACCENT}
+          emissiveIntensity={0.35}
+          roughness={0.6}
+        />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.9, 2.15, 40]} />
+        <meshBasicMaterial color="#263342" transparent opacity={0.5} />
+      </mesh>
+      {sprite}
+    </group>
+  );
+}
+
+/* ── Ground: canvas-grid plane ───────────────────────────────────────── */
+
+function Ground() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#0d1421";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#1b2430";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, 254, 254);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(10, 10);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[YARD * 2, YARD * 2]} />
+      <meshStandardMaterial map={texture} roughness={0.95} metalness={0} />
+    </mesh>
+  );
+}
+
+/* ── Section: canvas + HUD + mode wiring ─────────────────────────────── */
+
+const TechWorld = () => {
+  const skip = new URLSearchParams(window.location.search).has("noloader");
+  const [inView, setInView] = useState(false);
+  const [driving, setDriving] = useState(false);
+  const [focus, setFocus] = useState<number | null>(null);
+  const [near, setNear] = useState<number | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const coarse = useMemo(
+    () => window.matchMedia("(pointer: coarse)").matches,
+    []
+  );
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Leaving the section releases the wheel + focus.
+  useEffect(() => {
+    if (inView) return;
+    setDriving(false);
+    setFocus(null);
+  }, [inView]);
+
+  useEffect(() => {
+    const exit = () => {
+      setDriving(false);
+      setFocus(null);
+    };
+    window.addEventListener("techworld:exit", exit);
+    return () => window.removeEventListener("techworld:exit", exit);
+  }, []);
+
+  const active = focus ?? (driving ? near : null);
+  const stop = active != null ? STOPS[STATION_IMAGES[active]] : null;
+
+  // Click on bare yard → take the wheel. Station groups stopPropagation a
+  // miss → enter drive (only for fine pointers; touch taps instead focus).
+  const misses = () => {
+    if (!coarse) setDriving(true);
+  };
+
+  if (skip) return null;
+
+  return (
+    <div className="techstack techworld-wrap" ref={wrapRef}>
+      <h2> My Techstack</h2>
+
+      <Canvas
+        shadows
+        frameloop={inView ? "always" : "never"}
+        gl={{ alpha: true, stencil: false, antialias: true }}
+        dpr={[1, 1.75]}
+        camera={{ position: [0, 6.4, 15.5], fov: 42, far: 120 }}
+        onPointerMissed={misses}
+        className="tech-canvas"
+      >
+        <fog attach="fog" args={["#0a0e17", 26, 72]} />
+        <hemisphereLight args={["#cfe0f5", "#141a26", 0.55]} />
+        <ambientLight intensity={0.25} />
+        <directionalLight
+          position={[12, 16, 8]}
+          intensity={1.15}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+        />
+        <Ground />
+        <WorldScene
+          driving={driving}
+          focus={focus}
+          onNear={setNear}
+          onPick={setFocus}
+        />
+      </Canvas>
+
+      <div className={`tech-hint${driving ? " is-driving" : ""}`}>
+        {coarse
+          ? "Tap a station to look it over"
+          : driving
+            ? "WASD / arrows to drive · Esc hops out"
+            : "Click the yard to take the wheel — or click a station"}
+      </div>
+      {!coarse && (
+        <button
+          type="button"
+          className="tech-drive"
+          onClick={() => setDriving((d) => !d)}
+        >
+          {driving ? "Hop out" : "Drive"}
+        </button>
+      )}
+      {stop && (
+        <aside className="tech-panel" key={stop.label}>
+          <button
+            type="button"
+            className="tech-panel-close"
+            aria-label="Close panel"
+            onClick={() => setFocus(null)}
+          >
+            ×
+          </button>
+          <h3>{stop.label}</h3>
+          <p>{stop.blurb}</p>
+          {stop.chips.length > 0 && (
+            <ul className="tech-chips">
+              {stop.chips.map((c) => (
+                <li key={c.slug}>
+                  <a href={`#work/${c.slug}`}>{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {stop.note && <span className="tech-note">{stop.note}</span>}
+        </aside>
+      )}
+    </div>
+  );
+};
+
+export default TechWorld;

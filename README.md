@@ -125,6 +125,13 @@ deliverability dependency.
   lower-set shape so it clears the heading). Lite mode instead renders a
   lightweight static grid in `src/components/TechGrid.tsx` with the same
   12 techs as logo tiles — pure markup + CSS, no three.js at all.
+- **`?techworld` (experimental)**: swaps the section for "The Yard" — a
+  Bruno-Simon-style playable tech world in `src/components/TechWorld.tsx`.
+  Click the yard (or the Drive button) to take the kart; WASD/arrows drive,
+  Esc hops out, and approaching a pedestal opens that tech's panel with
+  project chips that deep-link into `#work/<slug>`. Touch users tap a
+  station and the camera glides to it; leave the section and the wheel is
+  released. Behind the flag until it beats the icosahedron in review.
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.

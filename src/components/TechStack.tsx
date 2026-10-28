@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { useRef, useState, useEffect, useMemo, Component, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import TechWorld from "./TechWorld";
 
 /**
  * The tech section: a white icosahedron whose 20 triangular faces carry the
@@ -374,6 +375,12 @@ const TechStack = () => {
   // ?noloader: same QA skip as the loader, headless/SwiftShader environments
   // crash on the WebGL canvas, which layout QA doesn't need.
   if (skip) return null;
+
+  // ?techworld: playable "yard" prototype (Bruno-Simon-style stations). The
+  // icosahedron stays the shipped default until the concept wins review.
+  if (new URLSearchParams(window.location.search).has("techworld")) {
+    return <TechWorld />;
+  }
 
   return (
     <div className="techstack" ref={wrapRef}>
