@@ -311,6 +311,18 @@ a.contact-social {
   cursor: progress;
 }
 
+/* Secondary action beside the submit (copy the composed message as a
+   fallback for browsers with no default mail client). */
+.contact-submit--ghost {
+  background: transparent;
+  color: inherit;
+  border-color: rgba(234, 229, 236, 0.25);
+}
+
+.contact-submit--ghost:hover:not(:disabled) {
+  background: rgba(234, 229, 236, 0.08);
+}
+
 .contact-form-status {
   margin: 0;
   min-height: 1.4em;

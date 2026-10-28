@@ -1,52 +1,85 @@
-import { useState, type FormEvent } from "react";
-import { MdArrowOutward, MdSend } from "react-icons/md";
+import { useState, type FormEvent, type MouseEvent } from "react";
+import { MdArrowOutward, MdContentCopy, MdOpenInNew } from "react-icons/md";
 import { site } from "../data/site";
+import { copyText } from "../utils/clipboard";
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "opened" | "error";
+
+// The form has never actually sent anything itself: it composes the message
+// and asks the visitor's email client to do the sending, so there is no
+// provider, no API key and no deliverability gamble — the visitor sees the
+// email being written to my address before anything leaves their device.
+// (mailto: URLs have a practical length limit of roughly 2000 characters,
+// so long messages fall back to copy + a plain email link.)
+const SUBJECT_PREFIX = "Portfolio enquiry from";
+const MAX_MAILTO = 1900;
 
 const ContactForm = () => {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
 
     // Honeypot: a bot fills every field. Pretend it worked.
     if (String(data.get("company") ?? "").length > 0) {
-      setStatus("sent");
+      setStatus("opened");
       return;
     }
 
-    setStatus("sending");
-    setError("");
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: String(data.get("name") ?? "").trim(),
-          email: String(data.get("email") ?? "").trim(),
-          message: String(data.get("message") ?? "").trim(),
-        }),
-      });
-      const body = (await response.json().catch(() => ({}))) as {
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(body.error ?? "The message could not be sent.");
-      }
-      form.reset();
-      setStatus("sent");
-    } catch (err) {
+    // The native required/minlength/maxLength attributes cover most of this;
+    // an explicit line replaces the old server-side copies in the UI copy.
+    if (name.length < 2 || message.length < 20) {
+      setError("Add a name and a message of at least 20 characters.");
+      setStatus("error");
+      return;
+    }
+
+    const body = [
+      message,
+      "",
+      `— ${name}`,
+      email,
+    ].join("\n");
+
+    const url = `mailto:${site.email}?subject=${encodeURIComponent(
+      `${SUBJECT_PREFIX} ${name}`
+    )}&body=${encodeURIComponent(body)}`;
+
+    if (url.length > MAX_MAILTO) {
       setError(
-        err instanceof Error && err.message
-          ? err.message
-          : "The message could not be sent."
+        "That message is too long for an email link — trim it a little or paste it after opening the app."
       );
       setStatus("error");
+      return;
+    }
+
+    setStatus("opened");
+    setError("");
+    // Navigating is the standard way to hand the mailto to the OS.
+    window.location.href = url;
+  };
+
+  const copyMessage = async (event: MouseEvent<HTMLButtonElement>) => {
+    const form = event.currentTarget.closest("form");
+    if (!form) return;
+    const data = new FormData(form);
+    const text = [
+      String(data.get("message") ?? "").trim(),
+      "",
+      `— ${String(data.get("name") ?? "").trim()}`,
+      String(data.get("email") ?? "").trim(),
+    ].join("\n");
+    if (await copyText(text)) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
     }
   };
 
@@ -55,7 +88,8 @@ const ContactForm = () => {
       <div className="contact-form-head">
         <h4>Send a message</h4>
         <p>
-          No forms platform in the middle — it lands straight in my inbox.
+          Opens your email app with everything filled in — nothing goes through
+          a third-party platform.
         </p>
       </div>
 
@@ -107,17 +141,23 @@ const ContactForm = () => {
         </div>
 
         <div className="contact-form-foot">
+          <button type="submit" className="contact-submit">
+            Open email app <MdOpenInNew aria-hidden="true" />
+          </button>
           <button
-            type="submit"
-            className="contact-submit"
-            disabled={status === "sending"}
+            type="button"
+            className="contact-submit contact-submit--ghost"
+            onClick={copyMessage}
           >
-            {status === "sending" ? "Sending…" : "Send message"}{" "}
-            <MdSend aria-hidden="true" />
+            {copied ? "Copied" : "Copy message"}{" "}
+            <MdContentCopy aria-hidden="true" />
           </button>
           <p className="contact-form-status" role="status" aria-live="polite">
-            {status === "sent" &&
-              "Sent. I usually reply within a day."}
+            {status === "opened" &&
+              "Your email app is opening with the message filled in — just press send. I usually reply within a day. No app? Use the copy button and paste it into "}
+            {status === "opened" && (
+              <a href={`mailto:${site.email}`}>webmail</a>
+            )}
             {status === "error" && (
               <>
                 {error} Use{" "}

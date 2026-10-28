@@ -17,7 +17,9 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **react-icons / react-fast-marquee** for UI odds and ends.
 - **Go and Bash** for services, scripts and tooling where they fit better than
   the web stack.
-- **No mail SDK**: `api/contact.ts` talks to Senviok's REST API with `fetch`.
+- **No mail SDK, no provider**: the contact form hands its composed message to
+  the visitor's own email client via `mailto:`, so nothing can be lost in a
+  provider or spam filter.
 
 ## Project structure
 
@@ -90,38 +92,21 @@ pnpm preview    # serve dist/ locally
 - **Design tokens**: `--accentColor` / `--backgroundColor` in
   `src/index.css`.
 
-## Contact form (Vercel + Senviok REST API)
+## Contact form (mailto)
 
-`api/contact.ts` is a Vercel Node function. It validates the submission, uses a
-honeypot and a small in-memory rate limit, then sends mail through **Senviok's
-REST API** (docs: [senviok.live/docs](https://www.senviok.live/docs) → Send
-Email, `POST /v1/emails`). There is no Resend/Forms platform and no SMTP in the
-path.
+`ContactForm.tsx` validates the fields (same rules the old server function
+enforced: name 2–80 chars, email format, message 20–2000 chars), composes a
+`mailto:` URL to `site.email` with subject `Portfolio enquiry from <name>` and
+the message in the body, and navigates to it. The visitor's email client does
+the actual sending, so there is nothing to deploy, no API keys and no
+deliverability dependency.
 
-Copy `.env.example` to `.env.local` (or add the values in the Vercel project's
-environment settings):
-
-```bash
-SENVIOK_API_KEY=svk_live_...
-CONTACT_TO=ollyphel@gmail.com
-CONTACT_FROM=portfolio@mail.aqinode.com.ng
-CONTACT_FROM_NAME="Olayiwola Abdullah"
-```
-
-The `CONTACT_FROM` address must belong to a domain verified in the Senviok
-dashboard (**Domains** tab). In this project that is `mail.aqinode.com.ng`;
-`onboarding@senviok.live` only works for workspace members. `CONTACT_TO` can
-stay on Gmail. `CONTACT_FROM` also accepts the `Name <address>` form.
-
-Vite's dev server does not run `/api`, so test the form with Vercel's CLI:
-
-```bash
-pnpm build
-vercel dev        # runs the Vite app + api/contact.ts together
-```
-
-Without `SENVIOK_API_KEY` the function returns `503` and the UI falls back to
-email/WhatsApp links, so the rest of the site still works.
+- A honeypot field stays for bots; a copy button duplicates the composed
+  message for visitors whose browser has no default mail client (webmail users
+  paste it into the plain `mailto:` link shown in the status line).
+- `mailto:` URLs are capped under ~1900 characters, so oversized messages get
+  a friendly error instead of a truncated email.
+- No Vercel function is involved anymore (`api/contact.ts` was removed).
 
 ## Motion, shortcuts and accessibility
 
@@ -172,23 +157,13 @@ stack; it does not enable JavaScript `eval`. If you add a new third-party
 script, font or API call, add its origin to the relevant directive instead of
 loosening `script-src`.
 
-The contact function (`api/contact.ts`) also:
-
-- accepts `POST` only, same-origin browser requests, and `application/json`;
-- rejects bodies over 16 KB before parsing;
-- strips control characters and bidi overrides and length-checks every field;
-- uses a honeypot and a per-IP limit of 5 messages per 10 minutes.
-
-The rate limit lives in module memory, so on Vercel it is **per warm function
-instance** — it slows casual abuse but is not a global quota. For a hard limit,
-put Vercel Firewall/WAF in front of `/api/contact` or move the counter to
-Upstash/Redis.
+The contact form is a static `mailto:` handoff — the browser composes the
+email, so there is no endpoint to harden. The honeypot exists so bots that
+submit the form silently "succeed" instead of poisoning your inbox.
 
 Report vulnerabilities to `ollyphel@gmail.com` (also published at
-`/.well-known/security.txt`). Rotate `SENVIOK_API_KEY` in the Senviok dashboard
-if it is ever exposed, then update the Vercel environment variable and redeploy.
-`pnpm audit` should be clean for production and dev dependencies before each
-deploy.
+`/.well-known/security.txt`). `pnpm audit` should be clean for production and
+dev dependencies before each deploy.
 
 ## Architecture notes
 
@@ -205,8 +180,8 @@ deploy.
   `.whatIDO`, not a raw `scroll` listener — ScrollSmoother keeps easing after
   the last native scroll event, so a listener can miss the scroll-up case.
 - `TechStack`'s canvas pauses (`frameloop="never"`) while off-screen.
-- Deploy target is Vercel (static Vite output + the Senviok function in `api/`);
-  the repo is pnpm-only (`pnpm-lock.yaml`, no `package-lock.json`).
+- Deploy target is Vercel (static Vite output; no server functions); the repo
+  is pnpm-only (`pnpm-lock.yaml`, no `package-lock.json`).
 
 ## License
 
