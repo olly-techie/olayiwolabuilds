@@ -73,22 +73,19 @@ const spheres = [...Array(30)].map(() => ({
 // Centripetal acceleration at scale 1 (see header note).
 const PULL = new THREE.Vector3(12, 36, 12);
 const POINTER_RADIUS = 2;
-const REPEL = 44; // pointer shove, units/s², faded out by overlap proximity
+// The pit doubles as the stack showcase: calm enough that a logo can be
+// read, with a strong pointer repel so a hover fans the cluster out.
+const REPEL = 40;
 const WALL_Z = 6;
-// Rapier's linearDamping 0.75 put the balls to sleep; less bleed keeps the
-// cluster permanently energised by collisions and pointer shoves.
-const DAMP = 0.25;
-// Keep-alive jitter: a tiny random shove per frame — polish only; the stir
-// below is what actually keeps it moving.
-const JITTER = 8;
-// Periodic stirring: every STIR_PERIOD, STIR_BALLS random balls get kicked
-// along a random direction. The pull jams the cluster into a press, which
-// eats injected energy through collisions; a recurring kick is the only way
-// to keep the swarm visibly alive without breaking its shape.
-const STIR_PERIOD = 0.8;
-const STIR_BALLS = 5;
-const STIR_SPEED = 3;
-const BOUNCE = 0.95;
+// Quiet ambient motion; the pointer is what makes the field explode.
+const DAMP = 0.55;
+const BOUNCE = 0.7;
+// Barely-there drift instead of a dead stop, and nearly static rotations —
+// a spinning ball is a logo nobody can read.
+const JITTER = 3;
+const STIR_PERIOD = 2.5;
+const STIR_BALLS = 3;
+const STIR_SPEED = 2;
 
 type Ball = {
   scale: number;
@@ -110,8 +107,8 @@ const balls: Ball[] = spheres.map(({ scale, materialIndex }) => ({
   invMass: 1 / (scale * scale * scale),
   material: materials[materialIndex],
   pos: new THREE.Vector3(r(16), r(12), r(2 * WALL_Z)),
-  vel: new THREE.Vector3(r(5), r(5), r(3)),
-  spin: new THREE.Vector3(r(1.2), r(1.2), r(1.2)),
+  vel: new THREE.Vector3(r(2), r(2), r(1)),
+  spin: new THREE.Vector3(r(0.08), r(0.08), r(0.08)),
 }));
 
 const pointerPos = new THREE.Vector3(100, 100, 100);
@@ -155,7 +152,12 @@ function Pit({ isActive }: { isActive: boolean }) {
 
   const setRef = (index: number) => (node: THREE.Mesh | null) => {
     meshes.current[index] = node;
-    if (node) node.position.copy(balls[index].pos);
+    if (node) {
+      node.position.copy(balls[index].pos);
+      // Upright logos with a random yaw: with near-zero spin the old fixed
+      // (0.3, 1, 1) tilt would lock most textures at unreadable angles.
+      node.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    }
   };
 
   useFrame(({ pointer, viewport }, delta) => {
