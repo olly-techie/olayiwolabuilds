@@ -73,8 +73,22 @@ const spheres = [...Array(30)].map(() => ({
 // Centripetal acceleration at scale 1 (see header note).
 const PULL = new THREE.Vector3(12, 36, 12);
 const POINTER_RADIUS = 2;
-const REPEL = 26; // pointer shove, units/s², faded out by overlap proximity
+const REPEL = 44; // pointer shove, units/s², faded out by overlap proximity
 const WALL_Z = 6;
+// Rapier's linearDamping 0.75 put the balls to sleep; less bleed keeps the
+// cluster permanently energised by collisions and pointer shoves.
+const DAMP = 0.25;
+// Keep-alive jitter: a tiny random shove per frame — polish only; the stir
+// below is what actually keeps it moving.
+const JITTER = 8;
+// Periodic stirring: every STIR_PERIOD, STIR_BALLS random balls get kicked
+// along a random direction. The pull jams the cluster into a press, which
+// eats injected energy through collisions; a recurring kick is the only way
+// to keep the swarm visibly alive without breaking its shape.
+const STIR_PERIOD = 0.8;
+const STIR_BALLS = 5;
+const STIR_SPEED = 3;
+const BOUNCE = 0.95;
 
 type Ball = {
   scale: number;
@@ -96,8 +110,8 @@ const balls: Ball[] = spheres.map(({ scale, materialIndex }) => ({
   invMass: 1 / (scale * scale * scale),
   material: materials[materialIndex],
   pos: new THREE.Vector3(r(16), r(12), r(2 * WALL_Z)),
-  vel: new THREE.Vector3(r(3), r(3), r(2)),
-  spin: new THREE.Vector3(r(0.7), r(0.7), r(0.7)),
+  vel: new THREE.Vector3(r(5), r(5), r(3)),
+  spin: new THREE.Vector3(r(1.2), r(1.2), r(1.2)),
 }));
 
 const pointerPos = new THREE.Vector3(100, 100, 100);
@@ -137,6 +151,7 @@ function ProceduralEnv() {
     their own physics would multiply the sim cost thirtyfold per frame. */
 function Pit({ isActive }: { isActive: boolean }) {
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  const stirTimer = useRef(0);
 
   const setRef = (index: number) => (node: THREE.Mesh | null) => {
     meshes.current[index] = node;
@@ -157,8 +172,23 @@ function Pit({ isActive }: { isActive: boolean }) {
       0.2
     );
 
-    const damp = 1 / (1 + 0.75 * dt); // rapier linearDamping 0.75
+    const damp = 1 / (1 + DAMP * dt);
     const spinDamp = 1 / (1 + 0.15 * dt); // rapier angularDamping 0.15
+
+    // Stir on a schedule, so the jammed cluster never fully settles. The
+    // paused canvas holds its frame when inactive, and this must not tick
+    // behind its back either (isActive gates the whole frame body).
+    stirTimer.current += dt;
+    if (stirTimer.current >= STIR_PERIOD) {
+      stirTimer.current %= STIR_PERIOD;
+      for (let k = 0; k < STIR_BALLS; k++) {
+        const ball = balls[Math.floor(Math.random() * balls.length)];
+        ball.vel.addScaledVector(
+          scratchN.set(r(2), r(2), r(2)).normalize(),
+          STIR_SPEED * (0.6 + Math.random() * 0.4)
+        );
+      }
+    }
     const wallX = Math.max(1, viewport.width / 2 - 0.5);
     const wallY = Math.max(1, viewport.height / 2 - 0.5);
 
@@ -186,6 +216,12 @@ function Pit({ isActive }: { isActive: boolean }) {
       }
 
       ball.vel.multiplyScalar(damp);
+      // Keep-alive jitter: a tiny random shove per frame. With the damping
+      // above it settles at a lively ambient speed instead of a dead stop.
+      ball.vel.addScaledVector(
+        scratchN.set(r(JITTER), r(JITTER), r(JITTER)),
+        dt
+      );
       ball.pos.addScaledVector(ball.vel, dt);
       ball.spin.multiplyScalar(spinDamp);
     }
@@ -209,7 +245,7 @@ function Pit({ isActive }: { isActive: boolean }) {
 
         const rel = b.vel.dot(scratchN) - a.vel.dot(scratchN);
         if (rel >= 0) continue; // already separating
-        const impulse = (-1.8 * rel) / invSum; // 1 + restitution 0.8
+        const impulse = (-(1 + BOUNCE) * rel) / invSum;
         a.vel.addScaledVector(scratchN, -impulse * a.invMass);
         b.vel.addScaledVector(scratchN, impulse * b.invMass);
       }
