@@ -126,9 +126,11 @@ email/WhatsApp links, so the rest of the site still works.
 ## Motion, shortcuts and accessibility
 
 - **Lite mode** resolves `?lite` / `?lite=0` first, then the saved choice in
-  `localStorage` (`olly-motion`), then `prefers-reduced-motion`. It skips the
-  loader, ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP
-  entrances. A toggle lives in the shortcuts panel (`?`).
+  `localStorage` (`olly-motion-v2`). It is opt-in: the OS
+  `prefers-reduced-motion` setting is not allowed to turn the whole site static
+  (individual CSS animations still respect it). Lite skips the loader,
+  ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP entrances. A
+  toggle lives in the shortcuts panel (`?`).
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.
@@ -156,7 +158,7 @@ route:
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `script-src 'self'`; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com` + the contributions API; `object-src 'none'`; `frame-ancestors 'self'` |
+| `Content-Security-Policy` | `script-src 'self' 'wasm-unsafe-eval'`; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com` + the contributions API; `object-src 'none'`; `frame-ancestors 'self'` |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `SAMEORIGIN` |
@@ -164,9 +166,11 @@ route:
 | `Permissions-Policy` | camera, microphone, geolocation, payment and USB disabled |
 | `Cross-Origin-Opener-Policy` / `Resource-Policy` | `same-origin` |
 
-The CSP intentionally has no `'unsafe-inline'` for scripts. If you add a new
-third-party script, font or API call, add its origin to the relevant directive
-instead of loosening `script-src`.
+The CSP intentionally has no `'unsafe-inline'` for scripts. `'wasm-unsafe-eval'`
+is the narrow exception required by Rapier's WebAssembly module in the tech
+stack; it does not enable JavaScript `eval`. If you add a new third-party
+script, font or API call, add its origin to the relevant directive instead of
+loosening `script-src`.
 
 The contact function (`api/contact.ts`) also:
 

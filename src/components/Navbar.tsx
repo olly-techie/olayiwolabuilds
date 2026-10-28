@@ -283,9 +283,6 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* template artefacts the loader + FX pipeline expect */}
-      <div className="landing-circle1"></div>
-      <div className="landing-circle2"></div>
       <div className="nav-fade" aria-hidden="true"></div>
     </>
   );

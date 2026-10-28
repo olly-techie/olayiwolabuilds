@@ -8,6 +8,7 @@ import CvModal from "./CvModal";
 import Github from "./Github";
 import Landing from "./Landing";
 import Navbar from "./Navbar";
+import SceneBoundary from "./SceneBoundary";
 import Shortcuts from "./Shortcuts";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
@@ -59,9 +60,11 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <Career />
             <Work />
             {isDesktopView && !lite && (
-              <Suspense fallback={<div>Loading....</div>}>
-                <TechStack />
-              </Suspense>
+              <SceneBoundary>
+                <Suspense fallback={null}>
+                  <TechStack />
+                </Suspense>
+              </SceneBoundary>
             )}
             <Github />
             <Changelog />

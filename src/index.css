@@ -130,8 +130,8 @@ body {
 }
 
 /* ── Lite mode ────────────────────────────────────────────────────────
-   Applied on <html> before React mounts (?lite, saved choice, or
-   prefers-reduced-motion). Keeps the layout identical, drops motion. */
+   Applied on <html> before React mounts when the visitor explicitly opts in
+   (?lite or the shortcuts toggle). Keeps the layout identical, drops motion. */
 .lite {
   scroll-behavior: auto;
 }
