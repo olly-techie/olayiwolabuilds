@@ -143,7 +143,7 @@ route:
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `script-src 'self' 'wasm-unsafe-eval'`; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com` + the contributions API; `object-src 'none'`; `frame-ancestors 'self'` |
+| `Content-Security-Policy` | `script-src 'self' 'wasm-unsafe-eval'` + Sabilytics analytics; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com`, the contributions API and Sabilytics; `object-src 'none'`; `frame-ancestors 'self'` |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `SAMEORIGIN` |
