@@ -149,6 +149,43 @@ works with no rewrites:
 - Add the contact-form environment variables (above) to the project.
 - Hash routing (`#work/...`) means there is no server-side route to rewrite.
 
+## Security
+
+Security headers are set in [`vercel.json`](vercel.json) and apply to every
+route:
+
+| Header | Value |
+| --- | --- |
+| `Content-Security-Policy` | `script-src 'self'`; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com` + the contributions API; `object-src 'none'`; `frame-ancestors 'self'` |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | camera, microphone, geolocation, payment and USB disabled |
+| `Cross-Origin-Opener-Policy` / `Resource-Policy` | `same-origin` |
+
+The CSP intentionally has no `'unsafe-inline'` for scripts. If you add a new
+third-party script, font or API call, add its origin to the relevant directive
+instead of loosening `script-src`.
+
+The contact function (`api/contact.ts`) also:
+
+- accepts `POST` only, same-origin browser requests, and `application/json`;
+- rejects bodies over 16 KB before parsing;
+- strips control characters and bidi overrides and length-checks every field;
+- uses a honeypot and a per-IP limit of 5 messages per 10 minutes.
+
+The rate limit lives in module memory, so on Vercel it is **per warm function
+instance** — it slows casual abuse but is not a global quota. For a hard limit,
+put Vercel Firewall/WAF in front of `/api/contact` or move the counter to
+Upstash/Redis.
+
+Report vulnerabilities to `ollyphel@gmail.com` (also published at
+`/.well-known/security.txt`). Rotate `SENVIOK_API_KEY` in the Senviok dashboard
+if it is ever exposed, then update the Vercel environment variable and redeploy.
+`pnpm audit` should be clean for production and dev dependencies before each
+deploy.
+
 ## Architecture notes
 
 - The character slot is a **static portrait** (`public/images/char.webp`)
@@ -164,8 +201,8 @@ works with no rewrites:
   `.whatIDO`, not a raw `scroll` listener — ScrollSmoother keeps easing after
   the last native scroll event, so a listener can miss the scroll-up case.
 - `TechStack`'s canvas pauses (`frameloop="never"`) while off-screen.
-- Deploy target is Vercel (static Vite output + the SMTP function in `api/`); the
-  repo is pnpm-only (`pnpm-lock.yaml`, no `package-lock.json`).
+- Deploy target is Vercel (static Vite output + the Senviok function in `api/`);
+  the repo is pnpm-only (`pnpm-lock.yaml`, no `package-lock.json`).
 
 ## License
 

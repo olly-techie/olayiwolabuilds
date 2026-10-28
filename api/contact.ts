@@ -44,16 +44,50 @@ type Payload = {
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
+const MAX_BODY_BYTES = 16 * 1024;
 const hits = new Map<string, number[]>();
 
+const header = (req: ApiRequest, name: string) => {
+  const value = req.headers[name];
+  return Array.isArray(value) ? value[0] : value;
+};
+
 function clientIp(req: ApiRequest) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const first = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  return first?.split(",")[0]?.trim() || req.socket?.remoteAddress || "unknown";
+  // Vercel sets x-real-ip itself; x-forwarded-for is the fallback for other
+  // hosts. Never trust a client-supplied value in production.
+  const real = header(req, "x-real-ip")?.trim();
+  if (real) return real;
+  const forwarded = header(req, "x-forwarded-for");
+  return (
+    forwarded?.split(",")[0]?.trim() || req.socket?.remoteAddress || "unknown"
+  );
+}
+
+/** Rejects cross-site browser posts; native/curl clients send no Origin. */
+function sameOrigin(req: ApiRequest) {
+  const origin = header(req, "origin");
+  if (!origin) return true;
+  const host = header(req, "host") ?? header(req, "x-forwarded-host");
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+function pruneHits(now: number) {
+  if (hits.size < 1000) return;
+  for (const [ip, times] of hits) {
+    const recent = times.filter((at) => now - at < WINDOW_MS);
+    if (recent.length === 0) hits.delete(ip);
+    else hits.set(ip, recent);
+  }
 }
 
 function rateLimited(ip: string) {
   const now = Date.now();
+  pruneHits(now);
   const recent = (hits.get(ip) ?? []).filter((at) => now - at < WINDOW_MS);
   if (recent.length >= MAX_PER_WINDOW) {
     hits.set(ip, recent);
@@ -84,6 +118,29 @@ const escapeHtml = (value: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+/**
+ * Removes control characters, bidi overrides and angle brackets before the
+ * name reaches mail headers. A newline would allow header injection, while
+ * bidi controls can visually disguise a name in the inbox.
+ */
+const BIDI_AND_CONTROL = new Set([
+  0x061c, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066,
+  0x2067, 0x2068, 0x2069,
+]);
+
+const cleanName = (value: string) =>
+  Array.from(value)
+    .map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      if (code < 0x20 || code === 0x7f || BIDI_AND_CONTROL.has(code)) {
+        return " ";
+      }
+      return char === "<" || char === ">" ? "" : char;
+    })
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+
 /** Splits `Name <address>` into its parts; a bare address gets no name. */
 function parseFrom(value: string) {
   const match = value.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
@@ -93,28 +150,47 @@ function parseFrom(value: string) {
   return { name: undefined, email: value.trim() };
 }
 
-async function sendWithSenviok(input: {
+type ContactConfig = {
   apiKey: string;
-  name: string;
-  email: string;
-  message: string;
-}) {
-  const configuredFrom = process.env.CONTACT_FROM || DEFAULT_FROM;
-  const from = parseFrom(configuredFrom);
-  const fromName =
-    process.env.CONTACT_FROM_NAME || from.name || DEFAULT_FROM_NAME;
-  const to = process.env.CONTACT_TO || DEFAULT_TO;
+  to: string;
+  from: string;
+  fromName: string;
+};
 
+function readConfig(): ContactConfig | null {
+  const apiKey = process.env.SENVIOK_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const parsed = parseFrom(process.env.CONTACT_FROM || DEFAULT_FROM);
+  const to = (process.env.CONTACT_TO || DEFAULT_TO).trim();
+  const fromName = (
+    process.env.CONTACT_FROM_NAME ||
+    parsed.name ||
+    DEFAULT_FROM_NAME
+  ).trim();
+
+  // A malformed From/To would be silently rejected by the provider; treat it as
+  // unconfigured instead so the UI falls back to the email links.
+  if (!EMAIL.test(parsed.email) || !EMAIL.test(to)) return null;
+  if (parsed.email.length > 160 || to.length > 160) return null;
+
+  return { apiKey, to, from: parsed.email, fromName };
+}
+
+async function sendWithSenviok(
+  config: ContactConfig,
+  input: { name: string; email: string; message: string }
+) {
   const response = await fetch(SENVIOK_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${input.apiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: from.email,
-      fromName,
-      to,
+      from: config.from,
+      fromName: config.fromName,
+      to: config.to,
       subject: `Portfolio enquiry from ${input.name}`,
       replyTo: `${input.name} <${input.email}>`,
       text: [
@@ -145,7 +221,7 @@ async function sendWithSenviok(input: {
       // Transactional reply to a form submission: no unsubscribe footer.
       addUnsubscribeFooter: false,
     }),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!response.ok) {
@@ -160,10 +236,28 @@ async function sendWithSenviok(input: {
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     res.status(405).json({ error: "Method not allowed." });
+    return;
+  }
+
+  if (!sameOrigin(req)) {
+    res.status(403).json({ error: "Cross-origin requests are not allowed." });
+    return;
+  }
+
+  const contentType = header(req, "content-type");
+  if (contentType && !contentType.toLowerCase().startsWith("application/json")) {
+    res.status(415).json({ error: "Send the form as JSON." });
+    return;
+  }
+
+  const declaredLength = Number(header(req, "content-length") ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    res.status(413).json({ error: "That message is too large." });
     return;
   }
 
@@ -179,7 +273,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return;
   }
 
-  const name = clean(body.name).replace(/[\r\n]+/g, " ");
+  const name = cleanName(clean(body.name));
   const email = clean(body.email);
   const message = clean(body.message);
 
@@ -197,12 +291,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   if (rateLimited(clientIp(req))) {
+    res.setHeader("Retry-After", "600");
     res.status(429).json({ error: "Too many messages. Try again in ten minutes." });
     return;
   }
 
-  const apiKey = process.env.SENVIOK_API_KEY;
-  if (!apiKey) {
+  const config = readConfig();
+  if (!config) {
     res.status(503).json({
       error: "The contact form is not configured yet. Please use email instead.",
     });
@@ -210,10 +305,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   try {
-    await sendWithSenviok({ apiKey, name, email, message });
+    await sendWithSenviok(config, { name, email, message });
     res.status(200).json({ ok: true });
   } catch (error) {
-    console.error("contact form send failed", error);
+    console.error(
+      "contact form send failed",
+      error instanceof Error ? error.message : error
+    );
     res.status(502).json({
       error: "The mail service did not accept the message. Please use email instead.",
     });
