@@ -11,9 +11,12 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + drei + rapier + postprocessing** for the tech-sphere
-  "pit" in `src/components/TechStack.tsx` (30 physics balls of tech logos,
-  pointer-repelled while the Work section is on screen).
+- **@react-three/fiber + three** for the tech-sphere "pit" in
+  `src/components/TechStack.tsx` (30 logo balls, pointer-repelled while the
+  Work section is on screen). The physics is a hand-rolled velocity sim —
+  rapier, drei and postprocessing were removed and the chunk dropped from
+  ~1.1 MB to ~220 KB gzipped. The environment map is baked at runtime from
+  three's `RoomEnvironment`, no HDR asset.
 - **react-icons / react-fast-marquee** for UI odds and ends.
 - **Go and Bash** for services, scripts and tooling where they fit better than
   the web stack.
@@ -31,7 +34,6 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 ├── public/
 │   ├── favicon.svg
 │   ├── images/                    # portrait, project shots, sphere textures
-│   ├── models/char_enviorment.hdr # environment map for the spheres
 │   ├── olayiwola-abdullah_CV.pdf   # full-stack
 │   └── olayiwola-abdullah-ai_CV.pdf
 └── src/
@@ -119,9 +121,10 @@ deliverability dependency.
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.
-- **Touch**: the Work carousel responds to a horizontal swipe (≥40px) on mobile
-  and in lite mode; vertical drags still scroll the page. Arrows and dots remain
-  available everywhere.
+- **Touch**: at ≤1024px the Work section behaves exactly like desktop —
+  vertical scrolling pins the section and scrubs the carousel sideways. Lite
+  mode keeps a swipeable scroll container. Arrows and dots remain available
+  everywhere.
 - **Deep links**: `#work/<slug>` opens a case study directly and survives a
   refresh; back/forward work without a router.
 
@@ -143,7 +146,7 @@ route:
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `script-src 'self' 'wasm-unsafe-eval'` + Sabilytics analytics; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com`, the contributions API and Sabilytics; `object-src 'none'`; `frame-ancestors 'self'` |
+| `Content-Security-Policy` | `script-src 'self'` + Sabilytics analytics; styles/fonts from Google Fonts; `connect-src` limited to `api.github.com`, the contributions API and Sabilytics; `object-src 'none'`; `frame-ancestors 'self'` |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `SAMEORIGIN` |
@@ -151,11 +154,10 @@ route:
 | `Permissions-Policy` | camera, microphone, geolocation, payment and USB disabled |
 | `Cross-Origin-Opener-Policy` / `Resource-Policy` | `same-origin` |
 
-The CSP intentionally has no `'unsafe-inline'` for scripts. `'wasm-unsafe-eval'`
-is the narrow exception required by Rapier's WebAssembly module in the tech
-stack; it does not enable JavaScript `eval`. If you add a new third-party
-script, font or API call, add its origin to the relevant directive instead of
-loosening `script-src`.
+The CSP intentionally has no `'unsafe-inline'` or `'unsafe-eval'` for scripts,
+and `'wasm-unsafe-eval'` was dropped when the old rapier physics WASM left the
+bundle. If you add a new third-party script, font or API call, add its origin
+to the relevant directive instead of loosening `script-src`.
 
 The contact form is a static `mailto:` handoff — the browser composes the
 email, so there is no endpoint to harden. The honeypot exists so bots that

@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-28",
+    title: "The pit lost 60% of its weight",
+    detail:
+      "The tech-sphere physics now runs on a hand-rolled velocity sim instead of a WASM engine — the chunk dropped from 1.1MB to 220KB gzipped, with no runtime env-map file.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
     title: "The heatmap greets you at today",
     detail:
       "Scrolling to the contribution panel now lands the calendar on the most recent weeks, eased in and never fighting your own scroll.",

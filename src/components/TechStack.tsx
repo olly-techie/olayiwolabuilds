@@ -1,15 +1,24 @@
 import * as THREE from "three";
 import { useRef, useState, useEffect, Component, type ReactNode } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
-import { EffectComposer, N8AO } from "@react-three/postprocessing";
-import {
-  BallCollider,
-  Physics,
-  RigidBody,
-  CylinderCollider,
-  RapierRigidBody,
-} from "@react-three/rapier";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+/**
+ * The "pit": 30 logo spheres floating in a buzzing cluster, repelled by the
+ * pointer, active while the Work section is on screen.
+ *
+ * The physics is a hand-rolled velocity sim instead of @react-three/rapier,
+ * whose WASM took ~60% of this chunk for zero-gravity centripetal drift +
+ * sphere collisions. This reproduces the same feel in ~200 lines:
+ *   - the old per-frame impulse was -normalize(pos) * (50, 150, 50) * dt on
+ *     a ball collider of mass (4/3)π·scale³ (default density), i.e. an
+ *     acceleration of (12, 36, 12) / scale³ toward the origin;
+ *   - linear damping 0.75 and angular damping 0.15 like rapier's bodies;
+ *   - pairwise sphere collisions with restitution 0.8, separation weighted
+ *     by inverse mass;
+ *   - the pointer is the old kinematic ball (radius 2, 0.2 lerp) turned into
+ *     an overlap-based push instead of a collider.
+ */
 
 /** Keeps WebGL/env-map failures (flaky network, driver issues) from
     unmounting the whole app. Degrade to plain spheres, not a blank page. */
@@ -55,102 +64,196 @@ const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 // Sphere geometry + material assignment computed ONCE at module level.
 // Previously the material index was re-rolled inside the component's render,
 // so every isActive flip randomly reshuffled which sphere showed which logo.
+const r = THREE.MathUtils.randFloatSpread;
 const spheres = [...Array(30)].map(() => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
   materialIndex: Math.floor(Math.random() * materials.length),
 }));
 
-type SphereProps = {
-  vec?: THREE.Vector3;
+// Centripetal acceleration at scale 1 (see header note).
+const PULL = new THREE.Vector3(12, 36, 12);
+const POINTER_RADIUS = 2;
+const REPEL = 26; // pointer shove, units/s², faded out by overlap proximity
+const WALL_Z = 6;
+
+type Ball = {
   scale: number;
-  r?: typeof THREE.MathUtils.randFloatSpread;
+  radius: number;
+  invMass: number;
   material: THREE.MeshPhysicalMaterial;
-  isActive: boolean;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  spin: THREE.Vector3;
 };
 
-function SphereGeo({
-  vec = new THREE.Vector3(),
+/** Pre-seeded world state, shared by the sim and the mesh refs. Spawned
+    inside the future walls: the old rapier spawn (y -25..-15) relied on the
+    pull to drift everything on screen, which a clamp-based wall would turn
+    into teleports. */
+const balls: Ball[] = spheres.map(({ scale, materialIndex }) => ({
   scale,
-  r = THREE.MathUtils.randFloatSpread,
-  material,
-  isActive,
-}: SphereProps) {
-  const api = useRef<RapierRigidBody | null>(null);
+  radius: scale,
+  invMass: 1 / (scale * scale * scale),
+  material: materials[materialIndex],
+  pos: new THREE.Vector3(r(16), r(12), r(2 * WALL_Z)),
+  vel: new THREE.Vector3(r(3), r(3), r(2)),
+  spin: new THREE.Vector3(r(0.7), r(0.7), r(0.7)),
+}));
 
-  useFrame((_state, delta) => {
-    if (!isActive || !api.current) return;
-    delta = Math.min(0.1, delta);
-    const impulse = vec
-      .copy(api.current.translation())
-      .normalize()
-      .multiply(
-        new THREE.Vector3(
-          -50 * delta * scale,
-          -150 * delta * scale,
-          -50 * delta * scale
-        )
-      );
+const pointerPos = new THREE.Vector3(100, 100, 100);
+const scratchA = new THREE.Vector3();
+const scratchN = new THREE.Vector3();
 
-    api.current?.applyImpulse(impulse, true);
-  });
+/** Bakes the reaction on the GPU once from three's procedural room (no HDR
+    asset). The spheres are rough metal, so a soft room map carries all the
+    reflections the old 292KB file did. */
+function ProceduralEnv() {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
 
-  return (
-    <RigidBody
-      linearDamping={0.75}
-      angularDamping={0.15}
-      friction={0.2}
-      position={[r(20), r(20) - 25, r(20) - 10]}
-      ref={api}
-      colliders={false}
-    >
-      <BallCollider args={[scale]} />
-      <CylinderCollider
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0, 0, 1.2 * scale]}
-        args={[0.15 * scale, 0.275 * scale]}
-      />
-      <mesh
-        castShadow
-        receiveShadow
-        scale={scale}
-        geometry={sphereGeometry}
-        material={material}
-        rotation={[0.3, 1, 1]}
-      />
-    </RigidBody>
-  );
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    let env: THREE.WebGLRenderTarget | null = null;
+    try {
+      env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = env.texture;
+      scene.environmentIntensity = 0.5;
+      scene.environmentRotation.set(0, 4, 2);
+    } catch (error) {
+      console.warn("env map failed; plain lighting only", error);
+    }
+    return () => {
+      scene.environment = null;
+      env?.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  return null;
 }
 
-type PointerProps = {
-  vec?: THREE.Vector3;
-  isActive: boolean;
-};
+/** One component owns the world: a single useFrame steps every ball and
+    writes the transforms into the mesh refs. 30 components each running
+    their own physics would multiply the sim cost thirtyfold per frame. */
+function Pit({ isActive }: { isActive: boolean }) {
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
 
-function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
-  const ref = useRef<RapierRigidBody>(null);
+  const setRef = (index: number) => (node: THREE.Mesh | null) => {
+    meshes.current[index] = node;
+    if (node) node.position.copy(balls[index].pos);
+  };
 
-  useFrame(({ pointer, viewport }) => {
-    if (!isActive) return;
-    const targetVec = vec.lerp(
-      new THREE.Vector3(
+  useFrame(({ pointer, viewport }, delta) => {
+    if (!isActive) return; // frozen mid-air exactly like a paused rapier step
+    const dt = Math.min(0.1, delta);
+
+    // Pointer lag, exactly like the old kinematic body's 0.2 lerp.
+    pointerPos.lerp(
+      scratchA.set(
         (pointer.x * viewport.width) / 2,
         (pointer.y * viewport.height) / 2,
         0
       ),
       0.2
     );
-    ref.current?.setNextKinematicTranslation(targetVec);
+
+    const damp = 1 / (1 + 0.75 * dt); // rapier linearDamping 0.75
+    const spinDamp = 1 / (1 + 0.15 * dt); // rapier angularDamping 0.15
+    const wallX = Math.max(1, viewport.width / 2 - 0.5);
+    const wallY = Math.max(1, viewport.height / 2 - 0.5);
+
+    // Integration: centripetal pull, pointer shove, damping, drift. The
+    // pull is anisotropic ((12, 36, 12) at scale 1), so it is applied
+    // component-wise instead of via addScaledVector.
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+
+      scratchA.copy(ball.pos).normalize();
+      const pullScale = dt * ball.invMass;
+      ball.vel.x -= scratchA.x * PULL.x * pullScale;
+      ball.vel.y -= scratchA.y * PULL.y * pullScale;
+      ball.vel.z -= scratchA.z * PULL.z * pullScale;
+
+      // Pointer shove: an overlap-decayed push along the away normal.
+      const reach = POINTER_RADIUS + ball.radius + 0.4;
+      const dist = pointerPos.distanceTo(ball.pos);
+      if (dist < reach && dist > 0.0001) {
+        const push = ((reach - dist) / reach) * REPEL * dt;
+        ball.vel.addScaledVector(
+          scratchN.copy(ball.pos).sub(pointerPos).normalize(),
+          push
+        );
+      }
+
+      ball.vel.multiplyScalar(damp);
+      ball.pos.addScaledVector(ball.vel, dt);
+      ball.spin.multiplyScalar(spinDamp);
+    }
+
+    // Pairwise collisions: resolve overlap (weighted by inverse mass) and
+    // bounce off the contact normal with restitution 0.8.
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j];
+        scratchN.copy(b.pos).sub(a.pos);
+        const dist = scratchN.length();
+        const sum = a.radius + b.radius;
+        if (dist >= sum || dist < 0.0001) continue;
+        scratchN.divideScalar(dist);
+
+        const invSum = a.invMass + b.invMass;
+        const overlap = sum - dist;
+        a.pos.addScaledVector(scratchN, -overlap * (a.invMass / invSum));
+        b.pos.addScaledVector(scratchN, overlap * (b.invMass / invSum));
+
+        const rel = b.vel.dot(scratchN) - a.vel.dot(scratchN);
+        if (rel >= 0) continue; // already separating
+        const impulse = (-1.8 * rel) / invSum; // 1 + restitution 0.8
+        a.vel.addScaledVector(scratchN, -impulse * a.invMass);
+        b.vel.addScaledVector(scratchN, impulse * b.invMass);
+      }
+    }
+
+    // Commit: wall reflections at the visible bounds, then transforms. The
+    // 0.5-unit margin keeps shoved balls from pinning to the edges.
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+      const node = meshes.current[i];
+      if (!node) continue;
+
+      if (ball.pos.x > wallX || ball.pos.x < -wallX) {
+        ball.pos.x = THREE.MathUtils.clamp(ball.pos.x, -wallX, wallX);
+        ball.vel.x *= -0.9;
+      }
+      if (ball.pos.y > wallY || ball.pos.y < -wallY) {
+        ball.pos.y = THREE.MathUtils.clamp(ball.pos.y, -wallY, wallY);
+        ball.vel.y *= -0.9;
+      }
+      if (ball.pos.z > WALL_Z || ball.pos.z < -WALL_Z) {
+        ball.pos.z = THREE.MathUtils.clamp(ball.pos.z, -WALL_Z, WALL_Z);
+        ball.vel.z *= -0.9;
+      }
+
+      node.position.copy(ball.pos);
+      node.rotateX(ball.spin.x * dt);
+      node.rotateY(ball.spin.y * dt);
+      node.rotateZ(ball.spin.z * dt);
+    }
   });
 
   return (
-    <RigidBody
-      position={[100, 100, 100]}
-      type="kinematicPosition"
-      colliders={false}
-      ref={ref}
-    >
-      <BallCollider args={[2]} />
-    </RigidBody>
+    <>
+      {balls.map((ball, i) => (
+        <mesh
+          key={i}
+          ref={setRef(i)}
+          geometry={sphereGeometry}
+          material={ball.material}
+          castShadow
+        />
+      ))}
+    </>
   );
 }
 
@@ -161,7 +264,7 @@ const TechStack = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // The canvas used to render every frame forever, even miles below the fold.
-  // Pause the loop (and with it the rapier step) while the section is out of
+  // Pause the loop (and with it the physics step) while the section is out of
   // view; a 200px margin keeps it warm just before it scrolls in.
   useEffect(() => {
     const el = wrapRef.current;
@@ -220,27 +323,10 @@ const TechStack = () => {
           shadow-mapSize={[512, 512]}
         />
         <directionalLight position={[0, 5, -4]} intensity={2} />
-        <Physics gravity={[0, 0, 0]}>
-          <Pointer isActive={isActive} />
-          {spheres.map(({ scale, materialIndex }, i) => (
-            <SphereGeo
-              key={i}
-              scale={scale}
-              material={materials[materialIndex]}
-              isActive={isActive}
-            />
-          ))}
-        </Physics>
         <FancyEffectsBoundary fallback={null}>
-          <Environment
-            files="/models/char_enviorment.hdr"
-            environmentIntensity={0.5}
-            environmentRotation={[0, 4, 2]}
-          />
-          <EffectComposer enableNormalPass={false}>
-            <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
-          </EffectComposer>
+          <ProceduralEnv />
         </FancyEffectsBoundary>
+        <Pit isActive={isActive} />
       </Canvas>
     </div>
   );
