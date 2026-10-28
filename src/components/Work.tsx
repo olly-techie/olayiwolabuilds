@@ -88,57 +88,92 @@ const Work = () => {
         });
       };
 
-      let pointerId: number | null = null;
-      let startX = 0;
-      let startY = 0;
-      let startLeft = 0;
-      let dragging = false;
       let suppressClickUntil = 0;
 
-      const onDown = (event: PointerEvent) => {
-        // This handler only exists at the mobile breakpoint, so a mouse drag
-        // must work too: responsive-design mode and touchscreen-less testing
-        // is how most people check the "mobile" layout.
-        if (pointerId !== null) return;
-        pointerId = event.pointerId;
-        startX = event.clientX;
-        startY = event.clientY;
-        startLeft = container.scrollLeft;
-        dragging = false;
+      // One drag state machine, fed by pointer, touch, or mouse events. Chrome
+      // fires pointer + touch + compatibility mouse for the same gesture, so
+      // whichever arrives first owns the drag and the rest are ignored by id.
+      // That keeps working on browsers/WebViews where Pointer Events never
+      // fire, and with a plain mouse in responsive-design mode.
+      let drag: {
+        id: string;
+        startX: number;
+        startY: number;
+        startLeft: number;
+        active: boolean;
+      } | null = null;
+
+      const startDrag = (id: string, x: number, y: number) => {
+        if (drag) return;
+        drag = {
+          id,
+          startX: x,
+          startY: y,
+          startLeft: container.scrollLeft,
+          active: false,
+        };
       };
 
-      const onMove = (event: PointerEvent) => {
-        if (event.pointerId !== pointerId) return;
-        const dx = event.clientX - startX;
-        const dy = event.clientY - startY;
+      const moveDrag = (id: string, x: number, y: number) => {
+        if (!drag || drag.id !== id) return;
+        const dx = x - drag.startX;
+        const dy = y - drag.startY;
 
-        if (!dragging) {
+        if (!drag.active) {
           // Give the first few pixels to a vertical gesture so the page can
           // still be scrolled from on top of the carousel.
           if (Math.abs(dx) < 6) return;
           if (Math.abs(dx) < Math.abs(dy) * 1.1) {
-            pointerId = null;
+            drag = null;
             return;
           }
-          dragging = true;
+          drag.active = true;
           gsap.killTweensOf(container);
         }
 
-        container.scrollLeft = startLeft - dx;
+        container.scrollLeft = drag.startLeft - dx;
       };
 
-      const finish = () => {
-        if (pointerId === null) return;
-        pointerId = null;
-        if (!dragging) return;
-        dragging = false;
-        // The browser fires a click after a touch drag; don't let it open the
-        // case study or lightbox.
+      const endDrag = (id: string) => {
+        if (!drag || drag.id !== id) return;
+        const wasActive = drag.active;
+        drag = null;
+        if (!wasActive) return;
+        // The browser fires a click after a drag; don't let it open the case
+        // study or lightbox.
         suppressClickUntil = performance.now() + 350;
         // Snap to the slide currently nearest the left edge (this also gives
         // the swipe its threshold: less than half a slide springs back).
         snapTo(Math.round(container.scrollLeft / width()));
       };
+
+      const onPointerDown = (e: PointerEvent) =>
+        startDrag(`p${e.pointerId}`, e.clientX, e.clientY);
+      const onPointerMove = (e: PointerEvent) =>
+        moveDrag(`p${e.pointerId}`, e.clientX, e.clientY);
+      const onPointerEnd = (e: PointerEvent) => endDrag(`p${e.pointerId}`);
+
+      const touchOf = (e: TouchEvent) => e.changedTouches[0];
+      const onTouchStart = (e: TouchEvent) => {
+        const t = touchOf(e);
+        if (t) startDrag(`t${t.identifier}`, t.clientX, t.clientY);
+      };
+      const onTouchMove = (e: TouchEvent) => {
+        const t = touchOf(e);
+        if (t) moveDrag(`t${t.identifier}`, t.clientX, t.clientY);
+      };
+      const onTouchEnd = (e: TouchEvent) => {
+        const t = touchOf(e);
+        if (t) endDrag(`t${t.identifier}`);
+      };
+
+      const onMouseDown = (e: MouseEvent) => {
+        if (e.button !== 0) return;
+        startDrag("mouse", e.clientX, e.clientY);
+      };
+      const onMouseMove = (e: MouseEvent) =>
+        moveDrag("mouse", e.clientX, e.clientY);
+      const onMouseUp = () => endDrag("mouse");
 
       const onClickCapture = (event: MouseEvent) => {
         if (performance.now() < suppressClickUntil) {
@@ -150,20 +185,34 @@ const Work = () => {
       gsap.set(track, { clearProps: "transform" });
       place();
       container.addEventListener("scroll", syncIndex, { passive: true });
-      container.addEventListener("pointerdown", onDown);
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerup", finish);
-      window.addEventListener("pointercancel", finish);
+      container.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerup", onPointerEnd);
+      window.addEventListener("pointercancel", onPointerEnd);
+      container.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onTouchEnd);
+      window.addEventListener("touchcancel", onTouchEnd);
+      container.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("mousemove", onMouseMove, { passive: true });
+      window.addEventListener("mouseup", onMouseUp);
       container.addEventListener("click", onClickCapture, true);
       window.addEventListener("resize", place);
 
       return () => {
         gsap.killTweensOf(container);
         container.removeEventListener("scroll", syncIndex);
-        container.removeEventListener("pointerdown", onDown);
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", finish);
-        window.removeEventListener("pointercancel", finish);
+        container.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerEnd);
+        window.removeEventListener("pointercancel", onPointerEnd);
+        container.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchcancel", onTouchEnd);
+        container.removeEventListener("mousedown", onMouseDown);
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
         container.removeEventListener("click", onClickCapture, true);
         window.removeEventListener("resize", place);
       };
