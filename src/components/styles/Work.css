@@ -360,12 +360,24 @@
   .carousel-track-container {
     overflow-x: auto;
     overflow-y: hidden;
-    scroll-snap-type: x mandatory;
+    /* Snapping is done in JS after release. CSS snap would fight the scripted
+       scrollLeft updates and yank the track back mid-drag. */
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     touch-action: pan-y;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .carousel-track-container:active {
+    cursor: grabbing;
+  }
+
+  .carousel-track-container img {
+    -webkit-user-drag: none;
   }
 
   .carousel-track-container::-webkit-scrollbar {
@@ -374,11 +386,6 @@
 
   .carousel-track {
     will-change: auto;
-  }
-
-  .carousel-slide {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .carousel-content {

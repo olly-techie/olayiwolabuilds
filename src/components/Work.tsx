@@ -96,9 +96,10 @@ const Work = () => {
       let suppressClickUntil = 0;
 
       const onDown = (event: PointerEvent) => {
-        // Mouse already gets the pinned scrub on desktop; on a narrow window
-        // the arrows/dots remain the mouse path, so don't hijack text drags.
-        if (event.pointerType === "mouse" || pointerId !== null) return;
+        // This handler only exists at the mobile breakpoint, so a mouse drag
+        // must work too: responsive-design mode and touchscreen-less testing
+        // is how most people check the "mobile" layout.
+        if (pointerId !== null) return;
         pointerId = event.pointerId;
         startX = event.clientX;
         startY = event.clientY;
