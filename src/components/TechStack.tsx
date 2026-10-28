@@ -189,6 +189,10 @@ const MAX_SPIN = 3.5; // clamp flick velocities
 
 function Icosa({ radius }: { radius: number }) {
   const gl = useThree((state) => state.gl);
+  // Portrait phones: sink the shape lower so the absolute "My Techstack"
+  // heading at the top of the section keeps clear of the facets.
+  const aspect = useThree((state) => state.size.width / state.size.height);
+  const yOffset = aspect < 0.7 ? -1.1 : -0.45;
   const mesh = useRef<THREE.Mesh>(null);
   const [atlas, setAtlas] = useState<HTMLCanvasElement | null>(null);
 
@@ -339,7 +343,7 @@ function Icosa({ radius }: { radius: number }) {
   });
 
   return (
-    <group position={[0, -0.45, 0]}>
+    <group position={[0, yOffset, 0]}>
       <mesh ref={mesh} geometry={geo} material={material} />
     </group>
   );

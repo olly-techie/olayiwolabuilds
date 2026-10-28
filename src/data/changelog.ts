@@ -11,6 +11,13 @@ export type ChangelogEntry = {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-10-29",
+    title: "The icosahedron owns mobile too",
+    detail:
+      "Phones now get the same draggable white shape desktop does (spin with a horizontal swipe — vertical scroll stays yours). The static logo grid remains only as what lite mode shows.",
+    kind: "feature",
+  },
+  {
     date: "2026-10-28",
     title: "One shape, twenty faces, no Rust",
     detail:

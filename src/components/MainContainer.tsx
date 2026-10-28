@@ -80,10 +80,10 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
-            {/* The WebGL pit only renders on desktop full-fat; this static
-                grid is the stack section everywhere else (≤1024px, lite). */}
-            {(lite || !isDesktopView) && <TechGrid />}
-            {isDesktopView && !lite && (
+            {/* WebGL everywhere except lite; TechGrid stays as the static
+                variant lite mode renders instead (no canvas, no motion). */}
+            {lite && <TechGrid />}
+            {!lite && (
               <SceneBoundary>
                 <Suspense fallback={null}>
                   {/* Deferred to idle (capped at 2s): still a ~220KB chunk
