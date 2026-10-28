@@ -36,14 +36,15 @@ const Work = () => {
 
   // Horizontal scroller.
   //
-  // Desktop: the section is pinned for (projects - 1) container widths of
-  // vertical scroll and the track is scrubbed sideways by ScrollTrigger. This
-  // is registered through gsap.matchMedia so it is created/destroyed whenever
-  // the viewport crosses the desktop breakpoint.
+  // Every viewport (full mode): the section is pinned for (projects - 1)
+  // container widths of vertical scroll and the track is scrubbed sideways by
+  // ScrollTrigger, so mobile behaves exactly like desktop. It is registered
+  // through gsap.matchMedia so it is created/destroyed cleanly whenever the
+  // viewport crosses the desktop breakpoint.
   //
-  // Mobile/tablet: no pin, no scrub. The arrows/dots (and a horizontal swipe)
-  // animate the track directly, and the setup below just restores the slide the
-  // user was on when resizing from desktop.
+  // Lite mode: no pin, no scrub. The arrows/dots (and a horizontal swipe on
+  // the scroll container) animate the track directly, and the setup below just
+  // restores the slide the user was on when resizing from desktop.
   useEffect(() => {
     const section = sectionRef.current;
     const container = containerRef.current;
@@ -53,12 +54,12 @@ const Work = () => {
     const distance = () =>
       Math.max(0, (projects.length - 1) * container.clientWidth);
 
-    // On phones/tablets the carousel is a real horizontal scroll container, so
-    // there is no transform and no pin. Native panning alone was not reliable
-    // on every mobile browser (iOS in a transformed smoother wrapper, older
-    // Android WebViews), so a pointer drag moves scrollLeft directly and the
-    // release snaps to the nearest slide. `touch-action: pan-y` in CSS keeps
-    // vertical page scrolling native while handing horizontal gestures to us.
+    // Only used in lite mode now: lite has no pin/scrub, so the carousel is a
+    // real horizontal scroll container moved by arrows/dots and a drag that
+    // writes scrollLeft directly (native panning alone was not reliable on
+    // every mobile browser inside the transformed smoother wrapper).
+    // `touch-action: pan-y` keeps vertical page scrolling native while handing
+    // horizontal gestures to us.
     const setupMobileScroll = () => {
       const width = () => Math.max(1, container.clientWidth);
       const maxLeft = () => Math.max(0, container.scrollWidth - width());
@@ -236,7 +237,11 @@ const Work = () => {
 
     const mm = gsap.matchMedia();
 
-    mm.add(DESKTOP_QUERY, () => {
+    // Identical pinned scrub on every viewport, so mobile scrolls horizontally
+    // exactly like desktop: vertical scroll drives the track sideways. The two
+    // mutually exclusive queries only give matchMedia a clean create/destroy
+    // cycle when the viewport crosses the breakpoint.
+    const setupScrub = () => {
       const tween = gsap.to(track, {
         x: () => -distance(),
         ease: "none",
@@ -263,9 +268,10 @@ const Work = () => {
         tween.kill();
         gsap.set(track, { clearProps: "transform" });
       };
-    });
+    };
 
-    mm.add(MOBILE_QUERY, setupMobileScroll);
+    mm.add(DESKTOP_QUERY, setupScrub);
+    mm.add(MOBILE_QUERY, setupScrub);
 
     return () => mm.revert();
   }, []);
@@ -302,10 +308,10 @@ const Work = () => {
       return;
     }
 
-    // Mobile scrolls the real container. Tween scrollLeft with GSAP instead of
-    // relying on scrollTo({behavior:"smooth"}), which silently does nothing in
-    // some mobile WebViews when the page uses a transformed smooth-scroll
-    // wrapper. Desktop/lite desktop keeps the GSAP x transform.
+    // Lite mode has no ScrollTrigger: mobile tweens the real container's
+    // scrollLeft (GSAP instead of scrollTo({behavior:"smooth"}), which
+    // silently does nothing in some mobile WebViews when the page uses a
+    // transformed smooth-scroll wrapper). Lite desktop tweens the x transform.
     if (window.matchMedia(MOBILE_QUERY).matches) {
       const maxLeft = Math.max(
         0,

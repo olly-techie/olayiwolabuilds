@@ -2,7 +2,7 @@
 // browser is actually doing (viewport, media queries, scroll geometry, and a
 // live tail of pointer/touch/mouse/scroll events on the work carousel). This
 // survives phones where attaching a desktop debugger is not practical.
-export const BUILD_ID = "carousel-2026-10-28-3";
+export const BUILD_ID = "carousel-2026-10-28-4";
 
 type Hud = (line: string) => void;
 

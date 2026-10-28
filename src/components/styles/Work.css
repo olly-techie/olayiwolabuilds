@@ -17,6 +17,18 @@
   }
 }
 
+/* Same pinned scrub runs on <=1024px in full mode, so the section must fill
+   the viewport there too. Lite mode has no pin and keeps the strip layout. */
+@media only screen and (max-width: 1024px) {
+  html:not(.lite) .work-section {
+    min-height: var(--vh);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 .work-section h2 {
   font-size: 70px;
   font-weight: 500;
@@ -352,16 +364,20 @@
 }
 
 @media only screen and (max-width: 1024px) {
-  /* No pin/scrub here: the container scrolls horizontally, but the horizontal
-     gesture is handled in JS (Work.tsx moves scrollLeft) because nested native
-     panning is unreliable inside the transformed ScrollSmoother wrapper on
-     mobile Safari/older WebViews. pan-y leaves vertical page scrolling to the
-     browser. */
-  .carousel-track-container {
+  /* Full mode now uses the exact same pinned, scroll-scrubbed track as
+     desktop, so the container keeps its base styles here: overflow stays
+     hidden because the transform owns the overflow, and `touch-action: pan-y`
+     keeps vertical page scrolling native so it can drive the scrub.
+
+     Lite mode has no scrub, so it keeps the real horizontal scroll container
+     with the JS drag from Work.tsx (nested native panning was unreliable
+     inside the transformed smoother wrapper on mobile Safari/older WebViews,
+     hence scrollLeft writes instead of relying on native panning; CSS snap is
+     deliberately dropped because it fights the scripted scrollLeft updates).
+     Those rules are scoped to .lite so they never fight the scrub. */
+  .lite .carousel-track-container {
     overflow-x: auto;
     overflow-y: hidden;
-    /* Snapping is done in JS after release. CSS snap would fight the scripted
-       scrollLeft updates and yank the track back mid-drag. */
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     touch-action: pan-y;
@@ -372,19 +388,19 @@
     user-select: none;
   }
 
-  .carousel-track-container:active {
+  .lite .carousel-track-container:active {
     cursor: grabbing;
   }
 
-  .carousel-track-container img {
+  .lite .carousel-track-container img {
     -webkit-user-drag: none;
   }
 
-  .carousel-track-container::-webkit-scrollbar {
+  .lite .carousel-track-container::-webkit-scrollbar {
     display: none;
   }
 
-  .carousel-track {
+  .lite .carousel-track {
     will-change: auto;
   }
 
@@ -447,8 +463,9 @@
   }
 }
 
-/* Keep the pinned desktop section inside the viewport on short screens */
-@media only screen and (min-width: 1025px) and (max-height: 820px) {
+/* Keep the pinned section inside the viewport on short screens (runs for
+   every viewport now that the scrub is unified; harmless in lite mode) */
+@media only screen and (max-height: 820px) {
   .work-section {
     padding: 40px 0;
   }
