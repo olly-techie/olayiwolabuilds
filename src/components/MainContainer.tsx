@@ -19,16 +19,22 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   );
 
   useEffect(() => {
+    let splitTimer = 0;
     const resizeHandler = () => {
-      setSplitText();
       setIsDesktopView(window.innerWidth > 1024);
+      // setSplitText() walks every paragraph/title, tears down its SplitText
+      // instance and rebuilds the ScrollTriggers. Doing that inside the raw
+      // resize event fires dozens of times per drag; debounce it.
+      window.clearTimeout(splitTimer);
+      splitTimer = window.setTimeout(setSplitText, 200);
     };
     resizeHandler();
     window.addEventListener("resize", resizeHandler);
     return () => {
       window.removeEventListener("resize", resizeHandler);
+      window.clearTimeout(splitTimer);
     };
-  }, [isDesktopView]);
+  }, []);
 
   return (
     <div className="container-main">

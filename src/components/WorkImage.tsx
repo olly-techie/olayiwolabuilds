@@ -21,7 +21,7 @@ const WorkImage = ({ image, alt, link }: Props) => {
             <MdArrowOutward />
           </div>
         )}
-        <img src={image} alt={alt} />
+        <img src={image} alt={alt} width={1366} height={768} loading="lazy" decoding="async" />
       </a>
     </div>
   );

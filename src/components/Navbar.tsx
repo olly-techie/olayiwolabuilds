@@ -10,9 +10,9 @@ import {
   LuUserRound,
 } from "react-icons/lu";
 import "./styles/Navbar.css";
+import { initialFX } from "./utils/initialFX";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
-export let smoother: ScrollSmoother;
 let smootherInstance: ScrollSmoother | undefined;
 
 // Feranmi's nav.tsx links, swapped for Olly's sections
@@ -49,6 +49,10 @@ export default function Navbar() {
   }, [current, measure]);
 
   useEffect(() => {
+    // ?noloader is the QA escape hatch: no loader means nothing will call
+    // initialFX() later, so this effect bootstraps the ready state itself.
+    const skipLoader = new URLSearchParams(window.location.search).has("noloader");
+
     // Guard against StrictMode double-effect: ScrollSmoother is a singleton
     // per page, so only the first invocation creates it.
     if (!smootherInstance) {
@@ -61,10 +65,14 @@ export default function Navbar() {
         autoResize: true,
         ignoreMobileResize: true,
       });
-      smoother = smootherInstance;
-      smoother.scrollTop(0);
-      smoother.paused(true);
+      smootherInstance.scrollTop(0);
+      // initialFX() is what unpauses the smoother; when the loader is skipped
+      // it runs below instead, so don't pause in that case (a paused smoother
+      // plus `body { overflow: hidden }` makes the page unscrollable).
+      if (!skipLoader) smootherInstance.paused(true);
     }
+
+    if (skipLoader) initialFX();
 
     // site-specific: this template uses a GSAP smoother wrapper, so section
     // links smooth-scroll via it. Feranmi's site has no wrapper, so his native
@@ -141,7 +149,9 @@ export default function Navbar() {
               className="real-logo"
               onClick={(e) => {
                 e.preventDefault();
-                if (window.innerWidth > 1024) smoother.scrollTo(0, true, "top top");
+                const smoother = ScrollSmoother.get();
+                if (window.innerWidth > 1024 && smoother)
+                  smoother.scrollTo(0, true, "top top");
                 else window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             >

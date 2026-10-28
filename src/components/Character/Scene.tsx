@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setProgress } from "../Loading";
 import { useLoading } from "../../context/LoadingProvider";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const CharacterScene = () => {
   const [loaded, setLoaded] = useState(false);
@@ -34,19 +38,30 @@ const CharacterScene = () => {
   // is only meant to accompany the hero/about region. Once "What I Do" reaches
   // the viewport midpoint we hide the whole slot, so its rim glow and soft
   // lower gradient stop bleeding over Career/Work/Contact.
+  //
+  // This used to read .whatIDO's rect inside a window "scroll" handler. With
+  // ScrollSmoother the content keeps easing for ~1.5s after the last native
+  // scroll event, so the final handler pass could still measure the section as
+  // visible when scrolling back to the top and never run again, leaving the
+  // portrait hidden. A ScrollTrigger updates on the smoother's tick and
+  // reverse-scrolls for free.
   useEffect(() => {
-    const handleScroll = () => {
-      const what = document.querySelector(".whatIDO");
-      if (!what) return;
-      setStopped(what.getBoundingClientRect().top < window.innerHeight * 0.5);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
+    const what = document.querySelector(".whatIDO");
+    if (!what) return;
+
+    const trigger = ScrollTrigger.create({
+      trigger: what,
+      start: "top center",
+      end: "bottom top",
+      invalidateOnRefresh: true,
+      // Hide on the way down and keep it hidden for the rest of the page;
+      // only scrolling back above the start point brings it back.
+      onEnter: () => setStopped(true),
+      onLeaveBack: () => setStopped(false),
+      onRefresh: (self) => setStopped(self.progress > 0),
+    });
+
+    return () => trigger.kill();
   }, []);
 
   const onImageLoad = () => {
@@ -72,8 +87,11 @@ const CharacterScene = () => {
       <div className="character-model">
         <img
           ref={imgRef}
-          src="/images/char.png"
+          src="/images/char.webp"
           alt="Olly"
+          width={1254}
+          height={1254}
+          decoding="async"
           className="character-img"
         />
         <div className="character-rim"></div>

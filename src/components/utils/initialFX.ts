@@ -1,11 +1,21 @@
 import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { smoother } from "../Navbar";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
+// The ready sequence touches the whole page (body overflow, SplitText on the
+// hero) and must run exactly once. StrictMode double-effects and the
+// ?noloader bootstrap can both reach this function.
+let ran = false;
 
 export function initialFX() {
+  if (ran) return;
+  ran = true;
+
   document.body.style.overflowY = "auto";
-  smoother.paused(false);
+  ScrollSmoother.get()?.paused(false);
   document.getElementsByTagName("main")[0].classList.add("main-active");
   gsap.to("body", {
     backgroundColor: "#0a0e17",

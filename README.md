@@ -12,7 +12,7 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
 - **@react-three/fiber + drei + rapier + postprocessing** for the tech-sphere
-  "pit" in `src/components/TechStack.tsx` (31 physics balls of tech logos,
+  "pit" in `src/components/TechStack.tsx` (30 physics balls of tech logos,
   pointer-repelled while the Work section is on screen).
 - **react-icons / react-fast-marquee** for UI odds and ends.
 
@@ -71,14 +71,19 @@ pnpm preview    # serve dist/ locally
 
 ## Architecture notes
 
-- The character slot is a **static portrait** (`public/images/char.png`)
+- The character slot is a **static portrait** (`public/images/char.webp`)
   gated by load progress. The old 3D character pipeline (GLTF/rig/decryption)
   was removed.
 - `src/components/utils/GsapScroll.ts` creates the scroll-scrubbed timelines;
   it kills its own previous timelines when the character slot remounts (the
   desktop/mobile breakpoint flip), so stale ScrollTriggers never accumulate.
-- `splitText.ts` registers at most one ScrollTrigger `refresh` listener.
-  Guard against stacking, or refreshes compound indefinitely.
+- `splitText.ts` only re-splits when line metrics change: webfont ready,
+  window `load`, and a debounced resize. It is intentionally not bound to
+  ScrollTrigger's `refresh` event, which re-ran the split on every refresh.
+- The character slot's hide/show state is driven by a ScrollTrigger on
+  `.whatIDO`, not a raw `scroll` listener — ScrollSmoother keeps easing after
+  the last native scroll event, so a listener can miss the scroll-up case.
+- `TechStack`'s canvas pauses (`frameloop="never"`) while off-screen.
 - Deploy target is static hosting; the repo is pnpm-only (`pnpm-lock.yaml`,
   no `package-lock.json`).
 

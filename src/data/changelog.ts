@@ -1,0 +1,69 @@
+export type ChangelogEntry = {
+  date: string;
+  title: string;
+  detail: string;
+  kind: "feature" | "fix" | "content";
+};
+
+/**
+ * Curated shipping log. This is deliberately hand-written: a raw `git log`
+ * produces noise, and the point is to show what changed for visitors.
+ */
+export const changelog: ChangelogEntry[] = [
+  {
+    date: "2026-10-28",
+    title: "Case studies and shareable project links",
+    detail:
+      "Every project opens a case study with the problem, the build and what it runs on. #work/kayla links straight to one.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
+    title: "CV variants, in-page preview and a contact form",
+    detail:
+      "Full-stack and AI-targeted PDFs from one source, previewed in place, plus a form that lands in the inbox.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-28",
+    title: "Lite mode, keyboard controls and a lightbox",
+    detail:
+      "A motion-free mode for slow devices, arrow-key carousel control, a shortcuts overlay and zoomable screenshots.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-27",
+    title: "Live GitHub panel",
+    detail:
+      "Repo count, followers, stars and recent public activity pulled from the REST API, cached for 15 minutes.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-27",
+    title: "Work scroller at every desktop width",
+    detail:
+      "The pinned horizontal carousel re-measures on resize instead of drifting off its track.",
+    kind: "fix",
+  },
+  {
+    date: "2026-10-27",
+    title: "Loader and scroll runtime fixes",
+    detail:
+      "Timers moved out of render, duplicate GSAP timelines killed, rAF loops disposed on unmount.",
+    kind: "fix",
+  },
+  {
+    date: "2026-10-26",
+    title: "Tech stack pit and rotating hero title",
+    detail:
+      "A physics-driven pit of tech logos, and a hero that alternates between AI builder and products engineer.",
+    kind: "content",
+  },
+  {
+    date: "2026-10-25",
+    title: "Portrait, projects and the Linux-first story",
+    detail:
+      "Replaced the 3D character pipeline with a static portrait and rewrote the content around shipped work.",
+    kind: "content",
+  },
+];

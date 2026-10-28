@@ -1,0 +1,136 @@
+.changelog-section {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  margin-top: 100px;
+  padding: 120px 0 110px;
+  background-color: var(--backgroundColor);
+}
+
+.changelog-container {
+  margin: 0 auto;
+}
+
+.changelog-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #1b2430;
+}
+
+.changelog-top h2 {
+  margin: 0;
+  font-size: 70px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.changelog-top h2 > span {
+  color: var(--accentColor);
+}
+
+.changelog-note {
+  max-width: 300px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(234, 229, 236, 0.5);
+}
+
+.changelog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changelog-entry {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 24px;
+  padding: 26px 0;
+  border-bottom: 1px solid #151d27;
+}
+
+.changelog-entry time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(234, 229, 236, 0.42);
+  padding-top: 5px;
+  white-space: nowrap;
+}
+
+.changelog-entry h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(234, 229, 236, 0.92);
+}
+
+.changelog-entry p {
+  margin: 0;
+  max-width: 720px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(234, 229, 236, 0.55);
+}
+
+.changelog-kind {
+  padding: 3px 7px;
+  border: 1px solid #263342;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(234, 229, 236, 0.5);
+}
+
+.changelog-kind--feature {
+  border-color: rgba(94, 234, 212, 0.4);
+  color: var(--accentColor);
+}
+
+.changelog-kind--fix {
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #facc15;
+}
+
+.changelog-kind--content {
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+}
+
+@media only screen and (max-width: 900px) {
+  .changelog-section {
+    margin-top: 50px;
+    padding: 70px 0 60px;
+  }
+
+  .changelog-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .changelog-top h2 {
+    font-size: 42px;
+  }
+
+  .changelog-entry {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 22px 0;
+  }
+
+  .changelog-entry h3 {
+    font-size: 17px;
+  }
+}

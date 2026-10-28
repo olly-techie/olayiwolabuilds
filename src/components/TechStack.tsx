@@ -157,6 +157,22 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 const TechStack = () => {
   const skip = new URLSearchParams(window.location.search).has("noloader");
   const [isActive, setIsActive] = useState(false);
+  const [inView, setInView] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // The canvas used to render every frame forever, even miles below the fold.
+  // Pause the loop (and with it the rapier step) while the section is out of
+  // view; a 200px margin keeps it warm just before it scrolls in.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -183,11 +199,12 @@ const TechStack = () => {
   if (skip) return null;
 
   return (
-    <div className="techstack">
+    <div className="techstack" ref={wrapRef}>
       <h2> My Techstack</h2>
 
       <Canvas
         shadows
+        frameloop={inView ? "always" : "never"}
         gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
         camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
         onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
