@@ -2,7 +2,7 @@ export type ChangelogEntry = {
   date: string;
   title: string;
   detail: string;
-  kind: "feature" | "fix" | "content";
+  kind: "feature" | "fix" | "content" | "change";
 };
 
 /**
@@ -10,6 +10,13 @@ export type ChangelogEntry = {
  * produces noise, and the point is to show what changed for visitors.
  */
 export const changelog: ChangelogEntry[] = [
+  {
+    date: "2026-10-29",
+    title: "Tech section went bento",
+    detail:
+      "Out with the floating balls, in with honest tiles: the stack now lays out as a bento grid — the backbone techs get real estate, the rest stack up clean, and the page downloads none of the 3D weight anymore. The yard still sits at ?yard for whenever the game-dev era starts.",
+    kind: "change",
+  },
   {
     date: "2026-10-29",
     title: "The balls are back, and legible",

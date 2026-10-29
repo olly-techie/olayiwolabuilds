@@ -97,8 +97,9 @@ const Shortcuts = () => {
 
         <div className="shortcuts-motion">
           <p>
-            Lite mode drops the 3D pit, smooth scrolling, custom cursor and
-            animation — useful on slow devices or with reduced motion.
+            Lite mode drops the 3D tech variants, smooth scrolling, custom
+            cursor and animation — useful on slow devices or with reduced
+            motion.
           </p>
           <button type="button" className="btn" onClick={toggleMotion}>
             {lite ? "Use full motion" : "Use lite mode"}

@@ -13,7 +13,7 @@ import Shortcuts from "./Shortcuts";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import Work from "./Work";
-import TechGrid from "./TechGrid";
+import TechBento from "./TechBento";
 import setSplitText from "./utils/splitText";
 import { isLiteMode } from "../utils/lite";
 
@@ -26,13 +26,21 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   // Resolve once per page load: the class is already on <html> before React
   // renders (see main.tsx), so this only decides which components mount.
   const [lite] = useState(isLiteMode);
-  // The physics pit's chunk is deferred to browser-idle (capped at 2s,
-  // rAF-frame fallback where requestIdleCallback is missing) so its download
-  // and WASM decode never race the loader's char.webp.
+  // The tech section's default is the static bento grid. The 3D variants
+  // (playable Yard / icosahedron) ride behind ?yard / ?icosa and are the
+  // only thing that pulls the three.js chunk — regular visitors never pay
+  // for it at all now.
+  const [variant3D] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.has("yard") || params.has("icosa");
+  });
+  // The 3D chunk is deferred to browser-idle (capped at 2s, rAF-frame
+  // fallback where requestIdleCallback is missing) so its download never
+  // races the loader's char.webp.
   const [techReady, setTechReady] = useState(false);
 
   useEffect(() => {
-    if (lite) return;
+    if (lite || !variant3D) return;
     const idle = window.requestIdleCallback ?? null;
     let cancel = () => {};
     if (idle) {
@@ -45,7 +53,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       cancel = () => window.clearTimeout(timer);
     }
     return cancel;
-  }, [lite]);
+  }, [lite, variant3D]);
 
   useEffect(() => {
     let splitTimer = 0;
@@ -80,13 +88,15 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
-            {/* WebGL everywhere except lite; TechGrid stays as the static
-                variant lite mode renders instead (no canvas, no motion). */}
-            {lite && <TechGrid />}
-            {!lite && (
+            {/* Tech: the static bento grid everywhere by default. Only a
+                ?yard / ?icosa visitor (non-lite) mounts the lazy WebGL
+                dispatcher instead. */}
+            {lite || !variant3D ? (
+              <TechBento />
+            ) : (
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  {/* Deferred to idle (capped at 2s): still a ~220KB chunk
+                  {/* Deferred to idle (capped at 2s): still a ~230KB chunk
                       (three.js) and four sections deep — mounting it during
                       the loader made its download fight char.webp for the
                       first-paint window. */}

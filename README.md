@@ -11,13 +11,15 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + three** for the tech section in
-  `src/components/TechStack.tsx`: a white, draggable icosahedron whose 20
-  facets carry the stack logos from a single runtime-painted texture atlas
-  (the 30-ball pointer-repel physics pit was dropped, so there is no physics
-  runtime at all — the chunk is ~220 KB gzipped of three.js core). The
-  environment map is baked at runtime from three's `RoomEnvironment`, no HDR
-  asset. Rust left the stack; the techs are 12.
+- **@react-three/fiber + three** for the tech section's 3D flag variants in
+  `src/components/TechStack.tsx` (`?yard` playground, `?icosa` — a white,
+  draggable icosahedron whose 20 facets carry the stack logos from a single
+  runtime-painted texture atlas; no physics runtime). The chunk is ~230 KB
+  gzipped of three.js core, and it only downloads for flag visitors — the
+  default tech section is the static bento grid in
+  `src/components/TechBento.tsx`. The environment map is baked at runtime
+  from three's `RoomEnvironment`, no HDR asset. Rust left the stack; the
+  techs are 12.
 - **react-icons / react-fast-marquee** for UI odds and ends.
 - **Go and Bash** for services, scripts and tooling where they fit better than
   the web stack.
@@ -117,21 +119,19 @@ deliverability dependency.
   `localStorage` (`olly-motion-v2`). It is opt-in: the OS
   `prefers-reduced-motion` setting is not allowed to turn the whole site static
   (individual CSS animations still respect it). Lite skips the loader,
-  ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP entrances. A
-  toggle lives in the shortcuts panel (`?`).
-- **The ball pit (tech section, default)**: the techstack section is 18 glossy
-  white balls in a weightless cluster (`BallPitSection` inside
-  `src/components/TechStack.tsx`). The physics is the tuned hand-rolled sim
-  from the original pit (centripetal pull scaled by 1/scale³, pairwise
-  bounce, pointer-as-repeller, scheduled stirs) — no physics runtime, no
-  WASM. The legibility fix over round one: logos no longer texture-map the
-  spheres (a spin wrapped them out of view); each ball carries a
-  **billboarded sticker card** — a runtime-painted white card with the logo
-  art and, for icon-only logos, a typed caption — that always faces the
-  camera just off its ball's surface. Wordmark lockups (see
-  `WORDMARK_LOGOS` in `src/data/site.ts`) render without a caption so the
-  name never shows twice. The cluster wakes when the Work section reaches
-  the viewport midpoint and the render loop pauses off-screen.
+  ScrollSmoother, the custom cursor, the 3D tech variants and GSAP
+  entrances. A toggle lives in the shortcuts panel (`?`).
+- **The bento grid (tech section, default)**: the techstack section is a
+  static bento grid in `src/components/TechBento.tsx` — four hero tiles for
+  the stack's backbone (TypeScript, React, JavaScript, Python), eight
+  compact tiles for the rest, and a wide splash tile pointing at Work.
+  Pure markup + CSS, no WebGL, no lazy chunk: the tech section downloads
+  nothing beyond its images. Tile spans pack hole-free at 6/4/2 columns by
+  DOM order, and wordmark lockups (see `WORDMARK_LOGOS` in
+  `src/data/site.ts`) render without a caption so the name never shows
+  twice. The 3D experiments — the playable Yard and the white icosahedron —
+  ride behind query flags and are the only thing that pulls the
+  ~230 KB three.js chunk.
 - **The Yard (behind `?yard`)**: the Bruno-Simon-style playable tech world
   in `src/components/TechWorld.tsx`, parked off the main path. Click the
   yard (or Drive) to take the kart; WASD/arrows drive, Shift boosts, Esc
@@ -144,9 +144,7 @@ deliverability dependency.
   is synthesized in WebAudio (no files), starts only once you drive, and a
   corner toggle mutes it (kept in localStorage).
 - **`?icosa`**: the white icosahedron variant — 20 faces signed with one
-  runtime-painted atlas — stays reviewable behind the flag. Lite mode
-  instead renders a lightweight static grid in `src/components/TechGrid.tsx`
-  with the same 12 techs as logo tiles — pure markup + CSS. Rust left the
+  runtime-painted atlas — stays reviewable behind the flag. Rust left the
   stack in 2026-10 (12 techs).
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes

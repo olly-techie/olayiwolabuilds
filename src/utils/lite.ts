@@ -1,8 +1,8 @@
 const STORAGE_KEY = "olly-motion-v2";
 
 /**
- * Lite mode drops the smooth scroller, the WebGL pit, the custom cursor and
- * CSS animation. Resolution order:
+ * Lite mode drops the smooth scroller, the 3D tech variants, the custom
+ * cursor and CSS animation. Resolution order:
  *   1. ?lite / ?lite=0 (explicit, wins over everything)
  *   2. saved choice from the shortcuts panel
  *

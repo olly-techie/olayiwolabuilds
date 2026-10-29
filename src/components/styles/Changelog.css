@@ -108,6 +108,11 @@
   color: #94a3b8;
 }
 
+.changelog-kind--change {
+  border-color: rgba(167, 139, 250, 0.35);
+  color: #c4b5fd;
+}
+
 @media only screen and (max-width: 900px) {
   .changelog-section {
     margin-top: 50px;
