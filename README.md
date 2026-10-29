@@ -119,22 +119,35 @@ deliverability dependency.
   (individual CSS animations still respect it). Lite skips the loader,
   ScrollSmoother, the custom cursor, the WebGL tech pit and GSAP entrances. A
   toggle lives in the shortcuts panel (`?`).
-- **The Yard (tech section, v2)**: the techstack section is a Bruno-Simon-style
-  playable world in `src/components/TechWorld.tsx`. Click the yard (or Drive)
-  to take the kart; WASD/arrows drive, Esc hops out, and approaching a kiosk
-  opens that tech's panel with project chips that deep-link into
-  `#work/<slug>`. The live kiosk also spins its projects in 3D — screenshot
-  planes orbit the kiosk and click straight into their case studies. Shift
-  (or the pad's ⚡) boosts, the camera widens a touch, and rolling into a
-  kiosk radius softly brakes so the panel reads; any throttle leaves it.
-  Touch devices get an on-screen pad (hold to steer/gas/boost) or tap a
-  kiosk to glide there. Keyboard is released when you leave the section;
-  engine/chime/bump audio is synthesized in WebAudio (no files), starts
-  only once you drive, and a corner toggle mutes it (kept in
-  localStorage). Lite mode instead renders a lightweight static
-  grid in `src/components/TechGrid.tsx` with the same 12 techs as logo tiles
-  — pure markup + CSS. The white icosahedron remains reviewable behind
-  `?icosa`; Rust left the stack in 2026-10 (12 techs).
+- **The ball pit (tech section, default)**: the techstack section is 18 glossy
+  white balls in a weightless cluster (`BallPitSection` inside
+  `src/components/TechStack.tsx`). The physics is the tuned hand-rolled sim
+  from the original pit (centripetal pull scaled by 1/scale³, pairwise
+  bounce, pointer-as-repeller, scheduled stirs) — no physics runtime, no
+  WASM. The legibility fix over round one: logos no longer texture-map the
+  spheres (a spin wrapped them out of view); each ball carries a
+  **billboarded sticker card** — a runtime-painted white card with the logo
+  art and, for icon-only logos, a typed caption — that always faces the
+  camera just off its ball's surface. Wordmark lockups (see
+  `WORDMARK_LOGOS` in `src/data/site.ts`) render without a caption so the
+  name never shows twice. The cluster wakes when the Work section reaches
+  the viewport midpoint and the render loop pauses off-screen.
+- **The Yard (behind `?yard`)**: the Bruno-Simon-style playable tech world
+  in `src/components/TechWorld.tsx`, parked off the main path. Click the
+  yard (or Drive) to take the kart; WASD/arrows drive, Shift boosts, Esc
+  hops out, and approaching a kiosk opens that tech's panel with project
+  chips that deep-link into `#work/<slug>`. The live kiosk also spins its
+  projects in 3D — screenshot planes orbit the kiosk and click straight
+  into their case studies. Rolling into a kiosk radius softly brakes so
+  the panel reads. Touch devices get an on-screen pad (hold to
+  steer/gas/boost) or tap a kiosk to glide there. Engine/chime/bump audio
+  is synthesized in WebAudio (no files), starts only once you drive, and a
+  corner toggle mutes it (kept in localStorage).
+- **`?icosa`**: the white icosahedron variant — 20 faces signed with one
+  runtime-painted atlas — stays reviewable behind the flag. Lite mode
+  instead renders a lightweight static grid in `src/components/TechGrid.tsx`
+  with the same 12 techs as logo tiles — pure markup + CSS. Rust left the
+  stack in 2026-10 (12 techs).
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.

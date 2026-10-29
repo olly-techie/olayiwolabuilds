@@ -3,23 +3,32 @@ import { useRef, useState, useEffect, useMemo, Component, type ReactNode } from 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import TechWorld from "./TechWorld";
+import { WORDMARK_LOGOS } from "../data/site";
 
 /**
- * The tech section: a white icosahedron whose 20 triangular faces carry the
- * stack logos, replacing the 30-ball physics pit in commit 5e0696d. All faces
- * share ONE runtime-painted texture atlas (no logo downloads beyond the webp
- * files TechGrid already uses, no HDR, no physics runtime):
+ * The tech section ships three looks behind one dispatcher:
  *
- *   - every one of the 20 facets is signed: the 12 logos plus twins of the
- *     8 core ones placed on the opposite hemisphere (twins were checked
- *     against the geometry's real face-adjacency, so no twin ever sits
- *     edge-to-edge with its original). No blank faces — they read as
- *     unfinished next to signed ones.
- *   - each face's UVs are computed with a similarity transform (face → plane,
- *     one edge horizontal, uniform pixel-per-unit scale), so logos render
- *     upright and unstretched on every facet.
- *   - faces get beveled edge lines painted into the atlas, giving the
- *     smooth-shaded mesh a hand-cut, faceted look.
+ *   - BallPitSection (default): 18 glossy white balls in a weightless pit,
+ *     each wearing a camera-facing sticker card so the logo reads at every
+ *     angle — see the block comment above the pit for the sim and history.
+ *   - IcosaSection (?icosa): a white icosahedron whose 20 triangular faces
+ *     carry the stack logos, from commit 5e0696d's replacement of the first
+ *     ball pit. All faces
+ *     share ONE runtime-painted texture atlas (no logo downloads beyond the webp
+ *     files TechGrid already uses, no HDR, no physics runtime):
+ *
+ *     - every one of the 20 facets is signed: the 12 logos plus twins of the
+ *       8 core ones placed on the opposite hemisphere (twins were checked
+ *       against the geometry's real face-adjacency, so no twin ever sits
+ *       edge-to-edge with its original). No blank faces — they read as
+ *       unfinished next to signed ones.
+ *     - each face's UVs are computed with a similarity transform (face → plane,
+ *       one edge horizontal, uniform pixel-per-unit scale), so logos render
+ *       upright and unstretched on every facet.
+ *     - faces get beveled edge lines painted into the atlas, giving the
+ *       smooth-shaded mesh a hand-cut, faceted look.
+ *   - TechWorld (?yard): the playable Yard, kept off the main path until
+ *     game-dev-Olly ships something better (his words).
  */
 
 /** Keeps WebGL/env-map failures (flaky network, driver issues) from
@@ -399,16 +408,456 @@ const IcosaSection = () => {
   );
 };
 
+/* ────────────────────────────────────────────────────────────────────────
+   THE BALL PIT — the shipped default, round two.
+   18 glossy white balls in a weightless cluster, each wearing a
+   billboarded sticker card that always faces the camera. Round one
+   texture-mapped logos onto the spheres, so every spin wrapped a logo
+   around the curvature and hid it mid-read; now the logo lives on a flat
+   white card floating just off its ball's surface, screen-facing at every
+   angle. Underneath, the tuned hand-rolled sim from commit 378cdfb is
+   restored near-verbatim:
+     - centripetal pull (12, 36, 12)/scale³ toward the origin
+     - linear damp 0.55, pairwise bounce restitution 0.7
+     - pointer as an overlap-based push (radius 2, 0.2 lerp), REPEL 40
+     - scheduled stirs (3 balls every 2.5s) so the cluster never settles
+     - near-zero spin; the card's random yaw is set once at spawn
+   ──────────────────────────────────────────────────────────────────────── */
+
+const PIT_TECHS: [name: string, label: string][] = [
+  ["typescript", "TypeScript"],
+  ["javascript", "JavaScript"],
+  ["python", "Python"],
+  ["php", "PHP"],
+  ["react2", "React"],
+  ["next2", "Next.js"],
+  ["node2", "Node.js"],
+  ["go", "Go"],
+  ["bash", "Bash"],
+  ["git", "Git"],
+  ["css3", "CSS3"],
+  ["github", "GitHub"],
+];
+
+// 12 unique logos + 6 repeats of the core techs = 18 balls.
+const CORE_REPEATS = ["typescript", "javascript", "react2", "node2", "git", "css3"];
+
+// Sim constants — the values tuned in the 378cdfb calm retune.
+const PULL = new THREE.Vector3(12, 36, 12);
+const POINTER_RADIUS = 2;
+const REPEL = 40;
+const WALL_Z = 6;
+const DAMP = 0.55;
+const BOUNCE = 0.7;
+const JITTER = 3;
+const STIR_PERIOD = 2.5;
+const STIR_BALLS = 3;
+const STIR_SPEED = 2;
+
+type Ball = {
+  tech: string;
+  radius: number;
+  invMass: number;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  spin: THREE.Vector3;
+};
+
+const spread = THREE.MathUtils.randFloatSpread;
+
+// Seeded once at module level, so remounts (HMR, section toggles) keep the
+// same cluster instead of teleporting everything on re-entry.
+const balls: Ball[] = [...PIT_TECHS.map(([t]) => t), ...CORE_REPEATS].map(
+  (tech) => {
+    const scale = [0.65, 0.75, 0.85, 1][Math.floor(Math.random() * 4)];
+    return {
+      tech,
+      radius: scale,
+      invMass: 1 / (scale * scale * scale),
+      pos: new THREE.Vector3(
+        spread(16),
+        spread(12),
+        spread(WALL_Z * 2)
+      ),
+      vel: new THREE.Vector3(spread(2), spread(2), spread(1)),
+      spin: new THREE.Vector3(
+        spread(0.08),
+        spread(0.08),
+        spread(0.08)
+      ),
+    };
+  }
+);
+
+const sphereGeometry = new THREE.SphereGeometry(1, 36, 36);
+// Pearl-white bodies carry the lighting; the identity lives on the sticker.
+const ballMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#ffffff",
+  metalness: 0.1,
+  roughness: 0.18,
+  clearcoat: 1,
+  clearcoatRoughness: 0.12,
+});
+
+const STICKER_PX = 512;
+
+/** One sticker card per tech: rounded white card, logo art centered, and a
+    typed caption only for icon-only logos — the wordmark lockups already
+    spell their name (see WORDMARK_LOGOS), so a caption would show it twice. */
+function drawSticker(
+  name: string,
+  label: string,
+  img: HTMLImageElement | null
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = STICKER_PX;
+  const ctx = canvas.getContext("2d")!;
+  const isWordmark = WORDMARK_LOGOS.has(name);
+
+  // Rounded card, hand-rolled path (ctx.roundRect is newer than Safari 16).
+  const R = 64;
+  ctx.beginPath();
+  ctx.moveTo(8 + R, 8);
+  ctx.arcTo(STICKER_PX - 8, 8, STICKER_PX - 8, STICKER_PX - 8, R);
+  ctx.arcTo(STICKER_PX - 8, STICKER_PX - 8, 8, STICKER_PX - 8, R);
+  ctx.arcTo(8, STICKER_PX - 8, 8, 8, R);
+  ctx.arcTo(8, 8, STICKER_PX - 8, 8, R);
+  ctx.closePath();
+  ctx.fillStyle = "#f5f7fb";
+  ctx.fill();
+  ctx.strokeStyle = "#dde4ee";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  // Logo art: wordmarks spread into the caption's space; icons stay square.
+  const boxW = isWordmark ? 384 : 300;
+  const boxH = isWordmark ? 250 : 300;
+  const cy = isWordmark ? 252 : 226;
+  if (img && img.naturalWidth > 0) {
+    const fit = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
+    const dw = img.naturalWidth * fit;
+    const dh = img.naturalHeight * fit;
+    ctx.drawImage(img, (STICKER_PX - dw) / 2, cy - dh / 2, dw, dh);
+  }
+  if (!isWordmark) {
+    ctx.fillStyle = "#1e2836";
+    ctx.font = "700 58px Geist, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, STICKER_PX / 2, 396, STICKER_PX - 96);
+  }
+  return canvas;
+}
+
+/** Loads the 12 logo webps once, then bakes one CanvasTexture per tech.
+    A failed image still yields a caption card — the section never blanks. */
+function useStickerTextures() {
+  const [texes, setTexes] = useState<Map<string, THREE.CanvasTexture> | null>(
+    null
+  );
+
+  useEffect(() => {
+    let alive = true;
+    const built = new Map<string, THREE.CanvasTexture>();
+    const images = new Map<string, HTMLImageElement | null>();
+
+    const finish = () => {
+      if (!alive) return;
+      for (const [name, label] of PIT_TECHS) {
+        const tex = new THREE.CanvasTexture(
+          drawSticker(name, label, images.get(name) ?? null)
+        );
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        built.set(name, tex);
+      }
+      setTexes(built);
+    };
+
+    let pending = PIT_TECHS.length;
+    const settle = (name: string, img: HTMLImageElement | null) => {
+      images.set(name, img);
+      if (--pending === 0) finish();
+    };
+    for (const [name] of PIT_TECHS) {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => settle(name, img);
+      img.onerror = () => settle(name, null);
+      img.src = `/images/${name}.webp`;
+    }
+    return () => {
+      alive = false;
+      built.forEach((t) => t.dispose());
+    };
+  }, []);
+
+  return texes;
+}
+
+/** One component owns the world: a single useFrame steps every ball, writes
+    transforms into the mesh refs and slides each sticker along the camera
+    axis on top of its ball. */
+function Pit({ isActive }: { isActive: boolean }) {
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  const stickers = useRef<(THREE.Sprite | null)[]>([]);
+  const texes = useStickerTextures();
+  const stirTimer = useRef(0);
+
+  const setRef = (index: number) => (node: THREE.Mesh | null) => {
+    meshes.current[index] = node;
+    if (node) {
+      node.position.copy(balls[index].pos);
+      // Upright with a random yaw, set once: with near-zero spin the logo
+      // card never tilts away from a reader mid-look.
+      node.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    }
+  };
+
+  useFrame(({ pointer, viewport, camera }, delta) => {
+    if (!isActive) return; // frozen mid-air exactly like a paused rapier step
+    const dt = Math.min(0.1, delta);
+
+    // Pointer lag, exactly like the old kinematic body's 0.2 lerp.
+    pointerPos.lerp(
+      scratchA.set(
+        (pointer.x * viewport.width) / 2,
+        (pointer.y * viewport.height) / 2,
+        0
+      ),
+      0.2
+    );
+
+    const damp = 1 / (1 + DAMP * dt);
+    const spinDamp = 1 / (1 + 0.15 * dt); // rapier angularDamping 0.15
+
+    // Stir on a schedule so the jammed cluster never fully settles; gated by
+    // isActive so the paused canvas doesn't tick behind its back either.
+    stirTimer.current += dt;
+    if (stirTimer.current >= STIR_PERIOD) {
+      stirTimer.current %= STIR_PERIOD;
+      for (let k = 0; k < STIR_BALLS; k++) {
+        const ball = balls[Math.floor(Math.random() * balls.length)];
+        ball.vel.addScaledVector(
+          scratchN.set(spread(2), spread(2), spread(2)).normalize(),
+          STIR_SPEED * (0.6 + Math.random() * 0.4)
+        );
+      }
+    }
+    const wallX = Math.max(1, viewport.width / 2 - 0.5);
+    const wallY = Math.max(1, viewport.height / 2 - 0.5);
+
+    // Integration: anisotropic pull is component-wise, then pointer shove,
+    // damping, keep-alive jitter, and the positional step.
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+
+      scratchA.copy(ball.pos).normalize();
+      const pullScale = dt * ball.invMass;
+      ball.vel.x -= scratchA.x * PULL.x * pullScale;
+      ball.vel.y -= scratchA.y * PULL.y * pullScale;
+      ball.vel.z -= scratchA.z * PULL.z * pullScale;
+
+      const reach = POINTER_RADIUS + ball.radius + 0.4;
+      const dist = pointerPos.distanceTo(ball.pos);
+      if (dist < reach && dist > 0.0001) {
+        const push = ((reach - dist) / reach) * REPEL * dt;
+        ball.vel.addScaledVector(
+          scratchN.copy(ball.pos).sub(pointerPos).normalize(),
+          push
+        );
+      }
+
+      ball.vel.multiplyScalar(damp);
+      ball.vel.addScaledVector(
+        scratchN.set(spread(JITTER), spread(JITTER), spread(JITTER)),
+        dt
+      );
+      ball.pos.addScaledVector(ball.vel, dt);
+      ball.spin.multiplyScalar(spinDamp);
+    }
+
+    // Pairwise collisions: overlap resolved by inverse mass, bounce off the
+    // contact normal.
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j];
+        scratchN.copy(b.pos).sub(a.pos);
+        const dist = scratchN.length();
+        const sum = a.radius + b.radius;
+        if (dist >= sum || dist < 0.0001) continue;
+        scratchN.divideScalar(dist);
+
+        const invSum = a.invMass + b.invMass;
+        const overlap = sum - dist;
+        a.pos.addScaledVector(scratchN, -overlap * (a.invMass / invSum));
+        b.pos.addScaledVector(scratchN, overlap * (b.invMass / invSum));
+
+        const rel = b.vel.dot(scratchN) - a.vel.dot(scratchN);
+        if (rel >= 0) continue;
+        const impulse = (-(1 + BOUNCE) * rel) / invSum;
+        a.vel.addScaledVector(scratchN, -impulse * a.invMass);
+        b.vel.addScaledVector(scratchN, impulse * b.invMass);
+      }
+    }
+
+    // Commit: wall reflections at the visible bounds, then transforms and
+    // the sticker ride (just off the sphere along the camera axis; the
+    // Sprite's own billboarding keeps the card screen-facing).
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+      const node = meshes.current[i];
+      if (!node) continue;
+
+      if (ball.pos.x > wallX || ball.pos.x < -wallX) {
+        ball.pos.x = THREE.MathUtils.clamp(ball.pos.x, -wallX, wallX);
+        ball.vel.x *= -0.9;
+      }
+      if (ball.pos.y > wallY || ball.pos.y < -wallY) {
+        ball.pos.y = THREE.MathUtils.clamp(ball.pos.y, -wallY, wallY);
+        ball.vel.y *= -0.9;
+      }
+      if (ball.pos.z > WALL_Z || ball.pos.z < -WALL_Z) {
+        ball.pos.z = THREE.MathUtils.clamp(ball.pos.z, -WALL_Z, WALL_Z);
+        ball.vel.z *= -0.9;
+      }
+
+      node.position.copy(ball.pos);
+      node.rotateX(ball.spin.x * dt);
+      node.rotateY(ball.spin.y * dt);
+      node.rotateZ(ball.spin.z * dt);
+
+      const card = stickers.current[i];
+      if (card) {
+        toCam.copy(camera.position).sub(ball.pos).normalize();
+        card.position.copy(ball.pos).addScaledVector(toCam, ball.radius + 0.04);
+      }
+    }
+  });
+
+  return (
+    <>
+      {balls.map((_, i) => (
+        <mesh
+          key={i}
+          ref={setRef(i)}
+          geometry={sphereGeometry}
+          material={ballMaterial}
+          castShadow
+        />
+      ))}
+      {texes &&
+        balls.map((ball, i) => (
+          <sprite
+            key={`s${i}`}
+            ref={(node: THREE.Sprite | null) => {
+              stickers.current[i] = node;
+            }}
+            scale={[ball.radius * 2.3, ball.radius * 2.3, 1]}
+          >
+            <spriteMaterial
+              map={texes.get(ball.tech)!}
+              transparent
+              depthWrite={false}
+            />
+          </sprite>
+        ))}
+    </>
+  );
+}
+
+const pointerPos = new THREE.Vector3(100, 100, 100);
+const scratchA = new THREE.Vector3();
+const scratchN = new THREE.Vector3();
+const toCam = new THREE.Vector3();
+
+const BallPitSection = () => {
+  const skip = new URLSearchParams(window.location.search).has("noloader");
+  const [isActive, setIsActive] = useState(false);
+  const [inView, setInView] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // Pause the render loop (and with it the physics step) while the section
+  // is off-screen; a 200px margin keeps it warm just before it scrolls in.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Wake the cluster once the Work section reaches the viewport midpoint
+  // (rect.top only shrinks as you scroll deeper) — the same gate as round
+  // one, purely viewport-relative.
+  useEffect(() => {
+    const wake = () => {
+      const section = document.getElementById("work");
+      if (!section) return;
+      setIsActive(
+        section.getBoundingClientRect().top < window.innerHeight / 2
+      );
+    };
+    window.addEventListener("scroll", wake);
+    window.addEventListener("resize", wake);
+    return () => {
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
+    };
+  }, []);
+
+  // ?noloader: same QA skip as the loader, headless/SwiftShader environments
+  // crash on the WebGL canvas, which layout QA doesn't need.
+  if (skip) return null;
+
+  return (
+    <div className="techstack" ref={wrapRef}>
+      <h2> My Techstack</h2>
+
+      <Canvas
+        shadows
+        frameloop={inView ? "always" : "never"}
+        gl={{ alpha: true, stencil: false, antialias: true }}
+        camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
+        onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
+        className="tech-canvas"
+      >
+        <ambientLight intensity={1} />
+        <spotLight
+          position={[20, 20, 25]}
+          penumbra={1}
+          angle={0.2}
+          color="white"
+          castShadow
+          shadow-mapSize={[512, 512]}
+        />
+        <directionalLight position={[0, 5, -4]} intensity={2} />
+        <FancyEffectsBoundary fallback={null}>
+          <ProceduralEnv intensity={0.5} />
+        </FancyEffectsBoundary>
+        <Pit isActive={isActive} />
+      </Canvas>
+    </div>
+  );
+};
+
 /**
- * Section dispatcher: "The Yard" — the playable tech world — is the shipped
- * default now; the white icosahedron stays reviewable behind ?icosa.
- * ?noloader kills both, same headless/SwiftShader guard as the loader.
+ * Section dispatcher. The ball pit (sticker-card logos) is the shipped
+ * default; the Yard rides along for game-dev-Olly behind ?yard, the white
+ * icosahedron stays reviewable behind ?icosa, and ?noloader kills all
+ * three with the same headless/SwiftShader guard as the loader.
  */
 const TechStack = () => {
   if (new URLSearchParams(window.location.search).has("noloader")) return null;
 
   const params = new URLSearchParams(window.location.search);
-  return params.has("icosa") ? <IcosaSection /> : <TechWorld />;
+  if (params.has("yard")) return <TechWorld />;
+  if (params.has("icosa")) return <IcosaSection />;
+  return <BallPitSection />;
 };
 
 export default TechStack;

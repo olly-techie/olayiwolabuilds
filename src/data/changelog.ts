@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-29",
+    title: "The balls are back, and legible",
+    detail:
+      "The tech section returns to the floating pit — but this time each ball wears a sticker card that always faces you, so the logos stay readable at every angle instead of wrapping around a spinning sphere. The yard is still parked at ?yard for when the game-dev era arrives.",
+    kind: "feature",
+  },
+  {
+    date: "2026-10-29",
     title: "The kiosks grew screens",
     detail:
       "When you roll up to a tech now, its projects lift off the yard and orbit the kiosk as little screens — click one to jump into the case study. Boost with Shift (⚡ on touch), reel the audio in with the corner toggle, and the kart eases to a stop at the kiosk so the panel is readable.",
