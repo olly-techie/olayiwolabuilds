@@ -2,10 +2,10 @@ import { WORDMARK_LOGOS } from "../data/site";
 import "./styles/TechBento.css";
 
 /**
- * "My Techstack" as a bento grid — the shipped default, replacing the 3D
- * pit experiments (which live on behind ?yard / ?icosa). Pure markup + CSS:
- * no three.js, no canvas, no lazy chunk — the tech section costs nothing to
- * download or mount, and renders identically in lite mode.
+ * "My Techstack" as a bento grid — lite mode's static fallback for the
+ * section (the sphere pit serves everyone else; the Yard and the
+ * icosahedron live behind ?yard / ?icosa). Pure markup + CSS: no three.js,
+ * no canvas, no lazy chunk — it renders identically at any viewport width.
  *
  * Shape: four hero tiles for the stack's backbone (TypeScript, React,
  * JavaScript, Python), eight compact tiles for the rest, and one wide

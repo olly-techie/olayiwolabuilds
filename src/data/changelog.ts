@@ -12,6 +12,13 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-29",
+    title: "Back to the original spheres",
+    detail:
+      "The tech section returns to where it started: thirty glossy spheres wearing the stack logos, drifting in the pointer-repel field. The sticker round and the bento experiment are retired — the bento grid now only helps out in lite mode.",
+    kind: "fix",
+  },
+  {
+    date: "2026-10-29",
     title: "Tech section went bento",
     detail:
       "Out with the floating balls, in with honest tiles: the stack now lays out as a bento grid — the backbone techs get real estate, the rest stack up clean, and the page downloads none of the 3D weight anymore. The yard still sits at ?yard for whenever the game-dev era starts.",

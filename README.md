@@ -11,13 +11,12 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + three** for the tech section's 3D flag variants in
-  `src/components/TechStack.tsx` (`?yard` playground, `?icosa` — a white,
-  draggable icosahedron whose 20 facets carry the stack logos from a single
-  runtime-painted texture atlas; no physics runtime). The chunk is ~230 KB
-  gzipped of three.js core, and it only downloads for flag visitors — the
-  default tech section is the static bento grid in
-  `src/components/TechBento.tsx`. The environment map is baked at runtime
+- **@react-three/fiber + three** for the tech section's sphere pit in
+  `src/components/TechStack.tsx` (default look; `?yard` playground and
+  `?icosa` — the icosahedron whose 20 facets carry the stack logos from a
+  single runtime-painted texture atlas — ride behind flags). The chunk is
+  ~230 KB gzipped of three.js core, deferred to idle; the physics is
+  hand-rolled, no runtime. The environment map is baked at runtime
   from three's `RoomEnvironment`, no HDR asset. Rust left the stack; the
   techs are 12.
 - **react-icons / react-fast-marquee** for UI odds and ends.
@@ -119,19 +118,23 @@ deliverability dependency.
   `localStorage` (`olly-motion-v2`). It is opt-in: the OS
   `prefers-reduced-motion` setting is not allowed to turn the whole site static
   (individual CSS animations still respect it). Lite skips the loader,
-  ScrollSmoother, the custom cursor, the 3D tech variants and GSAP
+  ScrollSmoother, the custom cursor, the 3D tech pit and GSAP
   entrances. A toggle lives in the shortcuts panel (`?`).
-- **The bento grid (tech section, default)**: the techstack section is a
-  static bento grid in `src/components/TechBento.tsx` — four hero tiles for
-  the stack's backbone (TypeScript, React, JavaScript, Python), eight
-  compact tiles for the rest, and a wide splash tile pointing at Work.
-  Pure markup + CSS, no WebGL, no lazy chunk: the tech section downloads
-  nothing beyond its images. Tile spans pack hole-free at 6/4/2 columns by
+- **The sphere pit (tech section, default)**: the techstack section is
+  round one's pit — 30 glossy logo-textured spheres in a weightless cluster
+  (`PitSection` in `src/components/TechStack.tsx`). The physics is the
+  tuned hand-rolled sim (centripetal pull scaled by 1/scale³, pairwise
+  bounce, pointer-as-repeller, scheduled stirs) — no physics runtime, no
+  WASM. The cluster wakes when the Work section reaches the viewport
+  midpoint; the render loop pauses off-screen and the chunk is deferred to
+  browser-idle (~230 KB gz of three.js) so it never fights the loader.
+- **The bento grid (lite mode only)**: `src/components/TechBento.tsx` is the
+  static fallback — four hero tiles for the stack's backbone (TypeScript,
+  React, JavaScript, Python), eight compacts, and a splash tile pointing at
+  Work. Pure markup + CSS. Tile spans pack hole-free at 6/4/2 columns by
   DOM order, and wordmark lockups (see `WORDMARK_LOGOS` in
   `src/data/site.ts`) render without a caption so the name never shows
-  twice. The 3D experiments — the playable Yard and the white icosahedron —
-  ride behind query flags and are the only thing that pulls the
-  ~230 KB three.js chunk.
+  twice. The 3D experiments stay behind flags.
 - **The Yard (behind `?yard`)**: the Bruno-Simon-style playable tech world
   in `src/components/TechWorld.tsx`, parked off the main path. Click the
   yard (or Drive) to take the kart; WASD/arrows drive, Shift boosts, Esc

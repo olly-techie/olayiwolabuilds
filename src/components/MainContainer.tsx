@@ -26,21 +26,13 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   // Resolve once per page load: the class is already on <html> before React
   // renders (see main.tsx), so this only decides which components mount.
   const [lite] = useState(isLiteMode);
-  // The tech section's default is the static bento grid. The 3D variants
-  // (playable Yard / icosahedron) ride behind ?yard / ?icosa and are the
-  // only thing that pulls the three.js chunk — regular visitors never pay
-  // for it at all now.
-  const [variant3D] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.has("yard") || params.has("icosa");
-  });
-  // The 3D chunk is deferred to browser-idle (capped at 2s, rAF-frame
-  // fallback where requestIdleCallback is missing) so its download never
-  // races the loader's char.webp.
+  // The sphere pit's chunk is deferred to browser-idle (capped at 2s,
+  // rAF-frame fallback where requestIdleCallback is missing) so its download
+  // never races the loader's char.webp.
   const [techReady, setTechReady] = useState(false);
 
   useEffect(() => {
-    if (lite || !variant3D) return;
+    if (lite) return;
     const idle = window.requestIdleCallback ?? null;
     let cancel = () => {};
     if (idle) {
@@ -53,7 +45,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       cancel = () => window.clearTimeout(timer);
     }
     return cancel;
-  }, [lite, variant3D]);
+  }, [lite]);
 
   useEffect(() => {
     let splitTimer = 0;
@@ -88,10 +80,10 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
-            {/* Tech: the static bento grid everywhere by default. Only a
-                ?yard / ?icosa visitor (non-lite) mounts the lazy WebGL
-                dispatcher instead. */}
-            {lite || !variant3D ? (
+            {/* Tech: the sphere pit on every non-lite viewport (the round-one
+                look), with the static bento grid as lite mode's no-canvas
+                variant. */}
+            {lite ? (
               <TechBento />
             ) : (
               <SceneBoundary>
