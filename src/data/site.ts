@@ -1,23 +1,15 @@
 /**
  * Single source of truth for identity, contact and availability.
  * Keep the copy here so the hero, contact section and CV modal agree.
+ *
+ * The identity facts live in `site.json` because the Node build step that
+ * emits the static case-study pages (`scripts/gen-static-pages.mjs`) needs the
+ * same values. Availability copy is app-only, so it stays here.
  */
+import identity from "./site.json";
+
 export const site = {
-  name: "Olayiwola Abdullah",
-  handle: "olayiwolabuilds",
-  email: "ollyphel@gmail.com",
-  phone: "+2348083938484",
-  phoneLabel: "+234 808 393 8484",
-  location: "Osun State, Nigeria",
-  timeZone: "Africa/Lagos",
-  timeZoneLabel: "WAT",
-  github: "https://github.com/olly-techie",
-  x: "https://x.com/olayiwolabuilds",
-  facebook: "https://www.facebook.com/olayiwolabuilds",
-  whatsapp: "https://wa.me/2348083938484",
-  aqinode: "https://aqinode.com.ng",
-  /** 2024 was year one, so 2026 is the third. Bump nothing else. */
-  careerStartYear: 2024,
+  ...identity,
   availability: {
     open: true,
     freelance: true,

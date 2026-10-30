@@ -163,6 +163,42 @@
   left: 0;
 }
 
+/* ── Crawlable case-study links (generated at build, one URL per project) ── */
+.landing-case-studies {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.case-studies-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-width: 600px;
+}
+.case-studies-list-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+.case-studies-list-link {
+  font-weight: 600;
+  color: var(--accentColor);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.case-studies-list-link:hover {
+  color: var(--backgroundColor);
+}
+.case-studies-list-category {
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .landing-intro h2 {
   margin: 0;
   color: var(--accentColor);
