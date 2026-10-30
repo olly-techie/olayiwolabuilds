@@ -89,8 +89,16 @@ pnpm preview    # serve dist/ locally
   the tab becomes visible. It renders independently of the REST stats, so it
   still appears when GitHub rate-limits the other calls.
 - **SEO / social cards**: `index.html` (title, description, OG/Twitter cards,
-  JSON-LD). Canonical domain: `olayiwolabuilds.aqinode.com.ng`; startup site:
-  `aqinode.com.ng`.
+  inline JSON-LD graph: Person + WebSite + ProfilePage). Canonical domain:
+  `olayiwolabuilds.aqinode.com.ng`; startup site: `aqinode.com.ng`.
+  `public/robots.txt` + `public/sitemap.xml` cover crawlers (the hash-routed
+  case studies are fragments, not URLs, so one canonical entry is right).
+  **The CSP allow-lists the inline JSON-LD with a sha256 hash** — editing the
+  structured data without updating that hash would make browsers drop it
+  silently, so `npm run build` now runs `scripts/verify-seo.mjs` (postbuild),
+  which re-hashes the built HTML, checks it appears in `vercel.json`,
+  validates the JSON-LD graph and the core meta/limits, and fails the build
+  otherwise.
 - **Sphere logos**: `imageUrls` in `src/components/TechStack.tsx` (files in
   `public/images/`).
 - **Design tokens**: `--accentColor` / `--backgroundColor` in

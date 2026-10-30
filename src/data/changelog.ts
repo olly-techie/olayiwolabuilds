@@ -11,6 +11,13 @@ export type ChangelogEntry = {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-10-30",
+    title: "Wired for search",
+    detail:
+      "Search engines and link unfurls get the full picture now: a tighter title and description, a machine-readable profile graph (who I am, what I build with, where the work lives), robots and sitemap files, and a build check so the structured data can't silently drop out of the security policy.",
+    kind: "feature",
+  },
+  {
     date: "2026-10-29",
     title: "Back to the original spheres",
     detail:

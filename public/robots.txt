@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Hash-routed case studies (#work/<slug>) are fragments of this page, not
+# separate URLs — one canonical entry is correct.
+Sitemap: https://olayiwolabuilds.aqinode.com.ng/sitemap.xml
