@@ -468,20 +468,22 @@ const spheres = [...Array(30)].map(() => ({
 
 // Centripetal acceleration at scale 1 (see header note).
 const PULL = new THREE.Vector3(12, 36, 12);
-const POINTER_RADIUS = 2;
-// The pit doubles as the stack showcase: calm enough that a logo can be
-// read, with a strong pointer repel so a hover fans the cluster out.
-const REPEL = 40;
+const POINTER_RADIUS = 2.4;
+// The pit doubles as the stack showcase, so the hover still has to fan the
+// cluster out — but the ambient field is wide awake now (2026-10-30 retune:
+// the calm pass had made the whole thing read as sleepy).
+const REPEL = 55;
 const WALL_Z = 6;
-// Quiet ambient motion; the pointer is what makes the field explode.
-const DAMP = 0.55;
+// Livelier ambient motion: less friction, more constant jitter. The pointer
+// remains the loudest thing in the room.
+const DAMP = 0.35;
 const BOUNCE = 0.7;
-// Barely-there drift instead of a dead stop, and nearly static rotations —
-// a spinning ball is a logo nobody can read.
-const JITTER = 3;
-const STIR_PERIOD = 2.5;
-const STIR_BALLS = 3;
-const STIR_SPEED = 2;
+// Constant drift (not bare-minimum), and slow rotations that stirs keep
+// topping up — a dead-frozen logo reads as a still image, not a exhibit.
+const JITTER = 6;
+const STIR_PERIOD = 1.5;
+const STIR_BALLS = 5;
+const STIR_SPEED = 3;
 
 type Ball = {
   scale: number;
@@ -504,7 +506,8 @@ const balls: Ball[] = spheres.map(({ scale, materialIndex }) => ({
   material: materials[materialIndex],
   pos: new THREE.Vector3(r(16), r(12), r(2 * WALL_Z)),
   vel: new THREE.Vector3(r(2), r(2), r(1)),
-  spin: new THREE.Vector3(r(0.08), r(0.08), r(0.08)),
+  // Slow visible tumble (0.22 rad/s peak) instead of a frozen logo.
+  spin: new THREE.Vector3(r(0.22), r(0.22), r(0.22)),
 }));
 
 const pointerPos = new THREE.Vector3(100, 100, 100);
@@ -557,6 +560,13 @@ function Pit({ isActive }: { isActive: boolean }) {
           scratchN.set(r(2), r(2), r(2)).normalize(),
           STIR_SPEED * (0.6 + Math.random() * 0.4)
         );
+        // Top up the tumble too: spin decays with angular damping, so
+        // without this the spheres settle into frozen logos. Kept modest —
+        // rotation adds life, but a logo that blurs past is worse than a
+        // still one (the calibration that replaced the original pit).
+        ball.spin.x += r(0.35);
+        ball.spin.y += r(0.35);
+        ball.spin.z += r(0.35);
       }
     }
     const wallX = Math.max(1, viewport.width / 2 - 0.5);
