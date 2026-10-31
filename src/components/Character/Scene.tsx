@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { setProgress } from "../Loading";
-import { useLoading } from "../../context/LoadingProvider";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 import { isLiteMode } from "../../utils/lite";
 
@@ -13,14 +11,14 @@ const CharacterScene = () => {
   const [stopped, setStopped] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const releasedRef = useRef(false);
-  const progressRef = useRef<ReturnType<typeof setProgress> | null>(null);
-  const { setLoading } = useLoading();
 
-  // Simulated progress; the "character" is a local image, so this completes
-  // almost instantly once the image arrives.
+  // This scene only owns its own visual state (the "loaded" reveal) and the
+  // scroll timelines keyed to the character slot. The loader's progress ramp
+  // is intentionally NOT driven from here: MainContainer only mounts this
+  // component above 1024px (and Landing drops it on mobile), so tying the
+  // loader to it left the percentage stuck at 0% on narrow viewports. The
+  // LoadingProvider now owns the ramp and observes the portrait directly.
   useEffect(() => {
-    progressRef.current = setProgress((value) => setLoading(value));
-
     const img = imgRef.current;
     if (img?.complete) {
       onImageLoad();
@@ -29,27 +27,13 @@ const CharacterScene = () => {
       img?.addEventListener("error", onImageLoad);
     }
 
-    // Safety net: the loader must never hang on a single asset. If the
-    // portrait is still trickling in after 2.5s (throttled mobile network),
-    // release the ramp anyway — the character container fades in on its own
-    // whenever the img finally lands, so the page never waits for it.
-    const deadline = window.setTimeout(onImageLoad, 2500);
-
     return () => {
-      window.clearTimeout(deadline);
-      // Kill this mount's ramp: a StrictMode remount creates its own handle,
-      // and letting the old one keep firing setLoading made the percentage
-      // flicker non-monotonically between two racing ramps.
-      progressRef.current?.stop();
-      // The img events above belong to this mount; reset release state so the
-      // next mount can run its own onImageLoad and release its own fresh
-      // ramp (releasedRef persisting across remounts would starve the new
-      // mount's release path).
+      // The img events belong to this mount; reset reveal state so a StrictMode
+      // remount can run its own onImageLoad.
       releasedRef.current = false;
       img?.removeEventListener("load", onImageLoad);
       img?.removeEventListener("error", onImageLoad);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Desktop only (the CSS rule is gated to >=1025px): the fixed character slot
@@ -83,8 +67,7 @@ const CharacterScene = () => {
   }, []);
 
   const onImageLoad = () => {
-    // Idempotent: the deadline and the img's own load event race, so a
-    // second fire must be a no-op.
+    // Idempotent: a StrictMode remount can re-fire this via img.complete.
     if (releasedRef.current) return;
     releasedRef.current = true;
     setLoaded(true);
@@ -99,7 +82,6 @@ const CharacterScene = () => {
     } catch (err) {
       console.warn("scroll timelines failed", err);
     }
-    progressRef.current?.loaded();
   };
 
   return (
