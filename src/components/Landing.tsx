@@ -12,9 +12,13 @@ const PHRASES: [string, string][] = [
 const INTERVAL = 2800;
 
 const Landing = ({ children }: { children?: React.ReactNode }) => {
-  void children;
-  // children is kept for type-compatibility with MainContainer; case-study
-  // links are hard-coded in the markup below and rendered regardless.
+  // children is the character scene, passed by MainContainer only on mobile
+  // (isDesktopView is false there). Rendering it is load-bearing twice over:
+  // it's the mobile portrait, AND it's the component that runs setProgress()
+  // to drive the loader and builds the site-wide scroll timelines. Dropping
+  // it (as the SEO commit 5bd443a accidentally did) left the loader stuck at
+  // 0% on every narrow viewport. It's absolutely positioned, so it doesn't
+  // disturb the case-study links below.
   // Rotate the two-word title ("AI BUILDER" <-> "PRODUCTS ENGINEER"). The
   // title is ONE line of two side-by-side word divs; the interval slides
   // them out, rewrites both, and slides the new phrase in. (The template's
@@ -111,6 +115,7 @@ const Landing = ({ children }: { children?: React.ReactNode }) => {
             </ul>
           </section>
         </div>
+        {children}
       </div>
     </>
   );
