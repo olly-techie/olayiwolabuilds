@@ -164,9 +164,14 @@
 }
 
 /* ── Crawlable case-study links (generated at build, one URL per project) ── */
+/* Rendered as a sibling AFTER the fixed-height hero (not inside it), so it
+   gets the same horizontal gutter the hero's inner container had, plus clear
+   separation from the hero above and the About section below. */
 .landing-case-studies {
-  margin-top: 32px;
-  padding-top: 24px;
+  width: var(--cWidth);
+  max-width: var(--cMaxWidth);
+  margin: 0 auto;
+  padding: 40px 0 72px;
   border-top: 1px solid var(--line);
 }
 .case-studies-list {

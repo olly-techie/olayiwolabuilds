@@ -94,29 +94,38 @@ const Landing = ({ children }: { children?: React.ReactNode }) => {
             </h2>
           </div>
           <br /><br />
-          {/* Crawlable case-study links — each /work/<slug> is a static page
-              with its own title, schema.org microdata and OG image, so search
-              engines can index individual projects. */}
-          <section className="landing-case-studies" aria-label="Case studies">
-            <h3>Selected work</h3>
-            <ul className="case-studies-list">
-              {projectLinks.map((p) => (
-                <li key={p.slug} className="case-studies-list-item">
-                  <a
-                    href={`/work/${p.slug}`}
-                    className="case-studies-list-link"
-                    rel="noopener noreferrer"
-                  >
-                    {p.title}
-                  </a>
-                  <span className="case-studies-list-category">{p.category}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
         {children}
       </div>
+      {/* Crawlable case-study links — each /work/<slug> is a static page with
+          its own title, schema.org microdata and OG image, so search engines
+          can index individual projects.
+
+          These sit BELOW the hero (which is a fixed var(--vh) box where the
+          name and title are absolutely positioned) rather than inside it. The
+          SEO commit dropped them into .landing-container's normal flow, where
+          they ran straight through "ØLAYIWOLA ABDULLAH" and the portrait — a
+          ~294px block overlapping the intro at y=101 (mobile) / y=259
+          (desktop). As siblings of the hero they keep the same gutter, stay in
+          the DOM for crawlers, and can't collide with the absolutely-placed
+          hero pieces. */}
+      <section className="landing-case-studies" aria-label="Case studies">
+        <h3>Selected work</h3>
+        <ul className="case-studies-list">
+          {projectLinks.map((p) => (
+            <li key={p.slug} className="case-studies-list-item">
+              <a
+                href={`/work/${p.slug}`}
+                className="case-studies-list-link"
+                rel="noopener noreferrer"
+              >
+                {p.title}
+              </a>
+              <span className="case-studies-list-category">{p.category}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 };
