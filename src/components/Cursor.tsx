@@ -37,9 +37,8 @@ const Cursor = () => {
     };
     frame = requestAnimationFrame(loop);
 
-    // Delegated handlers instead of querySelectorAll at mount. This keeps
-    // working for content that exists only after lazy chunks resolve
-    // (TechStack, etc.) and never leaks listeners on unmount.
+    // Delegated handlers instead of querySelectorAll at mount: works for
+    // content added after mount and never leaks listeners on unmount.
     const onOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const el = target?.closest?.("[data-cursor]") as HTMLElement | null;

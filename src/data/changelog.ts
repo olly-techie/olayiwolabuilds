@@ -11,6 +11,13 @@ export type ChangelogEntry = {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-06",
+    title: "How I work, not what I use",
+    detail:
+      "The logo gallery is gone. The old tech section showed a stack of tools; now it shows the four rules behind the work — idea to live alone, AI that earns its place, speed as a feature, and small tools that get used. The sphere pit, constellation, bento, icosahedron and Yard are retired, and three.js is out of the bundle.",
+    kind: "change",
+  },
+  {
     date: "2026-10-30",
     title: "Wired for search",
     detail:

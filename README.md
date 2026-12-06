@@ -11,14 +11,10 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 - **GSAP**: ScrollTrigger, ScrollSmoother and SplitText (bundled in the
   standard `gsap` package since 3.12) drive the loader flow, smooth scrolling,
   split-text reveals and scroll-scrubbed section animations.
-- **@react-three/fiber + three** for the tech section's sphere pit in
-  `src/components/TechStack.tsx` (default look; `?yard` playground and
-  `?icosa` — the icosahedron whose 20 facets carry the stack logos from a
-  single runtime-painted texture atlas — ride behind flags). The chunk is
-  ~230 KB gzipped of three.js core, deferred to idle; the physics is
-  hand-rolled, no runtime. The environment map is baked at runtime
-  from three's `RoomEnvironment`, no HDR asset. Rust left the stack; the
-  techs are 12.
+- **No WebGL in the bundle.** The 2026 cut removed the sphere pit, the
+  constellation, the bento, the icosahedron and the `?yard` playground along
+  with `@react-three/fiber` / `three` (~230 KB gz). Their section is now
+  `HowIWork.tsx` — plain markup and CSS.
 - **react-icons / react-fast-marquee** for UI odds and ends.
 - **Go and Bash** for services, scripts and tooling where they fit better than
   the web stack.
@@ -35,7 +31,7 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
 ├── index.html                     # SEO/OG/Twitter meta + JSON-LD
 ├── public/
 │   ├── favicon.svg
-│   ├── images/                    # portrait, project shots, sphere textures
+│   ├── images/                    # portrait and project shots
 │   ├── olayiwola-abdullah_CV.pdf   # full-stack
 │   └── olayiwola-abdullah-ai_CV.pdf
 └── src/
@@ -48,7 +44,7 @@ Live: [https://olayiwolabuilds.aqinode.com.ng](https://olayiwolabuilds.aqinode.c
         ├── MainContainer.tsx      # page composition & responsive flip
         ├── Loading.tsx            # loader screen + fake-progress ramp
         ├── Navbar.tsx             # creates the ScrollSmoother singleton
-        ├── Landing, About, WhatIDo, Career, Work, Contact, TechStack
+        ├── Landing, About, WhatIDo, Career, Work, Contact, HowIWork
         ├── Work, ProjectDrawer, Lightbox, Changelog
         ├── CvModal, Shortcuts, Availability, ContactForm, Github
         ├── ContributionHeatmap.tsx # self-updating GitHub calendar
@@ -99,8 +95,6 @@ pnpm preview    # serve dist/ locally
   which re-hashes the built HTML, checks it appears in `vercel.json`,
   validates the JSON-LD graph and the core meta/limits, and fails the build
   otherwise.
-- **Sphere logos**: `imageUrls` in `src/components/TechStack.tsx` (files in
-  `public/images/`).
 - **Design tokens**: `--accentColor` / `--backgroundColor` in
   `src/index.css`.
 
@@ -126,37 +120,12 @@ deliverability dependency.
   `localStorage` (`olly-motion-v2`). It is opt-in: the OS
   `prefers-reduced-motion` setting is not allowed to turn the whole site static
   (individual CSS animations still respect it). Lite skips the loader,
-  ScrollSmoother, the custom cursor, the 3D tech pit and GSAP
-  entrances. A toggle lives in the shortcuts panel (`?`).
-- **The sphere pit (tech section, default)**: the techstack section is
-  round one's pit — 30 glossy logo-textured spheres in a weightless cluster
-  (`PitSection` in `src/components/TechStack.tsx`). The physics is the
-  tuned hand-rolled sim (centripetal pull scaled by 1/scale³, pairwise
-  bounce, pointer-as-repeller, scheduled stirs) — no physics runtime, no
-  WASM. The cluster wakes when the Work section reaches the viewport
-  midpoint; the render loop pauses off-screen and the chunk is deferred to
-  browser-idle (~230 KB gz of three.js) so it never fights the loader.
-- **The bento grid (lite mode only)**: `src/components/TechBento.tsx` is the
-  static fallback — four hero tiles for the stack's backbone (TypeScript,
-  React, JavaScript, Python), eight compacts, and a splash tile pointing at
-  Work. Pure markup + CSS. Tile spans pack hole-free at 6/4/2 columns by
-  DOM order, and wordmark lockups (see `WORDMARK_LOGOS` in
-  `src/data/site.ts`) render without a caption so the name never shows
-  twice. The 3D experiments stay behind flags.
-- **The Yard (behind `?yard`)**: the Bruno-Simon-style playable tech world
-  in `src/components/TechWorld.tsx`, parked off the main path. Click the
-  yard (or Drive) to take the kart; WASD/arrows drive, Shift boosts, Esc
-  hops out, and approaching a kiosk opens that tech's panel with project
-  chips that deep-link into `#work/<slug>`. The live kiosk also spins its
-  projects in 3D — screenshot planes orbit the kiosk and click straight
-  into their case studies. Rolling into a kiosk radius softly brakes so
-  the panel reads. Touch devices get an on-screen pad (hold to
-  steer/gas/boost) or tap a kiosk to glide there. Engine/chime/bump audio
-  is synthesized in WebAudio (no files), starts only once you drive, and a
-  corner toggle mutes it (kept in localStorage).
-- **`?icosa`**: the white icosahedron variant — 20 faces signed with one
-  runtime-painted atlas — stays reviewable behind the flag. Rust left the
-  stack in 2026-10 (12 techs).
+  ScrollSmoother, the custom cursor and GSAP entrances. A toggle lives in the
+  shortcuts panel (`?`).
+- **The tech section (`HowIWork.tsx`)**: four principles — idea to live alone,
+  AI that earns its place, speed as a feature, small tools used often. Pure
+  markup and CSS, identical in lite mode; the logo gallery and all its 3D
+  experiments were removed in 2026.
 - **Keyboard**: arrows step the Work carousel while it is in view, `Home`/`End`
   jump to the first/last project, `?` opens the shortcuts sheet and `Esc` closes
   the topmost overlay.
@@ -220,7 +189,6 @@ dev dependencies before each deploy.
 - The character slot's hide/show state is driven by a ScrollTrigger on
   `.whatIDO`, not a raw `scroll` listener — ScrollSmoother keeps easing after
   the last native scroll event, so a listener can miss the scroll-up case.
-- `TechStack`'s canvas pauses (`frameloop="never"`) while off-screen.
 - Deploy target is Vercel (static Vite output; no server functions); the repo
   is pnpm-only (`pnpm-lock.yaml`, no `package-lock.json`).
 
