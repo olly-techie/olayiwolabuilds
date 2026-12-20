@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { profile } from '@/lib/profile'
 import { getProject, projects } from '@/lib/projects'
@@ -42,7 +41,6 @@ export default async function CaseStudy({ params }: PageProps) {
 
   return (
     <>
-      <Nav />
       <main className="shell case">
         <Link href="/#work" className="case-back">
           ← all work

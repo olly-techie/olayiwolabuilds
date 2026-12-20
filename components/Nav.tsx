@@ -6,12 +6,12 @@ export default function Nav() {
     <header className="site-header">
       <div className="shell nav">
         <Link href="/" className="brand" aria-label={`${profile.name} - home`}>
-          olly<em>.</em>builds
+          olayiwola<em>builds</em>
         </Link>
         <nav className="nav-links" aria-label="Primary">
-          <Link href="/#work">work</Link>
-          <Link href="/#stack">stack</Link>
-          <Link href="/#contact">contact</Link>
+          <Link href="/#work" scroll={false}>work</Link>
+          <Link href="/#stack" scroll={false}>stack</Link>
+          <Link href="/#contact" scroll={false}>contact</Link>
           <a className="nav-cta" href={`mailto:${profile.email}`}>
             {profile.email} ↗
           </a>

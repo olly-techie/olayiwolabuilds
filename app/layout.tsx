@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { profile, site } from '@/lib/profile'
+import Loader from '@/components/Loader'
+import SmoothScroll from '@/components/SmoothScroll'
+import ThemeProvider from '@/components/ThemeProvider'
+import DynamicBar from '@/components/DynamicBar'
 import './globals.css'
 
 const mono = Geist_Mono({
@@ -52,7 +56,24 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${mono.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.classList.add('theme-light')}catch(e){}",
+          }}
+        />
+        <Loader />
+        {/* Without JS the loader never sets data-loaded (leaving the gated
+            hero entrance paused) and would cover the page — undo both. */}
+        <noscript>
+          <style>{'.loader{display:none} html .rise{animation-play-state:running!important}'}</style>
+        </noscript>
+        <ThemeProvider>
+          <DynamicBar />
+          <SmoothScroll>{children}</SmoothScroll>
+        </ThemeProvider>
+      </body>
     </html>
   )
 }

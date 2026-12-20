@@ -33,7 +33,7 @@ app/
   work/[slug]/page.tsx  one case study per project (statically generated)
   opengraph-image.tsx   generated OG card
   robots.ts, sitemap.ts
-components/             Nav, Terminal, WorkList, StackTable, LocalTime, Footer
+components/             Loader, Nav, Terminal, WorkList, StackTable, LocalTime, Footer
 lib/
   profile.ts            name, links, bio, stack groups
   projects.ts           project + case-study content

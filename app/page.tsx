@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import Nav from '@/components/Nav'
 import Terminal from '@/components/Terminal'
 import WorkList from '@/components/WorkList'
 import StackTable from '@/components/StackTable'
@@ -12,7 +11,6 @@ const delay = (s: number) => ({ '--d': `${s}s` }) as CSSProperties
 export default function Home() {
   return (
     <>
-      <Nav />
       <main>
         <div className="shell">
           {/* hero */}
