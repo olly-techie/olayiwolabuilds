@@ -55,12 +55,6 @@ export default async function CaseStudy({ params }: PageProps) {
           <p className="case-tagline">{project.tagline}.</p>
         </header>
 
-        {project.image && (
-          <div className="case-image">
-            <img src={project.image} alt={project.name} />
-          </div>
-        )}
-
         <dl className="case-meta">
           <div>
             <dt>role</dt>

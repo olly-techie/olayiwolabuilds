@@ -6,7 +6,6 @@ export type Project = {
   stack: string[]
   status: string
   url?: string
-  image?: string
   problem: string
   build: string[]
   ships: string[]
@@ -22,7 +21,6 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Gemini', 'Groq', 'OpenRouter', 'RAG'],
     status: 'Live',
     url: 'https://aqinode.com.ng',
-    image: '/work/aqinode.jpg',
     problem:
       'Most AI demos die at the notebook stage: the prompt works in isolation, then falls apart against real inputs. Aqinode exists to close that gap. Ideas are wired into live workflows first, and only the ones that hold up get turned into products.',
     build: [
@@ -43,7 +41,6 @@ export const projects: Project[] = [
       'Desktop voice assistant with realtime speech, local memory that survives restarts, and conversational control of the desktop.',
     stack: ['Realtime speech', 'Local memory', 'Desktop control'],
     status: 'Shipped',
-    image: '/work/kayla.jpg',
     problem:
       'Voice assistants usually fail in the gap between hearing a request and acting on it. Kayla keeps that loop local: audio is transcribed in real time, intent is resolved on the machine, and the reply is spoken back without a push-to-talk step.',
     build: [
@@ -65,7 +62,6 @@ export const projects: Project[] = [
     stack: ['Agent Skill', 'SKILL.md', 'Bash'],
     status: 'Shipped',
     url: 'https://github.com/olly-techie/frontier-workflow',
-    image: '/work/frontier-workflow.jpg',
     problem:
       'Coding agents tend to jump straight into editing: no orienting in the repo, no plan for risky changes, and a "this should work" at the end instead of a test run. The failure is process, not intelligence — the habits that make frontier models reliable on real tasks are missing from the prompt.',
     build: [
@@ -86,7 +82,6 @@ export const projects: Project[] = [
       'One-command Node.js server for sending files over local WiFi, with link and QR handoff. No cloud, no account, no upload queue.',
     stack: ['Node.js', 'Local WiFi', 'QR handoff'],
     status: 'Shipped',
-    image: '/work/lanshare.jpg',
     problem:
       'Sending a file between two devices on the same desk should not involve uploading it to someone else\u2019s server. LANShare starts a small Node server that serves a drag-and-drop page to everything on the local WiFi.',
     build: [
@@ -107,7 +102,6 @@ export const projects: Project[] = [
       'Python terminal app that syncs LRC lyrics from LRCLIB and renders the current line as large ASCII art.',
     stack: ['Python', 'Terminal UI', 'LRCLIB'],
     status: 'Shipped',
-    image: '/work/lyrics-tui.jpg',
     problem:
       'Lyrics apps assume a browser is acceptable. Lyrics-TUI assumes the terminal is where you already are: it fetches timestamped LRC lyrics from LRCLIB and follows the playing track line by line.',
     build: [
@@ -128,7 +122,6 @@ export const projects: Project[] = [
       'Wraps wireless Android screen mirroring in a single Bash script: pair once over USB, then mirror with scrcpy over WiFi on a Linux desktop.',
     stack: ['Bash', 'scrcpy', 'adb'],
     status: 'Shipped',
-    image: '/work/syncro.jpg',
     problem:
       'scrcpy is excellent, and its wireless setup is a pile of adb flags nobody remembers. Syncro reduces the whole process to one Bash script: plug the phone in once to pair, unplug, and the screen appears on the desktop over WiFi.',
     build: [
