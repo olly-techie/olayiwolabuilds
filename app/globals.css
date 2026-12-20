@@ -1302,6 +1302,44 @@ button {
   }
 }
 
+/* ---------- what i do ---------- */
+
+.what-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 28px);
+}
+
+.what-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: clamp(20px, 3vw, 28px);
+  transition: border-color 0.25s var(--ease);
+}
+
+.what-card:hover {
+  border-color: var(--amber);
+}
+
+.what-title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+.what-body {
+  color: var(--muted);
+  font-size: 13.5px;
+  max-width: 40ch;
+}
+
+@media (max-width: 640px) {
+  .what-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- motion ---------- */
 
 .rise {

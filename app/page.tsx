@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import Terminal from '@/components/Terminal'
 import WorkList from '@/components/WorkList'
+import WhatIDo from '@/components/WhatIDo'
 import StackTable from '@/components/StackTable'
 import Footer from '@/components/Footer'
 import { profile } from '@/lib/profile'
@@ -72,6 +73,17 @@ export default function Home() {
                 </p>
               </div>
             </div>
+          </section>
+
+          {/* what i do */}
+          <section className="section" id="services" aria-labelledby="services-title">
+            <div className="sec-head">
+              <h2 className="sec-title" id="services-title">
+                what i do
+              </h2>
+              <span className="sec-meta">chosen per job, not per trend</span>
+            </div>
+            <WhatIDo />
           </section>
 
           {/* work */}

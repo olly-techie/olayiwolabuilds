@@ -60,6 +60,9 @@ export default function DynamicBar() {
           <Link href="/" scroll={false} onClick={() => setOpen(false)}>
             home
           </Link>
+          <Link href="/#services" scroll={false} onClick={() => setOpen(false)}>
+            what i do
+          </Link>
           <Link href="/#work" scroll={false} onClick={() => setOpen(false)}>
             work
           </Link>
