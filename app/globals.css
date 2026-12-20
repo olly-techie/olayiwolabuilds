@@ -1192,10 +1192,18 @@ button {
   color: var(--amber);
 }
 
-.dynbar-hint {
-  font-size: 11px;
+.dynbar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
-  letter-spacing: 0.04em;
+  line-height: 0;
+  transition: color 0.2s var(--ease);
+}
+
+.dynbar-pill:hover .dynbar-icon,
+.dynbar-pill.is-open .dynbar-icon {
+  color: var(--amber);
 }
 
 .dynbar-panel {

@@ -42,8 +42,16 @@ export default function DynamicBar() {
       >
         <span className="dynbar-dot" aria-hidden />
         <span className="dynbar-brand">olayiwola<em>builds</em></span>
-        <span className="dynbar-hint" aria-hidden>
-          {open ? 'close' : 'menu'}
+        <span className="dynbar-icon" aria-hidden>
+          {open ? (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          )}
         </span>
       </button>
 
