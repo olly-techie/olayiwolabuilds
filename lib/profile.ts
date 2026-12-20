@@ -24,6 +24,8 @@ export const profile = {
     { title: 'Mobile apps', body: 'Cross-platform apps that feel native and respect the device.' },
     { title: 'Backend & APIs', body: 'Go, Node or PHP services, data, auth and the glue between them.' },
     { title: 'AI infra', body: 'Model routing, RAG, evals and the plumbing that keeps LLM features in production.' },
+    { title: 'Linux & CLI tools', body: 'Bash scripts and small utilities that make a Linux desktop feel like home.' },
+    { title: 'Agent skills', body: 'Reusable SKILL.md workflows that teach coding agents how to orient, plan and ship.' },
   ],
   // Long-form stack list, grouped the way a spec sheet would list them.
   stack: [
