@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist_Mono, Instrument_Serif } from 'next/font/google'
-import { profile, site } from '@/lib/profile'
-import Loader from '@/components/Loader'
+import { copy, profile, site } from '@/lib/profile'
 import SmoothScroll from '@/components/SmoothScroll'
 import ThemeProvider from '@/components/ThemeProvider'
 import DynamicBar from '@/components/DynamicBar'
+import CommandPaletteMount from '@/components/CommandPaletteMount'
+import ScrollEffects from '@/components/ScrollEffects'
 import './globals.css'
 
 const mono = Geist_Mono({
@@ -24,11 +25,10 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: {
-    default: `${profile.name} · Software Engineer & AI Product Builder`,
+    default: `${profile.shortName} · ${profile.role}`,
     template: `%s · ${profile.name}`,
   },
-  description:
-    'Full-stack software engineer and AI builder. I ship React, TypeScript and Go products, with practical LLM features built on Gemini, Groq and RAG.',
+  description: copy.hero.sub,
   authors: [{ name: profile.name, url: site }],
   creator: profile.name,
   alternates: { canonical: '/' },
@@ -37,9 +37,8 @@ export const metadata: Metadata = {
     siteName: profile.handle,
     locale: 'en',
     url: site,
-    title: `${profile.name} · Software Engineer & AI Product Builder`,
-    description:
-      'Full-stack engineer building practical AI products with Gemini, Groq, OpenRouter and RAG. Projects, stack and contact.',
+    title: `${profile.shortName} · ${profile.role}`,
+    description: copy.hero.sub,
   },
   twitter: {
     card: 'summary_large_image',
@@ -60,17 +59,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.classList.add('theme-light')}catch(e){}",
+              "try{var p=localStorage.getItem('omarchy-palette');if(p==='light'||p==='dark'||p==='amber'||p==='nord'){document.documentElement.dataset.palette=p;document.documentElement.classList.toggle('theme-light',p==='light');document.documentElement.style.colorScheme=p==='light'?'light':'dark'}}catch(e){}",
           }}
         />
-        <Loader />
-        {/* Without JS the loader never sets data-loaded (leaving the gated
-            hero entrance paused) and would cover the page — undo both. */}
-        <noscript>
-          <style>{'.loader{display:none} html .rise{animation-play-state:running!important}'}</style>
-        </noscript>
         <ThemeProvider>
           <DynamicBar />
+          <CommandPaletteMount />
+          <ScrollEffects />
           <aside className="spec-rail" aria-hidden="true">
             <span>olayiwolabuilds · portfolio · {new Date().getFullYear()}</span>
           </aside>

@@ -1,41 +1,65 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import type { OmarchyPalette } from '@/lib/profile'
 
 type Theme = 'dark' | 'light'
 
-const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
+type ThemeContextValue = {
+  theme: Theme
+  toggle: () => void
+  palette: OmarchyPalette
+  setPalette: (p: OmarchyPalette) => void
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
   theme: 'dark',
   toggle: () => {},
+  palette: 'dark',
+  setPalette: () => {},
 })
 
 export function useTheme() {
   return useContext(ThemeContext)
 }
 
+function applyPalette(palette: OmarchyPalette) {
+  const root = document.documentElement
+  root.dataset.palette = palette
+  root.classList.toggle('theme-light', palette === 'light')
+  root.style.colorScheme = palette === 'light' ? 'light' : 'dark'
+}
+
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark')
+  const [palette, setPaletteState] = useState<OmarchyPalette>('dark')
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('theme') as Theme | null
-    const initial: Theme =
-      stored === 'light' || stored === 'dark'
+    const stored = window.localStorage.getItem('omarchy-palette') as OmarchyPalette | null
+    const initial: OmarchyPalette =
+      stored === 'dark' || stored === 'light' || stored === 'amber' || stored === 'nord'
         ? stored
         : window.matchMedia('(prefers-color-scheme: light)').matches
           ? 'light'
           : 'dark'
-    setTheme(initial)
-    document.documentElement.classList.toggle('theme-light', initial === 'light')
+    setPaletteState(initial)
+    applyPalette(initial)
   }, [])
 
-  function toggle() {
-    setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark'
-      window.localStorage.setItem('theme', next)
-      document.documentElement.classList.toggle('theme-light', next === 'light')
+  const setPalette = useCallback((next: OmarchyPalette) => {
+    window.localStorage.setItem('omarchy-palette', next)
+    setPaletteState(next)
+    applyPalette(next)
+  }, [])
+
+  const toggle = useCallback(() => {
+    setPaletteState((prev) => {
+      const next: OmarchyPalette = prev === 'light' ? 'dark' : 'light'
+      window.localStorage.setItem('omarchy-palette', next)
+      applyPalette(next)
       return next
     })
-  }
+  }, [])
 
-  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>
+  const theme: Theme = palette === 'light' ? 'light' : 'dark'
+  return <ThemeContext.Provider value={{ theme, toggle, palette, setPalette }}>{children}</ThemeContext.Provider>
 }

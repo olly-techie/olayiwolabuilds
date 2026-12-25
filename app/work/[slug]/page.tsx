@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
+import ViewTransitionLink from '@/components/ViewTransitionLink'
 import { profile } from '@/lib/profile'
 import { getProject, projects } from '@/lib/projects'
 
@@ -42,79 +42,67 @@ export default async function CaseStudy({ params }: PageProps) {
   return (
     <>
       <main className="shell case">
-        <Link href="/#work" className="case-back">
+        <ViewTransitionLink href="/#work" className="case-back">
           ← all work
-        </Link>
+        </ViewTransitionLink>
 
-        <header>
+        <header style={{ viewTransitionName: `project-${project.slug}` }}>
           <p className="case-kicker">
-            case study {pad(index + 1)} / {pad(projects.length)} ·{' '}
-            <span className="tag">status: {project.status.toLowerCase()}</span>
+            selected work {pad(index + 1)} / {pad(projects.length)} ·{' '}
+            <span className="tag">status: {project.status}</span>
           </p>
           <h1 className="case-title">{project.name}</h1>
-          <p className="case-tagline">{project.tagline}.</p>
         </header>
+
+        <div className="project-shot case-shot" aria-label={project.screenshot ? `${project.name} screenshot` : 'Screenshot pending'}>
+          {project.screenshot ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={project.screenshot} alt={`${project.name} screenshot`} className="project-shot-img" loading="lazy" decoding="async" />
+          ) : (
+            <div className="shot-placeholder">
+              <span className="shot-placeholder-tag">TODO / real screenshot</span>
+              <span className="shot-placeholder-name">{project.name}</span>
+            </div>
+          )}
+        </div>
 
         <dl className="case-meta">
           <div>
-            <dt>role</dt>
-            <dd>built end to end</dd>
-          </div>
-          <div>
-            <dt>stack</dt>
-            <dd>{project.stack.join(', ')}</dd>
-          </div>
-          <div>
             <dt>status</dt>
-            <dd>{project.status.toLowerCase()}</dd>
+            <dd>{project.status}</dd>
           </div>
-          <div>
-            <dt>link</dt>
-            <dd>
-              {project.url ? (
+          {project.url && (
+            <div>
+              <dt>link</dt>
+              <dd>
                 <a href={project.url} target="_blank" rel="noreferrer">
-                  {project.url.replace(/^https?:\/\//, '')}
+                  {project.url.replace(/^https?:\/\//, '')} ↗
                 </a>
-              ) : (
-                <a href={profile.github} target="_blank" rel="noreferrer">
-                  github.com/{profile.githubHandle}
-                </a>
-              )}
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt>profile</dt>
+            <dd>
+              <a href={profile.github} target="_blank" rel="noreferrer">
+                github.com/{profile.githubHandle} ↗
+              </a>
             </dd>
           </div>
         </dl>
 
-        <section className="case-section" aria-labelledby="problem">
-          <h2 id="problem">problem</h2>
+        <section className="case-section" aria-labelledby="summary">
+          <h2 id="summary">overview</h2>
           <div className="case-body">
-            <p>{project.problem}</p>
+            {project.tagline && <p className="case-tagline">{project.tagline}.</p>}
+            <p>{project.summary}</p>
           </div>
         </section>
 
-        <section className="case-section" aria-labelledby="build">
-          <h2 id="build">build</h2>
-          <div className="case-body">
-            {project.build.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-
-        <section className="case-section" aria-labelledby="ships">
-          <h2 id="ships">what ships</h2>
-          <ul className="case-ships">
-            {project.ships.map((item) => (
-              <li key={item.slice(0, 32)}>{item}</li>
-            ))}
-          </ul>
-        </section>
-
-        <Link href={`/work/${next.slug}`} className="case-next">
+        <ViewTransitionLink href={`/work/${next.slug}`} className="case-next">
           <span className="label">next project</span>
-          <span className="name">
-            {next.name} <span aria-hidden>→</span>
-          </span>
-        </Link>
+          <span className="name">{next.name} <span aria-hidden>→</span></span>
+        </ViewTransitionLink>
       </main>
       <Footer />
     </>

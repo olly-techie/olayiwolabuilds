@@ -1,58 +1,66 @@
 # olayiwolabuildsv2 - portfolio
 
-Personal portfolio of Olayiwola Abdullah: software engineer and AI product builder.
+Personal portfolio of Olayiwola Abdullah (`OlayiwolaBuilds`) — software engineer and AI product builder.
 
-Next.js (App Router) + TypeScript, styled with plain CSS design tokens. No UI framework, no Tailwind - the look is a custom "instrument panel" design language: ink ground, warm paper text, phosphor amber signal, mono for the machine and a serif for the human voice.
+Next.js 16 (App Router, static export) + TypeScript + React 19, styled with plain CSS design tokens. Framer Motion powers staggered reveals, magnetic CTAs and count-ups; GSAP + ScrollTrigger and the Ctrl+K command palette are code-split into lazy chunks.
 
 ## Requirements
 
 - Node.js 20+
-- pnpm (the project pins `pnpm@12.29.0` via `packageManager`)
+- pnpm (pinned via `packageManager` in `package.json`)
 
 ## Run it
 
 ```sh
 pnpm install
 pnpm dev        # http://localhost:3000
-```
-
-Production:
-
-```sh
-pnpm build
-pnpm start
+pnpm typecheck
+pnpm test
+pnpm build      # static export in out/
 ```
 
 ## Structure
 
 ```
 app/
-  layout.tsx            fonts, metadata, theme
-  page.tsx              home: hero, about, work, stack, contact
-  globals.css           the whole design system
+  layout.tsx            metadata, fonts, theme, nav, palette, command palette, scroll effects
+  page.tsx              hero, live GitHub proof, about, selected work, what I do, journey, contact
+  globals.css           design tokens, Omarchy palettes, motion and responsive styles
   work/[slug]/page.tsx  one case study per project (statically generated)
   opengraph-image.tsx   generated OG card
   robots.ts, sitemap.ts
-components/             Loader, Nav, Terminal, WorkList, StackTable, LocalTime, Footer
+components/             DynamicBar, HeroMotion, motion, GitHubProof, ProjectCard,
+                        CommandPalette(Mount), AgentPane, Marquee, CopyEmail,
+                        Terminal, ThemeProvider, SmoothScroll, ViewTransitionLink,
+                        ScrollEffects, WhatIDo, Footer, LocalTime, SocialIcons
 lib/
-  profile.ts            name, links, bio, stack groups
-  projects.ts           project + case-study content
-public/favicon.svg
+  profile.ts            verbatim hero/about/contact copy, services, tools, links, palettes
+  projects.ts           six selected works with verbatim summaries and real public links
+  github.ts             live GitHub stats derivation (forks excluded)
+  journey.ts            empty timeline until Olly confirms dates
 ```
 
 ## Editing content
 
 All copy lives in `lib/`:
 
-- `lib/profile.ts` - identity, bio, links, stack groups, timezone.
-- `lib/projects.ts` - one entry per project: summary, stack chips, problem, build notes, highlights. The home list and the case-study pages both read from here, so adding a project is a single object and a rebuild.
+- `lib/profile.ts` — verbatim brief copy (`copy`), identity, links, services, tools, palettes.
+- `lib/projects.ts` — one object per selected work; home grid and case-study pages both read from here. Plorpy and Relayr are `on build` and have no live link or pricing.
+- `lib/github.ts` — derives public repo count, last push and languages from `https://api.github.com/users/olly-techie/repos` at runtime in the browser; failures show a plain GitHub link instead of invented numbers.
 
-## Generated artwork
+### Before publish (explicit placeholders)
 
-The colour artwork in `public/media/` was generated with Higgsfield (`nano_banana_3`), then compressed to WebP and committed locally so the static export stays self-contained. `sequence.mp4` is a locally assembled crossfade/zoom cut of the five stills (ffmpeg) — the account that generated the artwork is on the free plan, which blocks Higgsfield video generation.
+- [ ] Add real screenshots for all 6 projects (`screenshot` in `lib/projects.ts`, currently `null` with `TODO` placeholders).
+- [ ] Confirm Journey dates, headlines, 3 bullets and one honest line per year (`lib/journey.ts` — no milestones invented).
+- [ ] Replace `profile.bookCallUrl` (`#contact`) with the real booking link.
 
-`lib/media.ts` holds the shot list (image, label, caption per shot) and the sequence path. `ScrollVideo` pins one stage and scrubs the sequence by scroll progress, swapping the caption to match the active shot. Reduced-motion visitors get a static grid of the stills with no scrubbing.
+## Motion & accessibility
+
+- Hero stagger, magnetic CTAs and count-ups use Framer Motion; blueprint parallax, clip-path wipes, tilt and screenshot parallax use transform/opacity only.
+- GSAP + ScrollTrigger (`components/ScrollEffects.tsx`) and the `Ctrl+K` / `⌘K` palette (`components/CommandPaletteMount.tsx`) load on demand.
+- `prefers-reduced-motion: reduce` disables the marquee, tilt, parallax, glow, cursor-follow and blocking intro; content is never gated behind an animation.
+- Theme switcher offers four Omarchy-inspired palettes (`dark`, `light`, `amber`, `nord`), persisted in `localStorage`.
 
 ## Deploy
 
-Any Node host that runs `pnpm build` / `pnpm start`, or a platform with first-class Next.js support. The canonical URL is set in `lib/profile.ts` (`site`) and used by metadata, the sitemap and robots.
+Static export (`out/`). Any static host works; canonical URL is `site` in `lib/profile.ts`.

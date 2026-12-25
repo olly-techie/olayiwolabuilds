@@ -6,28 +6,16 @@ import 'lenis/dist/lenis.css'
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const [reduced, setReduced] = useState(false)
-  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const root = document.documentElement
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     setReduced(mq.matches)
     const onMotionChange = (e: MediaQueryListEvent) => setReduced(e.matches)
     mq.addEventListener('change', onMotionChange)
-
-    if (root.dataset.loaded) setReady(true)
-    const obs = new MutationObserver(() => {
-      if (root.dataset.loaded) setReady(true)
-    })
-    obs.observe(root, { attributes: true, attributeFilter: ['data-loaded'] })
-
-    return () => {
-      mq.removeEventListener('change', onMotionChange)
-      obs.disconnect()
-    }
+    return () => mq.removeEventListener('change', onMotionChange)
   }, [])
 
-  if (reduced || !ready) return <>{children}</>
+  if (reduced) return <>{children}</>
 
   return (
     <ReactLenis

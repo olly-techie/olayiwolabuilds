@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { getProject, projects } from '@/lib/projects'
 
 describe('projects data', () => {
-  it('has at least one project', () => {
-    expect(projects.length).toBeGreaterThan(0)
+  it('matches the six selected works in the brief', () => {
+    expect(projects.map((p) => p.name)).toEqual([
+      'Pingix',
+      'Aqinode',
+      'Aqilink',
+      'Plorpy',
+      'Relayr',
+      'Dev OS',
+    ])
   })
 
   it('has unique slugs', () => {
@@ -11,17 +18,22 @@ describe('projects data', () => {
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
-  it('every project has required non-empty fields', () => {
+  it('every project has required non-empty fields and an explicit screenshot placeholder', () => {
     for (const project of projects) {
       expect(project.slug.trim()).not.toBe('')
       expect(project.name.trim()).not.toBe('')
-      expect(project.tagline.trim()).not.toBe('')
       expect(project.summary.trim()).not.toBe('')
-      expect(project.problem.trim()).not.toBe('')
-      expect(project.stack.length).toBeGreaterThan(0)
-      expect(project.ships.length).toBeGreaterThan(0)
-      expect(project.build.length).toBeGreaterThan(0)
-      expect(['Live', 'Shipped'].includes(project.status)).toBe(true)
+      expect(project.screenshot).toBeNull()
+      expect(['live', 'open source', 'on build', 'side project']).toContain(project.status)
+    }
+  })
+
+  it('never pitches on-build projects as launched or priced', () => {
+    for (const name of ['Plorpy', 'Relayr']) {
+      const project = getProject(name.toLowerCase())
+      expect(project?.status).toBe('on build')
+      expect(project?.url).toBeUndefined()
+      expect(project?.summary).not.toMatch(/\$|₦|pricing|launch/i)
     }
   })
 
@@ -36,9 +48,7 @@ describe('projects data', () => {
 
   it('urls, when present, are https', () => {
     for (const project of projects) {
-      if (project.url) {
-        expect(project.url).toMatch(/^https:\/\//)
-      }
+      if (project.url) expect(project.url).toMatch(/^https:\/\//)
     }
   })
 })

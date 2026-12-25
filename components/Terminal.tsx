@@ -1,48 +1,64 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, FormEvent, KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { profile } from '@/lib/profile'
+import { copy, profile } from '@/lib/profile'
 import { projects } from '@/lib/projects'
 
 type Line = { text: string; kind?: 'cmd' | 'out' | 'hl'; href?: string }
 
 const boot: Line[] = [
   { text: 'whoami', kind: 'cmd' },
-  { text: 'software engineer & ai product builder' },
-  { text: 'cat focus', kind: 'cmd' },
-  { text: 'practical ai · fast web' },
-  { text: 'ls ~/shipped', kind: 'cmd' },
-  { text: projects.map((p) => p.slug).slice(0, 3).join('  ') },
-  { text: projects.map((p) => p.slug).slice(3).join('  ') },
+  { text: copy.hero.eyebrow },
+  { text: 'stack', kind: 'cmd' },
+  { text: profile.stack.map((row) => `${row.group.toLowerCase()}: ${row.items.join(', ')}`).join(' | ') },
+  { text: 'contact', kind: 'cmd' },
+  { text: `mail    ${profile.email}`, href: `mailto:${profile.email}` },
+  { text: `github  github.com/${profile.githubHandle}`, href: profile.github },
   { text: '# type "help" and hit enter', kind: 'hl' },
 ]
 
 const help: Line[] = [
   { text: 'whoami   who I am' },
-  { text: 'ls       the shipped projects' },
-  { text: 'work     project list, with links' },
-  { text: 'open     open a case study: open kayla' },
-  { text: 'stack    languages, tools, ai' },
-  { text: 'contact  email and socials' },
+  { text: 'work     selected projects, with links' },
+  { text: 'open     open a case study: open pingix' },
+  { text: 'stack    tools I use' },
+  { text: 'contact  email and github' },
   { text: 'clear    wipe the screen' },
 ]
 
 export default function Terminal() {
   const router = useRouter()
-  const [lines, setLines] = useState<Line[]>(boot)
+  const [lines, setLines] = useState<Line[]>([])
+  const [typed, setTyped] = useState(0)
   const [value, setValue] = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [cursor, setCursor] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
 
+  // Typing reveal for the real boot commands; instant under reduced motion.
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      setTyped(boot.length)
+      return
+    }
+    let i = 0
+    const id = window.setInterval(() => {
+      i += 1
+      setTyped(i)
+      if (i >= boot.length) window.clearInterval(id)
+    }, 160)
+    return () => window.clearInterval(id)
+  }, [])
+
   useEffect(() => {
     const log = logRef.current
     if (log) log.scrollTop = log.scrollHeight
-  }, [lines])
+  }, [lines, typed])
 
   function exec(input: string): Line[] {
     const [cmd, ...args] = input.split(/\s+/)
@@ -52,36 +68,7 @@ export default function Terminal() {
       case 'help':
         return help
       case 'whoami':
-        return [{ text: 'software engineer & ai product builder' }]
-      case 'ls':
-        if (arg && !['~/shipped', 'shipped', '~', '.'].includes(arg)) {
-          return [{ text: `ls: ${arg}: no such file or directory` }]
-        }
-        return [{ text: projects.map((p) => p.slug).join('  ') }]
-      case 'cat': {
-        const files: Record<string, string[]> = {
-          focus: ['practical ai · fast web'],
-          about: [profile.bio[0], profile.bio[1]],
-          stack: profile.stack.map((row) => `${row.group.toLowerCase()}: ${row.items.join(', ')}`),
-        }
-        if (!arg) return [{ text: 'usage: cat <focus|about|stack>' }]
-        return files[arg]?.map((text) => ({ text })) ?? [
-          { text: `cat: ${arg}: no such file` },
-        ]
-      }
-      case 'work':
-        return projects.map((p, i) => ({
-          text: `${String(i + 1).padStart(2, '0')}  ${p.slug.padEnd(14)} ${p.tagline}`,
-          href: `/work/${p.slug}`,
-        }))
-      case 'open': {
-        const project = projects.find((p) => p.slug === arg)
-        if (!project) {
-          return [{ text: arg ? `open: ${arg}: no such project` : 'usage: open <project>' }]
-        }
-        router.push(`/work/${project.slug}`)
-        return [{ text: `opening /work/${project.slug} ...` }]
-      }
+        return [{ text: copy.hero.eyebrow }, { text: copy.about }]
       case 'stack':
         return profile.stack.map((row) => ({
           text: `${row.group.toLowerCase()}: ${row.items.join(', ')}`,
@@ -90,8 +77,18 @@ export default function Terminal() {
         return [
           { text: `mail    ${profile.email}`, href: `mailto:${profile.email}` },
           { text: `github  github.com/${profile.githubHandle}`, href: profile.github },
-          { text: 'x       x.com/olayiwolabuilds', href: profile.x },
         ]
+      case 'work':
+        return projects.map((p, i) => ({
+          text: `${String(i + 1).padStart(2, '0')}  ${p.slug.padEnd(10)} [${p.status}] ${p.summary}`,
+          href: `/work/${p.slug}`,
+        }))
+      case 'open': {
+        const project = projects.find((p) => p.slug === arg.toLowerCase())
+        if (!project) return [{ text: arg ? `open: ${arg}: no such project` : 'usage: open <project>' }]
+        router.push(`/work/${project.slug}`)
+        return [{ text: `opening /work/${project.slug} ...` }]
+      }
       case 'date':
         return [
           {
@@ -104,14 +101,9 @@ export default function Terminal() {
         ]
       case 'echo':
         return [{ text: arg }]
-      case 'sudo':
-        return [{ text: 'nice try.' }]
-      case 'cd':
-        return [{ text: 'cd: no such place - try "open <project>"' }]
-      case 'exit':
-        return [{ text: 'there is no exit. it is just a portfolio.' }]
-      case 'rm':
-        return [{ text: 'rm: refusing to delete anything from here.' }]
+      case 'clear':
+        setLines([])
+        return []
       default:
         return [
           { text: `zsh: command not found: ${cmd}` },
@@ -125,6 +117,7 @@ export default function Terminal() {
     if (!input) return
     setHistory((h) => [input, ...h].slice(0, 50))
     setCursor(-1)
+    setTyped(boot.length)
     if (input === 'clear') {
       setLines([])
       return
@@ -156,11 +149,7 @@ export default function Terminal() {
 
   function link(href: string, text: string, key: number) {
     if (href.startsWith('/')) {
-      return (
-        <Link className="term-link" href={href} key={key}>
-          {text}
-        </Link>
-      )
+      return <Link className="term-link" href={href} key={key}>{text}</Link>
     }
     return (
       <a
@@ -175,10 +164,11 @@ export default function Terminal() {
     )
   }
 
+  const visible = [...lines, ...boot.slice(0, typed)]
+
   return (
     <div
       className="term rise"
-      style={{ '--d': '0.15s' } as CSSProperties}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('a')) return
         inputRef.current?.focus()
@@ -186,18 +176,14 @@ export default function Terminal() {
     >
       <div className="term-head">
         <span className="head-name">
-          <span className="lights" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </span>
+          <span className="lights" aria-hidden><i /><i /><i /></span>
           olly@omarchy
         </span>
         <span>zsh · {profile.timezone}</span>
       </div>
       <div className="term-body">
         <div className="term-log" ref={logRef} role="log" aria-live="polite">
-          {lines.map((line, i) =>
+          {visible.map((line, i) =>
             line.kind === 'cmd' ? (
               <p className="term-line" key={i}>
                 <span className="prompt">$</span> <span className="hl">{line.text}</span>
@@ -208,13 +194,11 @@ export default function Terminal() {
                   {line.href ? link(line.href, line.text, i) : line.text}
                 </span>
               </p>
-            )
+            ),
           )}
         </div>
         <form className="term-input-row" onSubmit={onSubmit}>
-          <span className="prompt" aria-hidden>
-            $
-          </span>
+          <span className="prompt" aria-hidden>$</span>
           <input
             ref={inputRef}
             className="term-input"
