@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { site } from '@/lib/profile'
+
+export const dynamic = 'force-static'
 import { projects } from '@/lib/projects'
 
 export default function sitemap(): MetadataRoute.Sitemap {

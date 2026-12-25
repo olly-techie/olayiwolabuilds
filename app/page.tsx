@@ -4,8 +4,10 @@ import WorkList from '@/components/WorkList'
 import WhatIDo from '@/components/WhatIDo'
 import StackTable from '@/components/StackTable'
 import Footer from '@/components/Footer'
+// import ScrollVideo from '@/components/ScrollVideo'
 import { profile } from '@/lib/profile'
 import { projects } from '@/lib/projects'
+// import { media, shots } from '@/lib/media'
 
 const delay = (s: number) => ({ '--d': `${s}s` }) as CSSProperties
 
@@ -38,13 +40,16 @@ export default function Home() {
                   See the work
                 </a>
               </div>
-              <p className="hero-status rise" style={delay(0.2)}>
-                <span className="dot" aria-hidden /> {profile.status.toLowerCase()} ·{' '}
-                {profile.timezone.toLowerCase()}
-              </p>
+              
             </div>
-            <Terminal />
+      
           </section>
+
+          {/* scroll-scrubbed motion band — parked for now
+          <section className="art-band" id="signal" aria-label="Chromatic signal motion study">
+            <ScrollVideo src={media.motion.src} poster={media.motion.poster} shots={shots} />
+          </section>
+          */}
 
           {/* about */}
           <section className="section" id="about" aria-labelledby="about-title">

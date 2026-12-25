@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "olayiwolabuilds",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./out"
+  },
+  "routes": [
+    { "pattern": "olayiwolabuilds.aqinode.com.ng", "custom_domain": true }
+  ]
+}

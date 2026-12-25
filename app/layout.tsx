@@ -71,6 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <ThemeProvider>
           <DynamicBar />
+          <aside className="spec-rail" aria-hidden="true">
+            <span>olayiwolabuilds · portfolio · {new Date().getFullYear()}</span>
+          </aside>
           <SmoothScroll>{children}</SmoothScroll>
         </ThemeProvider>
       </body>
