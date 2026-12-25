@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react'
 
-/** Heavy GSAP + ScrollTrigger effects, code-split and mounted only when motion
- *  is allowed. Uses transform/opacity/clip-path only. */
+/** Parallax + subtle section wipes, code-split and mounted only when motion is
+ *  allowed. Animates transform/opacity/custom properties only, never layout. */
 export default function ScrollEffects() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -25,15 +25,31 @@ export default function ScrollEffects() {
             },
           )
         })
+        gsap.utils.toArray<HTMLElement>('[data-parallax-shot]').forEach((el) => {
+          gsap.fromTo(
+            el,
+            { '--scroll-y': '-10px' },
+            {
+              '--scroll-y': '10px',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el.closest('figure') ?? el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            },
+          )
+        })
         gsap.utils.toArray<HTMLElement>('[data-wipe]').forEach((el) => {
           gsap.fromTo(
             el,
-            { clipPath: 'inset(0 0 12% 0)', opacity: 0.85 },
+            { clipPath: 'inset(0 0 8% 0)', opacity: 0.9 },
             {
               clipPath: 'inset(0 0 0% 0)',
               opacity: 1,
               ease: 'none',
-              scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 55%', scrub: true },
+              scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 60%', scrub: true },
             },
           )
         })

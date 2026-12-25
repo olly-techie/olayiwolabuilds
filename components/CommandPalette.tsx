@@ -3,20 +3,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { projects } from '@/lib/projects'
+import { notes } from '@/lib/writing'
+import { profile } from '@/lib/profile'
 
-type Item = { label: string; target: string; kind: 'section' | 'project' }
+type Item = {
+  label: string
+  target: string
+  kind: 'section' | 'project' | 'writing' | 'action'
+}
 
 const sections: Item[] = [
+  { label: 'Work', target: 'work', kind: 'section' },
+  { label: 'Off the clock', target: 'off-the-clock', kind: 'section' },
+  { label: 'Vault', target: 'vault', kind: 'section' },
   { label: 'About', target: 'about', kind: 'section' },
-  { label: 'Selected work', target: 'work', kind: 'section' },
-  { label: 'What I do', target: 'what-i-do', kind: 'section' },
-  { label: 'Journey', target: 'journey', kind: 'section' },
   { label: 'Contact', target: 'contact', kind: 'section' },
+]
+
+const actions: Item[] = [
+  { label: 'Email Olly', target: `mailto:${profile.email}`, kind: 'action' },
+  { label: 'Aqinode', target: profile.lab, kind: 'action' },
 ]
 
 const items: Item[] = [
   ...sections,
   ...projects.map((p) => ({ label: `Project: ${p.name}`, target: `/work/${p.slug}`, kind: 'project' as const })),
+  ...notes.map((n) => ({ label: `Note: ${n.title}`, target: `/writing/${n.slug}`, kind: 'writing' as const })),
+  ...actions,
 ]
 
 export default function CommandPalette({ onClose }: { onClose: () => void }) {
@@ -47,6 +60,8 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       } else {
         document.getElementById(item.target)?.scrollIntoView({ behavior: 'smooth' })
       }
+    } else if (item.kind === 'action') {
+      window.open(item.target, item.target.startsWith('mailto:') ? '_self' : '_blank', 'noopener,noreferrer')
     } else {
       router.push(item.target)
     }
@@ -75,13 +90,13 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
               go(matches[active])
             }
           }}
-          placeholder="Jump to a section or project…"
-          aria-label="Search sections and projects"
+          placeholder="Jump to a section, project or note…"
+          aria-label="Search sections, projects and notes"
         />
         <ul className="palette-list" role="listbox">
           {matches.length === 0 && <li className="palette-empty">no matches</li>}
           {matches.map((item, i) => (
-            <li key={item.target}>
+            <li key={`${item.kind}-${item.target}`}>
               <button
                 type="button"
                 role="option"

@@ -13,9 +13,9 @@ type ThemeContextValue = {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: 'light',
   toggle: () => {},
-  palette: 'dark',
+  palette: 'light',
   setPalette: () => {},
 })
 
@@ -26,21 +26,18 @@ export function useTheme() {
 function applyPalette(palette: OmarchyPalette) {
   const root = document.documentElement
   root.dataset.palette = palette
-  root.classList.toggle('theme-light', palette === 'light')
   root.style.colorScheme = palette === 'light' ? 'light' : 'dark'
 }
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [palette, setPaletteState] = useState<OmarchyPalette>('dark')
+  const [palette, setPaletteState] = useState<OmarchyPalette>('light')
 
   useEffect(() => {
     const stored = window.localStorage.getItem('omarchy-palette') as OmarchyPalette | null
     const initial: OmarchyPalette =
       stored === 'dark' || stored === 'light' || stored === 'amber' || stored === 'nord'
         ? stored
-        : window.matchMedia('(prefers-color-scheme: light)').matches
-          ? 'light'
-          : 'dark'
+        : 'light'
     setPaletteState(initial)
     applyPalette(initial)
   }, [])

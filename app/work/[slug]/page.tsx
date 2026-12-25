@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import ViewTransitionLink from '@/components/ViewTransitionLink'
+import BlueprintShot from '@/components/BlueprintShot'
 import { profile } from '@/lib/profile'
 import { getProject, projects } from '@/lib/projects'
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: project.summary,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
-      title: project.name,
+      title: `${project.name} · ${profile.shortName}`,
       description: project.summary,
       url: `/work/${project.slug}`,
       type: 'article',
@@ -41,32 +42,24 @@ export default async function CaseStudy({ params }: PageProps) {
 
   return (
     <>
-      <main className="shell case">
+      <main className="content case">
         <ViewTransitionLink href="/#work" className="case-back">
           ← all work
         </ViewTransitionLink>
 
         <header style={{ viewTransitionName: `project-${project.slug}` }}>
           <p className="case-kicker">
-            selected work {pad(index + 1)} / {pad(projects.length)} ·{' '}
-            <span className="tag">status: {project.status}</span>
+            selected work {pad(index + 1)} / {pad(projects.length)} · <span className="tag">{project.role}</span>
           </p>
           <h1 className="case-title">{project.name}</h1>
+          {project.tagline && <p className="case-tagline">{project.tagline}.</p>}
         </header>
 
-        <div className="project-shot case-shot" aria-label={project.screenshot ? `${project.name} screenshot` : 'Screenshot pending'}>
-          {project.screenshot ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={project.screenshot} alt={`${project.name} screenshot`} className="project-shot-img" loading="lazy" decoding="async" />
-          ) : (
-            <div className="shot-placeholder">
-              <span className="shot-placeholder-tag">TODO / real screenshot</span>
-              <span className="shot-placeholder-name">{project.name}</span>
-            </div>
-          )}
-        </div>
-
         <dl className="case-meta">
+          <div>
+            <dt>role</dt>
+            <dd>{project.role}</dd>
+          </div>
           <div>
             <dt>status</dt>
             <dd>{project.status}</dd>
@@ -91,13 +84,29 @@ export default async function CaseStudy({ params }: PageProps) {
           </div>
         </dl>
 
-        <section className="case-section" aria-labelledby="summary">
-          <h2 id="summary">overview</h2>
+        <section className="case-section" aria-labelledby="story">
+          <h2 id="story">the story</h2>
           <div className="case-body">
-            {project.tagline && <p className="case-tagline">{project.tagline}.</p>}
-            <p>{project.summary}</p>
+            {project.narrative.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>
+
+        <section className="case-shots" aria-label={`${project.name} visuals`}>
+          {project.shots.map((shot, i) => (
+            <figure className={`story-shot${i === 0 ? ' story-shot-lead' : ''}`} key={shot.caption}>
+              <div className="story-shot-frame">
+                <BlueprintShot shot={shot} projectName={project.name} index={i} />
+              </div>
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </section>
+
+        {project.url && (
+          <a className="btn btn-dark case-cta" href={project.url} target="_blank" rel="noreferrer">
+            Open {project.name} <span aria-hidden>↗</span>
+          </a>
+        )}
 
         <ViewTransitionLink href={`/work/${next.slug}`} className="case-next">
           <span className="label">next project</span>

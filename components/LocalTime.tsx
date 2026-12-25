@@ -21,7 +21,7 @@ export default function LocalTime() {
 
   return (
     <span className="footer-clock" suppressHydrationWarning>
-      {time ?? '--:--'} {profile.timezone}
+      {time ?? '--:--'}
     </span>
   )
 }

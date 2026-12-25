@@ -29,7 +29,7 @@ export function HeroAtmosphere() {
     if (reduced) return
     let frame = 0
     const onMove = (e: PointerEvent) => {
-      if (frame) return
+      if (e.pointerType !== 'mouse' || frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
         const el = ref.current

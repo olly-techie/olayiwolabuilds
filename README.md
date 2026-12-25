@@ -1,8 +1,8 @@
-# olayiwolabuildsv2 - portfolio
+# olayiwolabuildsv2 — portfolio
 
-Personal portfolio of Olayiwola Abdullah (`OlayiwolaBuilds`) — software engineer and AI product builder.
+Personal portfolio of Olayiwola Abdullah (`OlayiwolaBuilds`) — software engineer and AI product builder, branded with the Aqinode blueprint.
 
-Next.js 16 (App Router, static export) + TypeScript + React 19, styled with plain CSS design tokens. Framer Motion powers staggered reveals, magnetic CTAs and count-ups; GSAP + ScrollTrigger and the Ctrl+K command palette are code-split into lazy chunks.
+Next.js 16 (App Router, static export) + TypeScript + React 19, plain CSS design tokens. Editorial layout with a fixed left rail on desktop, staggered word-level hero reveal, full-width story cards with real product captures and designed blueprint schematics, and a Ctrl+K command palette.
 
 ## Requirements
 
@@ -23,43 +23,44 @@ pnpm build      # static export in out/
 
 ```
 app/
-  layout.tsx            metadata, fonts, theme, nav, palette, command palette, scroll effects
-  page.tsx              hero, live GitHub proof, about, selected work, what I do, journey, contact
-  globals.css           design tokens, Omarchy palettes, motion and responsive styles
-  work/[slug]/page.tsx  one case study per project (statically generated)
-  opengraph-image.tsx   generated OG card
-  robots.ts, sitemap.ts
-components/             DynamicBar, HeroMotion, motion, GitHubProof, ProjectCard,
-                        CommandPalette(Mount), AgentPane, Marquee, CopyEmail,
-                        Terminal, ThemeProvider, SmoothScroll, ViewTransitionLink,
-                        ScrollEffects, WhatIDo, Footer, LocalTime, SocialIcons
+  layout.tsx              metadata, fonts, palettes, rail, dynamic bar, palette, scroll effects
+  page.tsx                hero, products & places, selected contributions, off the clock,
+                          how I think, about, vault + dev-os demo
+  globals.css             design tokens, Aqinode blueprint components, motion, responsive styles
+  work/[slug]/page.tsx    one case study per project (statically generated)
+  writing/page.tsx        notes index
+  writing/[slug]/page.tsx individual notes (statically generated)
+  writing/feed.xml/route.ts RSS
+  opengraph-image.tsx, robots.ts, sitemap.ts
+components/
+  Rail.tsx, DynamicBar.tsx, HeroMotion.tsx, GitHubProof.tsx, WorkStrip.tsx,
+  StoryCard.tsx, BlueprintShot.tsx, OffTheClock.tsx, WritingList.tsx, Vault.tsx,
+  Terminal.tsx, AgentPane.tsx, CopyEmail.tsx, Footer.tsx, LocalTime.tsx,
+  CommandPalette(Mount).tsx, ScrollEffects.tsx, SmoothScroll.tsx, ViewTransitionLink.tsx,
+  WhatIDo.tsx, StackTable.tsx, Marquee.tsx, motion.tsx, ThemeProvider.tsx
 lib/
-  profile.ts            verbatim hero/about/contact copy, services, tools, links, palettes
-  projects.ts           six selected works with verbatim summaries and real public links
-  github.ts             live GitHub stats derivation (forks excluded)
-  journey.ts            empty timeline until Olly confirms dates
+  profile.ts              verbatim brief copy, identity, links, palettes, products & places
+  projects.ts             six selected works with role, narrative and 2-3 shots each
+  writing.ts              three starter notes
+  journey.ts              confirmed present-tense snapshot; years added only when confirmed
+  github.ts               live GitHub stats derivation (forks excluded)
+  media.ts                generated abstract art assets
+public/work/              real Pingix and Aqinode product captures
 ```
 
-## Editing content
+## Content
 
-All copy lives in `lib/`:
+- `lib/profile.ts` — verbatim hero/about/contact copy from the brief, identity, links, palettes.
+- `lib/projects.ts` — Pingix, Aqinode, Aqilink, Plorpy, Relayr, Dev OS. Each has a role label, narrative, and 2–3 shots: real captures for Pingix and Aqinode, designed Aqinode-blueprint schematics for the rest. Plorpy and Relayr are on build with no live link or pricing.
+- `lib/writing.ts` — three starter notes in Olly's voice, drawn from the brief's positions.
+- `lib/journey.ts` — present-tense facts only; no years or milestones invented before Olly confirms dates.
 
-- `lib/profile.ts` — verbatim brief copy (`copy`), identity, links, services, tools, palettes.
-- `lib/projects.ts` — one object per selected work; home grid and case-study pages both read from here. Plorpy and Relayr are `on build` and have no live link or pricing.
-- `lib/github.ts` — derives public repo count, last push and languages from `https://api.github.com/users/olly-techie/repos` at runtime in the browser; failures show a plain GitHub link instead of invented numbers.
+## Interaction & accessibility
 
-### Before publish (explicit placeholders)
-
-- [ ] Add real screenshots for all 6 projects (`screenshot` in `lib/projects.ts`, currently `null` with `TODO` placeholders).
-- [ ] Confirm Journey dates, headlines, 3 bullets and one honest line per year (`lib/journey.ts` — no milestones invented).
-- [ ] Replace `profile.bookCallUrl` (`#contact`) with the real booking link.
-
-## Motion & accessibility
-
-- Hero stagger, magnetic CTAs and count-ups use Framer Motion; blueprint parallax, clip-path wipes, tilt and screenshot parallax use transform/opacity only.
-- GSAP + ScrollTrigger (`components/ScrollEffects.tsx`) and the `Ctrl+K` / `⌘K` palette (`components/CommandPaletteMount.tsx`) load on demand.
-- `prefers-reduced-motion: reduce` disables the marquee, tilt, parallax, glow, cursor-follow and blocking intro; content is never gated behind an animation.
-- Theme switcher offers four Omarchy-inspired palettes (`dark`, `light`, `amber`, `nord`), persisted in `localStorage`.
+- Word-level CSS stagger on the hero; Framer Motion section reveals; GSAP + ScrollTrigger parallax inside story shots (code-split).
+- `Ctrl+K` / `⌘K` palette (lazy chunk) jumps to sections, projects, notes and actions; four Omarchy-inspired palettes persisted in `localStorage`.
+- Terminal and agent-pane demos live in the Vault; `ViewTransitionLink` gives shared-element transitions to case studies and notes where supported.
+- `prefers-reduced-motion: reduce` disables Lenis, parallax, marquee, cursor glow and transforms; no content is gated behind animation.
 
 ## Deploy
 

@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist_Mono, Instrument_Serif } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { copy, profile, site } from '@/lib/profile'
 import SmoothScroll from '@/components/SmoothScroll'
 import ThemeProvider from '@/components/ThemeProvider'
+import Rail from '@/components/Rail'
 import DynamicBar from '@/components/DynamicBar'
 import CommandPaletteMount from '@/components/CommandPaletteMount'
 import ScrollEffects from '@/components/ScrollEffects'
 import './globals.css'
+
+const sans = Geist({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
 
 const mono = Geist_Mono({
   subsets: ['latin'],
@@ -49,27 +56,28 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0b0d10',
+  themeColor: '#f5f2ea',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mono.variable} ${serif.variable}`}>
+    <html lang="en" data-palette="light" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
       <body>
+        <a className="skip-link" href="#main">Skip to content</a>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var p=localStorage.getItem('omarchy-palette');if(p==='light'||p==='dark'||p==='amber'||p==='nord'){document.documentElement.dataset.palette=p;document.documentElement.classList.toggle('theme-light',p==='light');document.documentElement.style.colorScheme=p==='light'?'light':'dark'}}catch(e){}",
+              "try{var p=localStorage.getItem('omarchy-palette');if(p==='light'||p==='dark'||p==='amber'||p==='nord'){document.documentElement.dataset.palette=p;document.documentElement.style.colorScheme=p==='light'?'light':'dark'}}catch(e){}",
           }}
         />
         <ThemeProvider>
+          <Rail />
           <DynamicBar />
           <CommandPaletteMount />
           <ScrollEffects />
-          <aside className="spec-rail" aria-hidden="true">
-            <span>olayiwolabuilds · portfolio · {new Date().getFullYear()}</span>
-          </aside>
-          <SmoothScroll>{children}</SmoothScroll>
+          <div id="main">
+            <SmoothScroll>{children}</SmoothScroll>
+          </div>
         </ThemeProvider>
       </body>
     </html>

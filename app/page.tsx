@@ -1,154 +1,178 @@
 import type { CSSProperties } from 'react'
-import { HeroAtmosphere, HeroLines, MagneticCta } from '@/components/HeroMotion'
+import { HeroAtmosphere, MagneticCta } from '@/components/HeroMotion'
 import GitHubProof from '@/components/GitHubProof'
-import ProjectCard from '@/components/ProjectCard'
+import WorkStrip from '@/components/WorkStrip'
+import StoryCard from '@/components/StoryCard'
+import OffTheClock from '@/components/OffTheClock'
+import WritingList from '@/components/WritingList'
+import Vault from '@/components/Vault'
 import WhatIDo from '@/components/WhatIDo'
-import Terminal from '@/components/Terminal'
-import AgentPane from '@/components/AgentPane'
+import StackTable from '@/components/StackTable'
 import Marquee from '@/components/Marquee'
-import CopyEmail from '@/components/CopyEmail'
 import Footer from '@/components/Footer'
+import { Reveal } from '@/components/motion'
+import ViewTransitionLink from '@/components/ViewTransitionLink'
 import { copy, profile } from '@/lib/profile'
 import { projects } from '@/lib/projects'
-import { journey } from '@/lib/journey'
+import { now } from '@/lib/journey'
 
-const delay = (s: number) => ({ '--d': `${s}s` }) as CSSProperties
+const style = (vars: Record<string, string>) => vars as CSSProperties
+
+/** Word-level staggered reveal — CSS transform/opacity only. */
+function Words({ text, start = 0, step = 42 }: { text: string; start?: number; step?: number }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        <span className="intro-word" key={`${word}-${i}`} style={style({ '--d': `${start + i * step}ms` })}>
+          {word}{' '}
+        </span>
+      ))}
+    </>
+  )
+}
+
+const [nameLine, ...positionWords] = copy.hero.h1.split('. ')
+const positionLine = positionWords.join('. ')
 
 export default function Home() {
   return (
     <>
-      <main>
-        <div className="shell">
-          {/* hero — verbatim brief copy */}
-          <section className="hero" aria-labelledby="hero-title">
-            <HeroAtmosphere />
-            <div className="hero-grid" data-parallax aria-hidden="true" />
-            <HeroLines delay={0}>
-              <p className="kicker rise" style={delay(0)}>
-                <span className="tag">▸</span> {copy.hero.eyebrow}
-              </p>
-            </HeroLines>
-            <HeroLines delay={0.05}>
-              <h1 className="hero-title rise" id="hero-title" style={delay(0.05)}>
-                {copy.hero.h1}
-              </h1>
-            </HeroLines>
-            <HeroLines delay={0.1}>
-              <p className="hero-sub rise" style={delay(0.1)}>
-                {copy.hero.sub}
-              </p>
-            </HeroLines>
-            <HeroLines delay={0.15}>
-              <div className="hero-actions rise" style={delay(0.15)}>
-                <MagneticCta className="magnetic-wrap">
-                  <a className="btn" href="#work">
-                    {copy.hero.ctaPrimary}
-                  </a>
-                </MagneticCta>
-                <MagneticCta className="magnetic-wrap">
-                  <a
-                    className="btn btn-ghost"
-                    href={profile.bookCallUrl}
-                    data-placeholder="book-a-call link"
-                    title="TODO(Olly): replace with real booking link"
-                  >
-                    {copy.hero.ctaSecondary}
-                  </a>
-                </MagneticCta>
-              </div>
-            </HeroLines>
-            <GitHubProof />
-          </section>
+      <main className="content">
+        {/* hero — huge name/positioning, philosophy, personality, availability, scroll cue */}
+        <section className="hero" aria-labelledby="hero-title">
+          <HeroAtmosphere />
+          <div className="hero-grid" data-parallax aria-hidden="true" />
 
-          {/* about — verbatim brief copy */}
-          <section className="section" id="about" aria-labelledby="about-title" data-wipe>
-            <div className="sec-head">
-              <h2 className="sec-title" id="about-title">about</h2>
-              <span className="sec-meta">the short version</span>
-            </div>
-            <p className="about-copy">{copy.about}</p>
-          </section>
+          <p className="availability rise" style={style({ '--d': '0ms' })}>
+            <span className="dot" aria-hidden />
+            {profile.status} · {profile.timezone}
+            <a href="https://pingix.aqinode.com.ng" target="_blank" rel="noreferrer">
+              {copy.proofNote} <span aria-hidden>↗</span>
+            </a>
+          </p>
 
-          {/* selected work — screenshot + live link each */}
-          <section className="section" id="work" aria-labelledby="work-title" data-wipe>
-            <div className="sec-head">
-              <h2 className="sec-title" id="work-title">selected work</h2>
-              <span className="sec-meta">{projects.length} projects</span>
+          <h1 className="hero-title" id="hero-title">
+            <span className="hero-name rise" style={style({ '--d': '60ms' })}>
+              <Words text={`${nameLine}.`} start={60} step={50} />
+            </span>
+            <span className="hero-position">
+              <Words text={positionLine} start={180} step={38} />
+            </span>
+          </h1>
+
+          <p className="hero-philosophy rise" style={style({ '--d': '420ms' })}>
+            {copy.philosophy}
+          </p>
+
+          <div className="hero-meta rise" style={style({ '--d': '480ms' })}>
+            <p className="hero-sub">{copy.hero.sub}</p>
+            <p className="hero-personality">
+              <span className="personality-badge">linux / omarchy</span>
+              {copy.personality}
+            </p>
+          </div>
+
+          <div className="hero-actions rise" style={style({ '--d': '540ms' })}>
+            <MagneticCta className="magnetic-wrap">
+              <a className="btn btn-dark" href="#work">{copy.hero.ctaPrimary} <span aria-hidden>↓</span></a>
+            </MagneticCta>
+            <MagneticCta className="magnetic-wrap">
+              <a className="btn btn-line" href={profile.bookCallUrl}>{copy.hero.ctaSecondary} <span aria-hidden>↗</span></a>
+            </MagneticCta>
+          </div>
+
+          <GitHubProof />
+
+          <a className="scroll-cue" href="#work">
+            <span>scroll to explore</span>
+            <span aria-hidden>↓</span>
+          </a>
+        </section>
+
+        {/* products & places */}
+        <WorkStrip />
+
+        {/* selected contributions — large story cards, role + narrative + 2-3 shots */}
+        <section className="section" id="work" aria-labelledby="work-title">
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">selected contributions</p>
+              <h2 className="sec-title" id="work-title">Work worth showing.</h2>
             </div>
-            <div className="project-grid">
-              {projects.map((project, i) => (
-                <ProjectCard key={project.slug} project={project} index={i} />
+            <span className="sec-meta">{String(projects.length).padStart(2, '0')} stories</span>
+          </div>
+          <p className="section-lede">
+            Products, tools and experiments from Aqinode and OlayiwolaBuilds — each with the finds, the fixes and the bits I care about.
+          </p>
+          <div className="story-list">
+            {projects.map((project, i) => (
+              <Reveal key={project.slug} delay={0.02}>
+                <StoryCard project={project} index={i} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* personality */}
+        <OffTheClock />
+
+        {/* essays / notes */}
+        <section className="section" id="writing" aria-labelledby="writing-title">
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">how i think</p>
+              <h2 className="sec-title" id="writing-title">Notes, out loud.</h2>
+            </div>
+            <ViewTransitionLink href="/writing" className="sec-link">All writing <span aria-hidden>→</span></ViewTransitionLink>
+          </div>
+          <p className="section-lede">On the first impression, the last 10%, building on Linux, and agents that talk to each other.</p>
+          <Reveal><WritingList compact /></Reveal>
+        </section>
+
+        {/* about — first/last 10% philosophy + confirmed present-tense timeline */}
+        <section className="section" id="about" aria-labelledby="about-title" data-wipe>
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">a little about me</p>
+              <h2 className="sec-title" id="about-title">First impression, last 10%.</h2>
+            </div>
+            <span className="sec-meta">{profile.shortName} · {profile.timezone}</span>
+          </div>
+          <div className="about-layout">
+            <div className="about-quote">
+              {copy.aboutParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <div className="work-widgets">
-              <Terminal />
-              <AgentPane />
-            </div>
-          </section>
-
-          {/* what i do — verbatim brief copy */}
-          <section className="section" id="what-i-do" aria-labelledby="services-title" data-wipe>
-            <div className="sec-head">
-              <h2 className="sec-title" id="services-title">what i do</h2>
-              <span className="sec-meta">chosen per job, not per trend</span>
-            </div>
-            <WhatIDo />
-          </section>
-
-          <Marquee />
-
-          {/* journey — placeholder until Olly confirms dates */}
-          <section className="section" id="journey" aria-labelledby="journey-title" data-wipe>
-            <div className="sec-head">
-              <h2 className="sec-title" id="journey-title">journey</h2>
-              <span className="sec-meta">timeline pending</span>
-            </div>
-            {journey.length > 0 ? (
-              <ol className="journey-list">
-                {journey.map((entry) => (
-                  <li key={entry.year} className="journey-item">
-                    <span className="journey-year">{entry.year}</span>
-                    <h3>{entry.headline}</h3>
-                    <ul>
-                      {entry.bullets.map((b) => <li key={b}>{b}</li>)}
-                    </ul>
-                    <p className="journey-honest">{entry.honestLine}</p>
+            <div className="about-side">
+              <h3>Right now</h3>
+              <ol className="now-list">
+                {now.map((entry) => (
+                  <li key={entry.label}>
+                    <span className="now-label">{entry.label}</span>
+                    <p>{entry.detail}</p>
+                    {entry.href && <a href={entry.href} target="_blank" rel="noreferrer">visit <span aria-hidden>↗</span></a>}
                   </li>
                 ))}
               </ol>
-            ) : (
-              <div className="journey-placeholder">
-                <span className="shot-placeholder-tag">TODO / waiting on dates</span>
-                <p>
-                  Timeline format: year, headline, 3 bullets, one honest line. Dates and milestones
-                  must be confirmed by Olly before publish — nothing invented here.
-                </p>
-              </div>
-            )}
-          </section>
+            </div>
+          </div>
+          <div className="about-columns">
+            <div>
+              <h3 className="sub-heading">What I do</h3>
+              <WhatIDo />
+            </div>
+            <div>
+              <h3 className="sub-heading">Tools of the trade</h3>
+              <StackTable />
+            </div>
+          </div>
+        </section>
 
-          {/* contact — verbatim brief copy */}
-          <section className="section" id="contact" aria-labelledby="contact-title" data-wipe>
-            <div className="sec-head">
-              <h2 className="sec-title" id="contact-title">contact</h2>
-              <span className="sec-meta">{profile.status.toLowerCase()}</span>
-            </div>
-            <div className="contact-copy">
-              <p>{copy.contact}</p>
-              <div className="contact-actions">
-                <CopyEmail />
-                <a
-                  className="btn btn-ghost"
-                  href={profile.bookCallUrl}
-                  data-placeholder="book-a-call link"
-                  title="TODO(Olly): replace with real booking link"
-                >
-                  {copy.hero.ctaSecondary}
-                </a>
-              </div>
-            </div>
-          </section>
-        </div>
+        <Marquee />
+
+        {/* resources + interactive dev-os slice */}
+        <Vault />
       </main>
       <Footer />
     </>

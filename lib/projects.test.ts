@@ -18,14 +18,30 @@ describe('projects data', () => {
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
-  it('every project has required non-empty fields and an explicit screenshot placeholder', () => {
+  it('every project has role, narrative and 2-3 shots with no TODO placeholders', () => {
     for (const project of projects) {
       expect(project.slug.trim()).not.toBe('')
       expect(project.name.trim()).not.toBe('')
+      expect(project.role.trim()).not.toBe('')
       expect(project.summary.trim()).not.toBe('')
-      expect(project.screenshot).toBeNull()
+      expect(project.narrative.length).toBeGreaterThan(0)
+      expect(project.shots.length).toBeGreaterThanOrEqual(2)
+      expect(project.shots.length).toBeLessThanOrEqual(3)
       expect(['live', 'open source', 'on build', 'side project']).toContain(project.status)
+      for (const shot of project.shots) {
+        expect(shot.caption).not.toMatch(/todo|placeholder|pending/i)
+        expect(shot.src || shot.blueprint).toBeTruthy()
+        if (shot.src) expect(shot.src).toMatch(/^\//)
+      }
+      for (const line of project.narrative) {
+        expect(line).not.toMatch(/todo|placeholder|pending/i)
+      }
     }
+  })
+
+  it('real screenshots exist for live products', () => {
+    expect(projects.find((p) => p.slug === 'pingix')?.shots.filter((s) => s.src).length).toBe(2)
+    expect(projects.find((p) => p.slug === 'aqinode')?.shots.filter((s) => s.src).length).toBe(1)
   })
 
   it('never pitches on-build projects as launched or priced', () => {
@@ -34,15 +50,14 @@ describe('projects data', () => {
       expect(project?.status).toBe('on build')
       expect(project?.url).toBeUndefined()
       expect(project?.summary).not.toMatch(/\$|₦|pricing|launch/i)
+      for (const line of project?.narrative ?? []) {
+        expect(line).not.toMatch(/\$|₦|pricing|launch/i)
+      }
     }
   })
 
-  it('getProject returns the matching project', () => {
-    const first = projects[0]
-    expect(getProject(first.slug)).toBe(first)
-  })
-
-  it('getProject returns undefined for unknown slug', () => {
+  it('getProject returns the matching project or undefined', () => {
+    expect(getProject(projects[0].slug)).toBe(projects[0])
     expect(getProject('does-not-exist')).toBeUndefined()
   })
 
