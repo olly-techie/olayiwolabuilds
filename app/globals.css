@@ -321,27 +321,24 @@ button { font: inherit; color: inherit; }
   transition: border-color 0.2s var(--ease);
 }
 .dynbar-pill:hover, .dynbar-pill.is-open { border-color: var(--accent); }
-.dynbar-glyph { display: inline-flex; align-items: center; color: var(--muted); }
 .dynbar-brand { font-size: 12.5px; }
 .dynbar-brand em { font-style: normal; color: var(--accent); }
-.dynbar-chip { color: var(--muted); border-left: 1px solid var(--line); padding-left: 10px; font-size: 10px; }
 .dynbar-icon { display: inline-flex; color: var(--muted); }
 
+/* height/opacity animated by Framer Motion spring (duration 0 under reduced motion) */
 .dynbar-panel {
-  display: grid;
-  grid-template-rows: 0fr;
   width: min(480px, 100%);
-  margin-top: 0;
-  opacity: 0;
+  margin-top: 8px;
+  overflow: hidden;
   border: 1px solid transparent;
   border-radius: 14px;
   background: var(--panel);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.14);
-  transition: grid-template-rows 0.3s var(--ease), margin-top 0.3s var(--ease), opacity 0.2s var(--ease);
 }
-.dynbar-panel.is-open { grid-template-rows: 1fr; margin-top: 8px; opacity: 1; border-color: var(--line); }
-.dynbar-panel-inner { min-height: 0; overflow: hidden; padding: 0 16px; transition: padding 0.3s var(--ease); }
-.dynbar-panel.is-open .dynbar-panel-inner { padding: 16px; }
+.dynbar-panel.is-open {
+  border-color: var(--line);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.14);
+}
+.dynbar-panel-inner { padding: 16px; }
 .dynbar-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .dynbar-links a:hover, .dynbar-links a.is-active { color: var(--accent); }
 .dynbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
@@ -355,6 +352,17 @@ button { font: inherit; color: inherit; }
   transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .dynbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* single theme icon cycling palettes — palette colour fill + glyph for the active palette */
+.dynbar-themebtn.palette-swatch {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #16181c;
+}
+.dynbar-themebtn.palette-swatch[data-swatch='dark'] { color: #f5f2ea; }
+/* email: ghost by default (.dynbar-btn), solid only while contact is the active section */
 .dynbar-cta { border-color: var(--signal); background: var(--signal); color: var(--signal-ink); }
 .dynbar-cta:hover { color: var(--signal-ink); opacity: 0.9; }
 
