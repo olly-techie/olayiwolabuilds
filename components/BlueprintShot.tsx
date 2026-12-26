@@ -39,11 +39,11 @@ function FrameContent({ frame, name }: { frame: BlueprintFrame; name: string }) 
         <Lines
           rows={[
             '$ kayla',
-            'kayla> check why my service exited with code 1',
+            '[mic] listening... speak a command',
+            'voice> "check why my service exited with code 1"',
             '· reading journalctl -u app.service --no-pager -n 20',
             '· missing PORT fallback in startup config',
-            '→ fix suggested inline, right inside your terminal',
-            'ready for next command _',
+            '→ answered hands-free, right inside your terminal',
           ]}
         />
       )
@@ -52,15 +52,15 @@ function FrameContent({ frame, name }: { frame: BlueprintFrame; name: string }) 
         <div className="bp-split">
           <div className="bp-stack">
             <span className="bp-label">{name.toLowerCase()} / surface</span>
+            <div className="bp-row"><span>input</span><span className="bp-pass">voice + shell</span></div>
             <div className="bp-row"><span>runtime</span><span className="bp-pass">python</span></div>
-            <div className="bp-row"><span>interface</span><span className="bp-pass">terminal cli</span></div>
             <div className="bp-row"><span>browser tabs</span><span className="bp-flag">0</span></div>
           </div>
           <div className="bp-stack">
-            <span className="bp-label">stay in flow</span>
+            <span className="bp-label">hands-free flow</span>
             <div className="bp-box">
               <span>{name}</span>
-              <small>assistant in your shell</small>
+              <small>voice-controlled in your shell</small>
             </div>
           </div>
         </div>
