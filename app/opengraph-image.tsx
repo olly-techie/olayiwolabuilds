@@ -29,7 +29,7 @@ export default function OpengraphImage() {
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ fontSize: 40, color: '#676c75' }}>I&apos;m OlayiwolaBuilds.</div>
           <div style={{ fontSize: 70, lineHeight: 1.02, letterSpacing: '-0.04em' }}>
-            I build AI products,
+            I build products,
           </div>
           <div style={{ fontSize: 70, lineHeight: 1.02, letterSpacing: '-0.04em' }}>
             and the infrastructure

@@ -3,8 +3,8 @@ export const site = 'https://olayiwolabuilds.aqinode.com.ng'
 /** Verbatim copy from the OlayiwolaBuilds brief. Do not edit without Olly. */
 export const copy = {
   hero: {
-    eyebrow: 'software engineer / ai product builder / lagos-ife, nigeria',
-    h1: "I'm OlayiwolaBuilds. I build AI products, and the infrastructure under them.",
+    eyebrow: 'product engineer / lagos-ife, nigeria',
+    h1: "I'm OlayiwolaBuilds. I build products, and the infrastructure under them.",
     sub: "From Nigeria, on Linux, with agent workflows. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
     ctaPrimary: 'See the work',
     ctaSecondary: 'Book a call',
@@ -29,7 +29,7 @@ export const profile = {
   name: 'Olayiwola Abdullah',
   shortName: 'Olly',
   handle: 'olayiwolabuilds',
-  role: 'Software Engineer & AI Product Builder',
+  role: 'Product Engineer',
   timezone: 'UTC+1',
   clockZone: 'Africa/Lagos',
   status: 'Available for freelance',

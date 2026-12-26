@@ -42,8 +42,8 @@ describe('profile data', () => {
   })
 
   it('keeps the brief hero and contact copy verbatim', () => {
-    expect(copy.hero.eyebrow).toBe('software engineer / ai product builder / lagos-ife, nigeria')
-    expect(copy.hero.h1).toBe("I'm OlayiwolaBuilds. I build AI products, and the infrastructure under them.")
+    expect(copy.hero.eyebrow).toBe('product engineer / lagos-ife, nigeria')
+    expect(copy.hero.h1).toBe("I'm OlayiwolaBuilds. I build products, and the infrastructure under them.")
     expect(copy.hero.sub).toBe(
       "From Nigeria, on Linux, with agent workflows. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
     )

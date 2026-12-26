@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     'Aqinode',
     'Pingix',
     'Software Engineer Nigeria',
-    'AI Product Builder',
+    'Product Engineer',
     'Linux CLI tools',
     'Agent workflows',
     'Next.js',

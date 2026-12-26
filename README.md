@@ -1,6 +1,6 @@
 # olayiwolabuildsv2 — portfolio
 
-Personal portfolio of Olayiwola Abdullah (`OlayiwolaBuilds`) — software engineer and AI product builder, branded with the Aqinode blueprint.
+Personal portfolio of Olayiwola Abdullah (`OlayiwolaBuilds`) — product engineer, branded with the Aqinode blueprint.
 
 Next.js 16 (App Router, static export) + TypeScript + React 19, plain CSS design tokens. Editorial layout with a fixed left rail on desktop, staggered word-level hero reveal, full-width story cards with real product captures and designed blueprint schematics, and a Ctrl+K command palette.
 
