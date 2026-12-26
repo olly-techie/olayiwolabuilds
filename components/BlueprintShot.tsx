@@ -268,6 +268,12 @@ function FrameContent({ frame, name }: { frame: BlueprintFrame; name: string }) 
   }
 }
 
+const shotDimensions: Record<string, { width: number; height: number }> = {
+  '/work/aqinode-pingix.png': { width: 1366, height: 768 },
+  '/work/aqinode-og.jpg': { width: 1200, height: 630 },
+  '/work/pingix-og.png': { width: 1200, height: 630 },
+}
+
 /** Real capture when available, otherwise a designed terminal/blueprint frame
  *  labelled with the project name. Never a TODO placeholder. */
 export default function BlueprintShot({
@@ -280,11 +286,14 @@ export default function BlueprintShot({
   index: number
 }) {
   if (shot.src) {
+    const dims = shotDimensions[shot.src]
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={shot.src}
         alt={shot.alt}
+        width={dims?.width}
+        height={dims?.height}
         loading="lazy"
         decoding="async"
         className="story-shot-img"

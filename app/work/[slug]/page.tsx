@@ -4,7 +4,7 @@ import Footer from '@/components/Footer'
 import ViewTransitionLink from '@/components/ViewTransitionLink'
 import BlueprintShot from '@/components/BlueprintShot'
 import { formatLastPush } from '@/lib/github'
-import { profile } from '@/lib/profile'
+import { profile, site } from '@/lib/profile'
 import { getProject, projects } from '@/lib/projects'
 
 type PageProps = {
@@ -19,15 +19,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const project = getProject(slug)
   if (!project) return { title: 'Not found' }
+  const description = project.narrative[0] || project.summary
+  const fullTitle = `${project.name} · OlayiwolaBuilds`
   return {
     title: project.name,
-    description: project.summary,
+    description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
-      title: `${project.name} · ${profile.shortName}`,
-      description: project.summary,
+      title: fullTitle,
+      description,
       url: `/work/${project.slug}`,
       type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
     },
   }
 }
@@ -40,9 +47,34 @@ export default async function CaseStudy({ params }: PageProps) {
   const index = projects.findIndex((p) => p.slug === project.slug)
   const next = projects[(index + 1) % projects.length]
   const pad = (n: number) => String(n).padStart(2, '0')
+  const pageUrl = `${site}/work/${project.slug}`
+  const jsonLd = project.repo
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        name: project.name,
+        description: project.narrative[0] || project.summary,
+        url: pageUrl,
+        codeRepository: project.url,
+        programmingLanguage: project.repo.language ?? undefined,
+        dateModified: project.repo.pushedAt ?? undefined,
+        author: { '@id': `${site}/#person` },
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: project.name,
+        description: project.narrative[0] || project.summary,
+        url: project.url || pageUrl,
+        founder: { '@id': `${site}/#person` },
+      }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <main className="content case">
         <ViewTransitionLink href="/#work" className="case-back">
           ← all work

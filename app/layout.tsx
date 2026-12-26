@@ -29,40 +29,96 @@ const serif = Instrument_Serif({
   display: 'swap',
 })
 
+const defaultTitle = `OlayiwolaBuilds — ${profile.name} | ${profile.role}`
+
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: {
-    default: `${profile.shortName} · ${profile.role}`,
-    template: `%s · ${profile.name}`,
+    default: defaultTitle,
+    template: '%s · OlayiwolaBuilds',
   },
   description: copy.hero.sub,
+  keywords: [
+    'OlayiwolaBuilds',
+    'Olayiwola Abdullah',
+    'Olly',
+    'Aqinode',
+    'Pingix',
+    'Software Engineer Nigeria',
+    'AI Product Builder',
+    'Linux CLI tools',
+    'Agent workflows',
+    'Next.js',
+    'TypeScript',
+    'Python',
+    'Go',
+  ],
   authors: [{ name: profile.name, url: site }],
   creator: profile.name,
-  alternates: { canonical: '/' },
+  alternates: {
+    canonical: '/',
+    types: {
+      'application/rss+xml': [{ url: '/writing/feed.xml', title: 'OlayiwolaBuilds — Writing' }],
+    },
+  },
   openGraph: {
     type: 'website',
-    siteName: profile.handle,
-    locale: 'en',
+    siteName: 'OlayiwolaBuilds',
+    locale: 'en_NG',
     url: site,
-    title: `${profile.shortName} · ${profile.role}`,
+    title: defaultTitle,
     description: copy.hero.sub,
   },
   twitter: {
     card: 'summary_large_image',
     site: '@olayiwolabuilds',
     creator: '@olayiwolabuilds',
+    title: defaultTitle,
+    description: copy.hero.sub,
   },
-  icons: { icon: '/favicon.svg' },
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/apple-icon',
+  },
 }
 
 export const viewport: Viewport = {
   themeColor: '#f5f2ea',
 }
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site}/#person`,
+      name: profile.name,
+      alternateName: ['OlayiwolaBuilds', profile.shortName],
+      url: site,
+      jobTitle: profile.role,
+      description: copy.hero.sub,
+      sameAs: [profile.github, profile.x, profile.facebook, profile.lab],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site}/#website`,
+      url: site,
+      name: 'OlayiwolaBuilds',
+      description: copy.hero.sub,
+      publisher: { '@id': `${site}/#person` },
+      inLanguage: 'en',
+    },
+  ],
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-palette="light" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <a className="skip-link" href="#main">Skip to content</a>
         <script
           dangerouslySetInnerHTML={{

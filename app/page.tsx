@@ -91,6 +91,9 @@ export default function Home() {
               <img
                 src="/work/aqinode-pingix.png"
                 alt="Pingix landing page: Make your site hard to miss"
+                width={1366}
+                height={768}
+                fetchPriority="high"
                 decoding="async"
                 className="hero-shot-img"
               />

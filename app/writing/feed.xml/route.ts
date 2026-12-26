@@ -1,3 +1,4 @@
+import pinnedData from '@/lib/pinned.json'
 import { copy, profile, site } from '@/lib/profile'
 import { notes } from '@/lib/writing'
 
@@ -10,23 +11,29 @@ function escapeXml(value: string) {
 }
 
 export function GET() {
+  const lastBuildDate = pinnedData.updatedAt ? new Date(pinnedData.updatedAt).toUTCString() : null
   const items = notes
     .map(
       (note) => `    <item>
       <title>${escapeXml(note.title)}</title>
       <link>${site}/writing/${note.slug}</link>
-      <guid>${site}/writing/${note.slug}</guid>
+      <guid isPermaLink="true">${site}/writing/${note.slug}</guid>
       <description>${escapeXml(note.dek)}</description>
+      <category>${escapeXml(note.tag)}</category>
     </item>`,
     )
     .join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(profile.name)} — Writing</title>
+    <title>OlayiwolaBuilds — Writing</title>
     <link>${site}/writing</link>
+    <atom:link href="${site}/writing/feed.xml" rel="self" type="application/rss+xml" />
     <description>${escapeXml(copy.philosophy)}</description>
+    <language>en</language>
+    ${lastBuildDate ? `<lastBuildDate>${lastBuildDate}</lastBuildDate>` : ''}
+    <managingEditor>${escapeXml(profile.email)} (${escapeXml(profile.name)})</managingEditor>
 ${items}
   </channel>
 </rss>`
