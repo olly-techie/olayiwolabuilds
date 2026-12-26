@@ -22,7 +22,7 @@ export const now: NowEntry[] = [
   },
   {
     label: 'Desktop',
-    detail: 'Daily-driving Omarchy on Linux, with a swarm of free coding agents.',
+    detail: 'Daily-driving Omarchy on Linux, with agent workflows.',
   },
 ]
 

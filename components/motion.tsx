@@ -4,16 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 
-/** Section reveal: clip-path wipe + slight translate, transform/opacity only.
- *  Reduced motion renders immediately with no clip animation. */
+/** Section reveal: fade + slight translate, transform/opacity only.
+ *  No clip-path in the initial state: a fully clipped element reports an
+ *  IntersectionObserver ratio of 0 in Chrome, so whileInView would never
+ *  fire and the content would stay invisible. Reduced motion renders
+ *  immediately. */
 export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduced = useReducedMotion()
   if (reduced) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 24, clipPath: 'inset(0 0 100% 0)' }}
-      whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] }}
     >

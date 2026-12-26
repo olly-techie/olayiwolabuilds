@@ -45,7 +45,7 @@ describe('profile data', () => {
     expect(copy.hero.eyebrow).toBe('software engineer / ai product builder / lagos-ife, nigeria')
     expect(copy.hero.h1).toBe("I'm Olly. I build AI products, and the infrastructure under them.")
     expect(copy.hero.sub).toBe(
-      "From Nigeria, on Linux, with a swarm of free coding agents. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
+      "From Nigeria, on Linux, with agent workflows. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
     )
     expect(copy.proofNote).toBe('Pingix live today.')
     expect(copy.contact).toBe(

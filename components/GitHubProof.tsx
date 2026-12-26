@@ -50,7 +50,10 @@ export default function GitHubProof() {
         </strong>
       </span>
       <a className="proof-live" href="https://pingix.aqinode.com.ng" target="_blank" rel="noreferrer">
-        <span className="proof-dot" aria-hidden /> {copy.proofNote}
+        <svg className="proof-wave" viewBox="0 0 14 10" width="14" height="10" fill="none" aria-hidden="true">
+          <path d="M0.5 5H3.5L5 1.5L7.5 8.5L9.5 5H13.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {copy.proofNote}
       </a>
       {error && (
         <a className="proof-fallback" href={profile.github} target="_blank" rel="noreferrer">

@@ -5,7 +5,7 @@ export const copy = {
   hero: {
     eyebrow: 'software engineer / ai product builder / lagos-ife, nigeria',
     h1: "I'm Olly. I build AI products, and the infrastructure under them.",
-    sub: "From Nigeria, on Linux, with a swarm of free coding agents. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
+    sub: "From Nigeria, on Linux, with agent workflows. Fast interfaces, practical AI, systems that stay up when the network doesn't.",
     ctaPrimary: 'See the work',
     ctaSecondary: 'Book a call',
   },
@@ -61,7 +61,6 @@ export const profile = {
 export const workStrip = [
   { name: 'Pingix', note: 'Aqinode', href: 'https://pingix.aqinode.com.ng' },
   { name: 'Aqinode', note: 'AI company', href: 'https://aqinode.com.ng' },
-  { name: 'Aqilink', note: 'open source', href: 'https://github.com/olly-techie/aqilink' },
   { name: 'GDG OAU', note: 'community', href: 'https://github.com/olly-techie' },
   { name: 'CodeAlpha', note: 'internship', href: 'https://github.com/olly-techie' },
 ] as const

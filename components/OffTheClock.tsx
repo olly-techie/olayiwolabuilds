@@ -15,14 +15,14 @@ const tiles = [
   },
   {
     tag: '03 / on the machine',
-    title: 'Free-agent swarm',
-    body: 'A swarm of free coding agents running in local terminals, passing context through Aqilink instead of routing every thought through me.',
+    title: 'Agent workflows',
+    body: 'Agent workflows running in local and cloud terminals that cease to shutdown.',
     motif: 'swarm',
   },
   {
     tag: '04 / workspace 4',
     title: 'Do not open',
-    body: 'Workspace 4 exists in the Dev OS desktop. What happens in workspace 4 stays in workspace 4. It is private-safe, locally stored, and none of your business.',
+    body: 'Workspace 4 exists in on my Omarchy desktop. What happens in workspace 4 stays in workspace 4. It is private-safe, locally stored, and none of your business lol.',
     motif: 'locked',
   },
 ] as const

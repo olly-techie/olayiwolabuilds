@@ -79,7 +79,9 @@ export default function DynamicBar() {
         aria-label="Site control bar"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="dynbar-dot" aria-hidden />
+        <span className="dynbar-glyph" aria-hidden="true">
+          
+        </span>
         <span className="dynbar-brand">olayiwola<em>builds</em></span>
         {active && <span className="dynbar-chip" aria-hidden>§ {active}</span>}
         <span className="dynbar-icon" aria-hidden>

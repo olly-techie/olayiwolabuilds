@@ -42,36 +42,42 @@ export default function StoryCard({ project, index }: { project: Project; index:
         <span className="story-status">{project.status}</span>
       </div>
 
-      <div className="story-intro">
-        <h3 className="story-name">
-          <ViewTransitionLink href={`/work/${project.slug}`} className="story-link">
-            {project.name}
-          </ViewTransitionLink>
-        </h3>
-        {project.tagline && <p className="story-tagline">{project.tagline}.</p>}
-        <p className="story-narrative">{project.narrative[0]}</p>
-      </div>
+      <div className="story-layout">
+        <div className="story-copy">
+          <div className="story-intro">
+            <h3 className="story-name">
+              <ViewTransitionLink href={`/work/${project.slug}`} className="story-link">
+                {project.name}
+              </ViewTransitionLink>
+            </h3>
+            {project.tagline && <p className="story-tagline">{project.tagline}.</p>}
+            {project.narrative.map((paragraph) => (
+              <p className="story-narrative" key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
 
-      <div className="story-shots">
-        {project.shots.map((shot, i) => (
-          <figure className={`story-shot${i === 0 ? ' story-shot-lead' : ''}`} key={shot.caption}>
-            <div className="story-shot-frame">
-              <BlueprintShot shot={shot} projectName={project.name} index={i} />
-            </div>
-            <figcaption>{shot.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
+          <div className="story-actions">
+            <ViewTransitionLink href={`/work/${project.slug}`} className="story-read">
+              Read story <span aria-hidden>→</span>
+            </ViewTransitionLink>
+            {project.url && (
+              <a href={project.url} target="_blank" rel="noreferrer" className="story-open">
+                Open project <span aria-hidden>↗</span>
+              </a>
+            )}
+          </div>
+        </div>
 
-      <div className="story-actions">
-        <ViewTransitionLink href={`/work/${project.slug}`} className="story-read">
-          Read story <span aria-hidden>→</span>
-        </ViewTransitionLink>
-        {project.url && (
-          <a href={project.url} target="_blank" rel="noreferrer" className="story-open">
-            Open project <span aria-hidden>↗</span>
-          </a>
-        )}
+        <div className="story-shots">
+          {project.shots.map((shot, i) => (
+            <figure className={`story-shot${i === 0 ? ' story-shot-lead' : ''}`} key={shot.caption}>
+              <div className="story-shot-frame">
+                <BlueprintShot shot={shot} projectName={project.name} index={i} />
+              </div>
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </article>
   )

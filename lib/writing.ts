@@ -22,13 +22,13 @@ export const notes: Note[] = [
     ],
   },
   {
-    slug: 'a-swarm-of-free-coding-agents',
-    title: 'A swarm of free coding agents',
-    dek: 'From Nigeria, on Linux, with agents that talk to each other.',
+    slug: 'agent-workflows',
+    title: 'Agent workflows that talk to each other',
+    dek: 'From Nigeria, on Linux, with agents that coordinate across terminals.',
     tag: 'agents',
     readTime: '2 min',
     body: [
-      'I build from Nigeria, on Linux, with a swarm of free coding agents. That constraint shapes how I work more than any trend does.',
+      'I build from Nigeria, on Linux, with agent workflows. That constraint shapes how I work more than any trend does.',
       'When several agents are running in different terminals, the problem stops being writing code and becomes coordination. Aqilink came out of that: discover running sessions, connect two to N of them, and let them pass context without me acting as the bus.',
       'The point is not to have more agents. It is to make the phases visible and the failure modes honest — working, blocked, idle — so I always know what is actually happening.',
     ],

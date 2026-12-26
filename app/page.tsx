@@ -22,9 +22,10 @@ const style = (vars: Record<string, string>) => vars as CSSProperties
 function Words({ text, start = 0, step = 42 }: { text: string; start?: number; step?: number }) {
   return (
     <>
-      {text.split(' ').map((word, i) => (
+      {text.split(' ').map((word, i, all) => (
         <span className="intro-word" key={`${word}-${i}`} style={style({ '--d': `${start + i * step}ms` })}>
-          {word}{' '}
+          {word}
+          {i < all.length - 1 ? '\u00A0' : ''}
         </span>
       ))}
     </>
@@ -43,14 +44,9 @@ export default function Home() {
           <HeroAtmosphere />
           <div className="hero-grid" data-parallax aria-hidden="true" />
 
-          <p className="availability rise" style={style({ '--d': '0ms' })}>
-            <span className="dot" aria-hidden />
-            {profile.status} · {profile.timezone}
-            <a href="https://pingix.aqinode.com.ng" target="_blank" rel="noreferrer">
-              {copy.proofNote} <span aria-hidden>↗</span>
-            </a>
-          </p>
-
+          <div className="hero-main">
+          <div className="hero-copy">
+      
           <h1 className="hero-title" id="hero-title">
             <span className="hero-name rise" style={style({ '--d': '60ms' })}>
               <Words text={`${nameLine}.`} start={60} step={50} />
@@ -82,6 +78,41 @@ export default function Home() {
           </div>
 
           <GitHubProof />
+          </div>
+
+          <aside className="hero-visual rise" style={style({ '--d': '360ms' })} aria-label="Pingix product preview">
+            <div className="hero-shot-frame">
+              <div className="hero-shot-bar">
+                <span className="bp-lights" aria-hidden><i /><i /><i /></span>
+                <span>pingix.aqinode.com.ng</span>
+                <span className="bp-fig">live</span>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/work/aqinode-pingix.png"
+                alt="Pingix landing page: Make your site hard to miss"
+                decoding="async"
+                className="hero-shot-img"
+              />
+            </div>
+            <p className="hero-shot-caption">
+              pingix — make your site hard to miss{' '}
+              <a href="https://pingix.aqinode.com.ng" target="_blank" rel="noreferrer">
+                open ↗
+              </a>
+            </p>
+            <div className="hero-visual-stats">
+              <a className="hero-stat" href="https://pingix.aqinode.com.ng" target="_blank" rel="noreferrer">
+                <strong>Pingix</strong>
+                <span>live today · free audit, 10 pages</span>
+              </a>
+              <a className="hero-stat" href="https://aqinode.com.ng" target="_blank" rel="noreferrer">
+                <strong>Aqinode</strong>
+                <span>the AI layer, built in Nigeria</span>
+              </a>
+            </div>
+          </aside>
+          </div>
 
           <a className="scroll-cue" href="#work">
             <span>scroll to explore</span>

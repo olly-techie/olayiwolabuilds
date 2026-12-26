@@ -81,7 +81,7 @@ export default function Rail() {
               aria-current={isActive ? 'location' : undefined}
             >
               {item.label}
-              {item.id === 'contact' && <span className="rail-dot" aria-hidden />}
+              {item.id === 'contact' && <span className="rail-tag" aria-hidden>open</span>}
             </Link>
           )
         })}
