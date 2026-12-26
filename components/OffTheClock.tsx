@@ -1,4 +1,5 @@
 import { Reveal } from '@/components/motion'
+import AgentPane from '@/components/AgentPane'
 
 const tiles = [
   {
@@ -10,13 +11,13 @@ const tiles = [
   {
     tag: '02 / off screen',
     title: 'Anime',
-    body: 'Away from the keyboard, anime is the reliable reset. No hot takes, just a queue that keeps growing faster than I watch it.',
+    body: 'Away from the keyboard, anime is the reliable reset. Attack on Titan and The Seven Deadly Sins stay in rotation, and Mikasa Ackerman is number one — no contest. The queue still grows faster than I watch it.',
     motif: 'anime',
   },
   {
     tag: '03 / on the machine',
     title: 'Agent workflows',
-    body: 'Agent workflows running in local and cloud terminals that cease to shutdown.',
+    body: "Agent workflows running in local and cloud terminals that don't shut down when I do.",
     motif: 'swarm',
   },
   {
@@ -27,38 +28,64 @@ const tiles = [
   },
 ] as const
 
+const animeQueue = [
+  { name: 'Mikasa Ackerman', note: 'number one', top: true },
+  { name: 'Attack on Titan', note: 'in rotation', top: false },
+  { name: 'The Seven Deadly Sins', note: 'up next', top: false },
+] as const
+
 function Motif({ kind }: { kind: (typeof tiles)[number]['motif'] }) {
   switch (kind) {
-    case 'omarchy':
-      return (
-        <div className="motif motif-desktop" aria-hidden>
-          <span className="motif-bar"><i /><i /><i /></span>
-          <div className="motif-windows"><span /><span /></div>
-        </div>
-      )
-    case 'anime':
-      return (
-        <div className="motif motif-anime" aria-hidden>
-          <span className="motif-play">▶</span>
-          <span className="motif-frame"><i /><i /><i /></span>
-        </div>
-      )
-    case 'swarm':
-      return (
-        <div className="motif motif-swarm" aria-hidden>
-          <span className="motif-node is-center" />
-          <span className="motif-node is-a" />
-          <span className="motif-node is-b" />
-          <span className="motif-node is-c" />
-          <svg viewBox="0 0 200 90" preserveAspectRatio="none"><path d="M100 45 L30 18 M100 45 L170 18 M100 45 L170 72 M100 45 L30 72" /></svg>
-        </div>
-      )
     case 'locked':
       return (
         <div className="motif motif-locked" aria-hidden>
           <span className="motif-lock">04</span>
           <span className="motif-redact"><i /><i /><i /></span>
         </div>
+      )
+    default:
+      return null
+  }
+}
+
+function Visual({ kind }: { kind: (typeof tiles)[number]['motif'] }) {
+  switch (kind) {
+    case 'omarchy':
+      // Real capture of Olly's Omarchy desktop — bar, dock and workspace 03.
+      return (
+        <figure className="off-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/off-the-clock/omarchy-desktop.webp"
+            alt="Olly's real Omarchy desktop on Linux: top bar with workspaces 1 to 5, a rocket-launch wallpaper and the app dock"
+            width={900}
+            height={506}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>real capture — omarchy bar, dock, workspace 03</figcaption>
+        </figure>
+      )
+    case 'anime':
+      // Plain queue list naming favourites — no show artwork.
+      return (
+        <div className="off-queuebox">
+          <ol className="anime-queue">
+            {animeQueue.map((item, i) => (
+              <li key={item.name} className={item.top ? 'is-top' : undefined}>
+                <span className="anime-idx">{String(i + 1).padStart(2, '0')}</span>
+                <span className="anime-name">{item.name}</span>
+                <span className="anime-note">{item.note}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    case 'swarm':
+      return <AgentPane />
+    case 'locked':
+      return (
+        <div className="off-motif"><Motif kind={kind} /></div>
       )
   }
 }
@@ -77,7 +104,7 @@ export default function OffTheClock() {
         {tiles.map((tile, i) => (
           <Reveal key={tile.title} delay={i * 0.05}>
             <article className="off-card">
-              <div className="off-motif"><Motif kind={tile.motif} /></div>
+              <Visual kind={tile.motif} />
               <p className="off-tag">{tile.tag}</p>
               <h3>{tile.title}</h3>
               <p className="off-body">{tile.body}</p>

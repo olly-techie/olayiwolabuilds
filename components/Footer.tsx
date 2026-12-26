@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { copy, profile } from '@/lib/profile'
 import LocalTime from '@/components/LocalTime'
 import CopyEmail from '@/components/CopyEmail'
@@ -23,7 +22,8 @@ export default function Footer() {
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><GithubIcon /></a>
           <a href={profile.x} target="_blank" rel="noreferrer" aria-label="X" title="X"><XIcon /></a>
           <a href={profile.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><FacebookIcon /></a>
-          <Link href="/writing/feed.xml" title="RSS">RSS</Link>
+          {/* plain anchor: feed.xml is a file, not a client route (Link prefetches a 404 RSC payload) */}
+          <a href="/writing/feed.xml" title="RSS">RSS</a>
         </span>
         <span>built on linux · <LocalTime /> in lagos</span>
       </div>

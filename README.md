@@ -59,7 +59,7 @@ public/work/              real Pingix and Aqinode product captures
 
 - Word-level CSS stagger on the hero; Framer Motion section reveals; GSAP + ScrollTrigger parallax inside story shots (code-split).
 - `Ctrl+K` / `⌘K` palette (lazy chunk) jumps to sections, projects, notes and actions; four Omarchy-inspired palettes persisted in `localStorage`.
-- Terminal and agent-pane demos live in the Vault; `ViewTransitionLink` gives shared-element transitions to case studies and notes where supported.
+- Terminal demo lives in the Vault; the Herdr-style agent pane (working/blocked/idle/done) cycles in Off the clock and the Vault, pausing off-screen and under reduced motion. `ViewTransitionLink` gives shared-element transitions to case studies and notes where supported.
 - `prefers-reduced-motion: reduce` disables Lenis, parallax, marquee, cursor glow and transforms; no content is gated behind animation.
 
 ## Deploy
