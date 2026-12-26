@@ -23,7 +23,7 @@ const boot: Line[] = [
 const help: Line[] = [
   { text: 'whoami   who I am' },
   { text: 'work     selected projects, with links' },
-  { text: 'open     open a case study: open pingix' },
+  { text: 'open     open a case study: open kayla' },
   { text: 'stack    tools I use' },
   { text: 'contact  email and github' },
   { text: 'clear    wipe the screen' },

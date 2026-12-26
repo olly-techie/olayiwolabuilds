@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import ViewTransitionLink from '@/components/ViewTransitionLink'
 import BlueprintShot from '@/components/BlueprintShot'
+import { formatLastPush } from '@/lib/github'
 import { profile } from '@/lib/profile'
 import { getProject, projects } from '@/lib/projects'
 
@@ -49,7 +50,7 @@ export default async function CaseStudy({ params }: PageProps) {
 
         <header style={{ viewTransitionName: `project-${project.slug}` }}>
           <p className="case-kicker">
-            selected work {pad(index + 1)} / {pad(projects.length)} · <span className="tag">{project.role}</span>
+            pinned work {pad(index + 1)} / {pad(projects.length)} · <span className="tag">{project.role}</span>
           </p>
           <h1 className="case-title">{project.name}</h1>
           {project.tagline && <p className="case-tagline">{project.tagline}.</p>}
@@ -64,6 +65,22 @@ export default async function CaseStudy({ params }: PageProps) {
             <dt>status</dt>
             <dd>{project.status}</dd>
           </div>
+          {project.repo && (
+            <>
+              <div>
+                <dt>language</dt>
+                <dd>{project.repo.language ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>stars</dt>
+                <dd>★ {project.repo.stars}</dd>
+              </div>
+              <div>
+                <dt>last push</dt>
+                <dd>{formatLastPush(project.repo.pushedAt)}</dd>
+              </div>
+            </>
+          )}
           {project.url && (
             <div>
               <dt>link</dt>

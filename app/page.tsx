@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { HeroAtmosphere, MagneticCta } from '@/components/HeroMotion'
 import GitHubProof from '@/components/GitHubProof'
 import WorkStrip from '@/components/WorkStrip'
-import StoryCard from '@/components/StoryCard'
+import PinnedProjects from '@/components/PinnedProjects'
 import OffTheClock from '@/components/OffTheClock'
 import WritingList from '@/components/WritingList'
 import Vault from '@/components/Vault'
@@ -123,25 +123,23 @@ export default function Home() {
         {/* products & places */}
         <WorkStrip />
 
-        {/* selected contributions — large story cards, role + narrative + 2-3 shots */}
+        {/* pinned GitHub projects — public repos synced in pin order, live-hydrated from GitHub API */}
         <section className="section" id="work" aria-labelledby="work-title">
           <div className="sec-head">
             <div>
-              <p className="eyebrow">selected contributions</p>
+              <p className="eyebrow">pinned on github</p>
               <h2 className="sec-title" id="work-title">Work worth showing.</h2>
             </div>
-            <span className="sec-meta">{String(projects.length).padStart(2, '0')} stories</span>
+            <span className="sec-meta">{String(projects.length).padStart(2, '0')} pinned</span>
           </div>
           <p className="section-lede">
-            Products, tools and experiments from Aqinode and OlayiwolaBuilds — each with the finds, the fixes and the bits I care about.
+            Public open-source and Linux projects synced from{' '}
+            <a href={profile.github} target="_blank" rel="noreferrer">
+              github.com/{profile.githubHandle} ↗
+            </a>
+            {' '}in pin order — with live language, stars, and last push. Client-facing products Pingix and Aqinode stay up top.
           </p>
-          <div className="story-list">
-            {projects.map((project, i) => (
-              <Reveal key={project.slug} delay={0.02}>
-                <StoryCard project={project} index={i} />
-              </Reveal>
-            ))}
-          </div>
+          <PinnedProjects />
         </section>
 
         {/* personality */}

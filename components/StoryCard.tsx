@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import type { PointerEvent } from 'react'
 import ViewTransitionLink from '@/components/ViewTransitionLink'
 import BlueprintShot from '@/components/BlueprintShot'
+import { formatLastPush } from '@/lib/github'
 import type { Project } from '@/lib/projects'
 
 export default function StoryCard({ project, index }: { project: Project; index: number }) {
@@ -54,6 +55,15 @@ export default function StoryCard({ project, index }: { project: Project; index:
             {project.narrative.map((paragraph) => (
               <p className="story-narrative" key={paragraph}>{paragraph}</p>
             ))}
+            {project.repo && (
+              <div className="story-repo-meta" aria-label={`GitHub stats for ${project.repo.name}`}>
+                <span>{project.repo.language ?? 'Code'}</span>
+                <span aria-hidden>·</span>
+                <span>★ {project.repo.stars}</span>
+                <span aria-hidden>·</span>
+                <span>pushed {formatLastPush(project.repo.pushedAt)}</span>
+              </div>
+            )}
           </div>
 
           <div className="story-actions">
@@ -62,7 +72,7 @@ export default function StoryCard({ project, index }: { project: Project; index:
             </ViewTransitionLink>
             {project.url && (
               <a href={project.url} target="_blank" rel="noreferrer" className="story-open">
-                Open project <span aria-hidden>↗</span>
+                {project.repo ? 'View repo' : 'Open project'} <span aria-hidden>↗</span>
               </a>
             )}
           </div>

@@ -1,23 +1,25 @@
+import pinnedData from '@/lib/pinned.json'
+import { filterPublicPinned, type PinnedRepo } from '@/lib/github'
+
 export type ProjectStatus = 'live' | 'open source' | 'on build' | 'side project'
 
 /** A schematic frame drawn by BlueprintShot. Used where a real product capture
  *  is not yet available — always labelled with the project's own name. */
 export type BlueprintFrame =
-  | 'audit'
-  | 'constellation'
-  | 'cli'
-  | 'broker'
-  | 'session-graph'
-  | 'brief'
-  | 'phases'
-  | 'preview'
-  | 'gateway'
-  | 'router'
-  | 'endpoint'
-  | 'surfaces'
-  | 'desktop'
-  | 'shell'
-  | 'panes'
+  | 'kayla-cli'
+  | 'kayla-context'
+  | 'julian-bridge'
+  | 'julian-endpoint'
+  | 'syncro-pair'
+  | 'syncro-stream'
+  | 'lyrics-ascii'
+  | 'lyrics-sync'
+  | 'battery-health'
+  | 'battery-cycles'
+  | 'cleanup-scan'
+  | 'cleanup-report'
+  | 'repo-terminal'
+  | 'repo-meta'
 
 export type Shot = {
   /** Real product capture when available. */
@@ -25,6 +27,14 @@ export type Shot = {
   alt: string
   caption: string
   blueprint?: BlueprintFrame
+}
+
+export type ProjectRepoMeta = {
+  owner: string
+  name: string
+  language: string | null
+  stars: number
+  pushedAt: string | null
 }
 
 export type Project = {
@@ -36,189 +46,220 @@ export type Project = {
   summary: string
   narrative: string[]
   url?: string
+  repo?: ProjectRepoMeta
   shots: Shot[]
 }
 
-/** Public work only. Plorpy and Relayr are on build — never presented as
- *  launched or priced. Shots mix real product captures with designed
- *  Aqinode-blueprint schematics; no placeholder copy. */
-export const projects: Project[] = [
-  {
-    slug: 'pingix',
-    name: 'Pingix',
-    status: 'live',
-    role: 'Aqinode · product & engineering',
-    tagline: 'make your site hard to miss',
-    summary:
-      'Checks your website the way search engines and AI assistants do, plain-English findings with proof. Free audit up to 10 pages.',
-    narrative: [
-      'Search engines and AI assistants do not see a website the way its owner does. Pingix visits a site the way they do, then reports what makes it harder to find — robots.txt, redirects, HTTP responses, content, links, structured data — with the evidence attached and a suggested fix.',
-      'It also exposes an MCP surface so a coding agent can scan a site, apply the fixes and show the score delta back to you. Free audit up to 10 pages; the first product out of Aqinode, live today.',
-    ],
-    url: 'https://pingix.aqinode.com.ng',
-    shots: [
-      {
-        src: '/work/aqinode-pingix.png',
-        alt: 'Pingix landing page: Make your site hard to miss, with a crawlability diagram',
-        caption: '01 / landing — make your site hard to miss',
-      },
-      {
-        src: '/work/pingix-og.png',
-        alt: 'Pingix MCP: scan, fix and rescan with a score delta from 68 to 84',
-        caption: '02 / pingix mcp — evidence-backed agent fixes',
-      },
-      {
-        blueprint: 'audit',
-        alt: 'Blueprint schematic of a Pingix audit report',
-        caption: '03 / findings — proof, then suggested fix',
-      },
-    ],
-  },
-  {
-    slug: 'aqinode',
-    name: 'Aqinode',
-    status: 'live',
-    role: 'Founder · brand, site & product',
-    tagline: 'the AI layer, built in Nigeria',
-    summary: 'Multi-product AI company site and brand system.',
-    narrative: [
-      "Aqinode is the multi-product AI company I build from Nigeria — the products, tools and infrastructure people use to create with AI, from Nigeria, for everywhere. It's a-ki-node, not 'qui'; the 'qui' is a typo we keep meeting :-).",
-      'One product live today, Pingix, with Relayr on build. The site and brand system are deliberately plain: one clear line, a grid, and a red rule marking where the next product lands.',
-    ],
-    url: 'https://aqinode.com.ng',
-    shots: [
-      {
-        src: '/work/aqinode-og.jpg',
-        alt: 'Aqinode homepage: The AI layer, built in Nigeria',
-        caption: '01 / homepage — the AI layer, built in Nigeria',
-      },
-      {
-        blueprint: 'constellation',
-        alt: 'Blueprint schematic of the Aqinode product constellation',
-        caption: '02 / constellation — one live, more on build',
-      },
-      {
-        blueprint: 'surfaces',
-        alt: 'Blueprint schematic of Aqinode product surfaces',
-        caption: '03 / surfaces — products, tools, infrastructure',
-      },
-    ],
-  },
-  {
-    slug: 'aqilink',
-    name: 'Aqilink',
+type CuratedMeta = Omit<Project, 'slug' | 'url' | 'repo'> & { slug?: string }
+
+const OWNER = pinnedData.owner || 'olly-techie'
+
+const curatedByRepo: Record<string, CuratedMeta> = {
+  'kayla-the-assistant': {
+    slug: 'kayla',
+    name: 'Kayla',
     status: 'open source',
-    role: 'Author · Go CLI & broker',
-    summary: 'Connects coding-agent sessions so they can discover and collaborate.',
+    role: 'Author · Python CLI assistant',
+    tagline: 'AI assistant that lives in your terminal',
+    summary: 'AI assistant that lives in your terminal.',
     narrative: [
-      'Running several coding agents in different terminals means each one is blind to the others. Aqilink is a Go CLI and local broker daemon that discovers running sessions (Claude Code, opencode, Codex, Gemini CLI, Aider) and lets them message each other while working.',
-      'Start the daemon, wrap an agent with aqilink wrap, list sessions with aqilink ls, and inject a message with aqilink send. Injected messages wait until the session looks idle, and if the daemon is down the wrapped agent still runs normally — fail open. Early scaffold, open source.',
-    ],
-    url: 'https://github.com/olly-techie/aqilink',
-    shots: [
-      {
-        blueprint: 'cli',
-        alt: 'Blueprint schematic of Aqilink CLI session discovery',
-        caption: '01 / aqilink ls — discover running sessions',
-      },
-      {
-        blueprint: 'broker',
-        alt: 'Blueprint schematic of the Aqilink local broker daemon',
-        caption: '02 / aqilink daemon — local broker, fail open',
-      },
-      {
-        blueprint: 'session-graph',
-        alt: 'Blueprint schematic of connected agent sessions',
-        caption: '03 / aqilink send — 2 to N agents collaborating',
-      },
-    ],
-  },
-  {
-    slug: 'plorpy',
-    name: 'Plorpy',
-    status: 'on build',
-    role: 'Solo build · in progress',
-    summary: 'Plain-words brief to React site with live preview, one agent, visible phases.',
-    narrative: [
-      'Plorpy turns a plain-words brief into a React site with a live preview. One agent, visible phases — so you can see what is being decided and what is being built instead of staring at a spinner.',
-      'On build. The interesting part is making the phases legible while the agent works, without hiding the rough edges.',
+      'Switching to a browser tab just to ask a quick question breaks focus fast. Kayla keeps the assistant right inside the terminal where the code, logs, and shell already live.',
+      'Built in Python as an open-source daily driver on Linux — fast to summon, easy to read, and designed to stay out of the way until you need it.',
     ],
     shots: [
       {
-        blueprint: 'brief',
-        alt: 'Blueprint schematic of a plain-words Plorpy brief',
-        caption: '01 / brief — say it in plain words',
+        blueprint: 'kayla-cli',
+        alt: 'Terminal preview of Kayla answering a prompt inside the shell',
+        caption: '01 / kayla — assistant in your terminal',
       },
       {
-        blueprint: 'phases',
-        alt: 'Blueprint schematic of Plorpy visible build phases',
-        caption: '02 / phases — one agent, visible steps',
-      },
-      {
-        blueprint: 'preview',
-        alt: 'Blueprint schematic of a Plorpy live React preview',
-        caption: '03 / preview — React site, live as it builds',
+        blueprint: 'kayla-context',
+        alt: 'Terminal schematic showing Kayla context and shell workflow',
+        caption: '02 / workflow — stays inside your shell',
       },
     ],
   },
-  {
-    slug: 'relayr',
-    name: 'Relayr',
-    status: 'on build',
-    role: 'Aqinode · on build',
-    summary: 'OpenAI-compatible AI gateway. Pick the job, not the provider.',
+  'julian-proxy': {
+    slug: 'julian-proxy',
+    name: 'Julian Proxy',
+    status: 'open source',
+    role: 'Author · zero-dependency Node bridge',
+    tagline: 'OkeyMeta/Julian for OpenAI Responses API clients',
+    summary: 'Zero-dependency bridge for OkeyMeta/Julian to OpenAI Responses API clients.',
     narrative: [
-      'Different models are good at different jobs, and switching providers usually means rewriting the wiring. Relayr is an OpenAI-compatible AI gateway at Aqinode: pick the job, not the provider.',
-      'On build. The shape is intentionally boring — one compatible endpoint, routing behind it, and room to change the model without changing the app.',
+      'Julian Proxy is a zero-dependency Node bridge that makes OkeyMeta/Julian usable by OpenAI Responses API clients — chief among them Codex CLI.',
+      'No extra runtime dependencies, no heavy framework: one small HTTP bridge that translates the wire format cleanly so existing tools work out of the box.',
     ],
     shots: [
       {
-        blueprint: 'gateway',
-        alt: 'Blueprint schematic of the Relayr gateway',
-        caption: '01 / gateway — one compatible front door',
+        blueprint: 'julian-bridge',
+        alt: 'Schematic of Julian Proxy bridging OpenAI Responses API clients to OkeyMeta/Julian',
+        caption: '01 / bridge — zero dependencies, plain Node',
       },
       {
-        blueprint: 'router',
-        alt: 'Blueprint schematic of Relayr job-based routing',
-        caption: '02 / router — pick the job, not the provider',
-      },
-      {
-        blueprint: 'endpoint',
-        alt: 'Blueprint schematic of an OpenAI-compatible endpoint',
-        caption: '03 / endpoint — swap models, keep the app',
+        blueprint: 'julian-endpoint',
+        alt: 'Terminal output of a Responses API request flowing through Julian Proxy',
+        caption: '02 / responses api — works with Codex CLI',
       },
     ],
   },
-  {
-    slug: 'dev-os',
-    name: 'Dev OS',
-    status: 'side project',
-    role: 'Side project · browser desktop',
-    summary: 'A developer desktop in the browser, Omarchy-inspired.',
+  syncro: {
+    slug: 'syncro',
+    name: 'Syncro',
+    status: 'open source',
+    role: 'Author · Linux wireless mirroring',
+    tagline: 'wireless Android-to-Linux screen mirroring over Wi-Fi',
+    summary: 'Wireless Android-to-Linux screen mirroring over Wi-Fi, powered by scrcpy.',
     narrative: [
-      'A keyboard-first browser desktop for developers: four workspaces, draggable windows, a simulated shell over a virtual filesystem, an autosaving editor, notes and previews. Layout, files and settings persist across reloads in IndexedDB.',
-      'Built as a playground for what Agent OS could be — working, blocked and idle agent panes included. Try a slice of it in the Vault below.',
+      'Plugging in a USB cable every time you need to test or view your phone gets old fast. Syncro wraps scrcpy and wireless ADB into a lightweight Linux workflow for mirroring Android screens over Wi-Fi.',
+      'Fast to connect, shell-native, and built for everyday Linux desktops.',
     ],
-    url: 'https://github.com/olly-techie/dev-os',
     shots: [
       {
-        blueprint: 'desktop',
-        alt: 'Blueprint schematic of the Dev OS browser desktop',
-        caption: '01 / desktop — four workspaces, draggable windows',
+        blueprint: 'syncro-pair',
+        alt: 'Terminal schematic of Syncro wireless Android pairing over Wi-Fi',
+        caption: '01 / pair — wireless ADB over Wi-Fi',
       },
       {
-        blueprint: 'shell',
-        alt: 'Blueprint schematic of the Dev OS devsh terminal',
-        caption: '02 / devsh — shell over a virtual filesystem',
-      },
-      {
-        blueprint: 'panes',
-        alt: 'Blueprint schematic of Dev OS agent panes',
-        caption: '03 / agent panes — working, blocked, idle',
+        blueprint: 'syncro-stream',
+        alt: 'Terminal schematic of Syncro launching scrcpy screen mirroring',
+        caption: '02 / mirror — powered by scrcpy',
       },
     ],
   },
-]
+  'lyrics-tui': {
+    slug: 'lyrics-tui',
+    name: 'lyrics-tui',
+    status: 'open source',
+    role: 'Author · Python terminal UI',
+    tagline: 'synced lyrics as big ASCII art in your terminal',
+    summary: 'Synced lyrics as big ASCII art in your terminal.',
+    narrative: [
+      'lyrics-tui watches what is currently playing and renders synced lyrics as oversized ASCII art right inside your terminal.',
+      'A small Python TUI built for people who keep a terminal open on every workspace and like their desktop to have a bit of personality.',
+    ],
+    shots: [
+      {
+        blueprint: 'lyrics-ascii',
+        alt: 'Terminal preview of lyrics-tui rendering big ASCII art lyrics',
+        caption: '01 / display — big ASCII art lyrics',
+      },
+      {
+        blueprint: 'lyrics-sync',
+        alt: 'Terminal schematic showing synced playback progress in lyrics-tui',
+        caption: '02 / sync — follows the playing track',
+      },
+    ],
+  },
+  'battery-report-linux': {
+    slug: 'battery-report-linux',
+    name: 'battery-report-linux',
+    status: 'open source',
+    role: 'Author · Shell utility for Linux',
+    tagline: 'a powercfg /batteryreport for Linux',
+    summary: 'A powercfg /batteryreport for Linux. Fedora-first, distro-portable.',
+    narrative: [
+      'Windows ships powercfg /batteryreport out of the box; on Linux you usually end up piecing together sysfs files and upower output by hand. battery-report-linux turns that into one clean report.',
+      'Fedora-first and distro-portable, written in shell so it runs cleanly without pulling in a pile of dependencies.',
+    ],
+    shots: [
+      {
+        blueprint: 'battery-health',
+        alt: 'Terminal preview of battery-report-linux design vs full charge capacity report',
+        caption: '01 / report — design vs full capacity',
+      },
+      {
+        blueprint: 'battery-cycles',
+        alt: 'Terminal schematic showing Linux battery cycle count and wear readout',
+        caption: '02 / health — cycle count & wear',
+      },
+    ],
+  },
+  'mad-cleanup': {
+    slug: 'mad-cleanup',
+    name: 'mad-cleanup',
+    status: 'open source',
+    role: 'Author · Linux maintenance tool',
+    tagline: 'safe Linux cleanup and maintenance',
+    summary: 'Safe Linux cleanup and maintenance utility for reclaiming disk space without breaking your system.',
+    narrative: [
+      'Disk space disappears quietly into package caches, old logs, and stale temp files. mad-cleanup gives you a safe, structured way to inspect and reclaim that space without nuking anything important.',
+      'Written in shell for Linux desktops with a dry-run-first mindset: see what will go before anything gets deleted.',
+    ],
+    shots: [
+      {
+        blueprint: 'cleanup-scan',
+        alt: 'Terminal preview of mad-cleanup scanning caches, logs, and temp files',
+        caption: '01 / scan — caches, logs & temp files',
+      },
+      {
+        blueprint: 'cleanup-report',
+        alt: 'Terminal schematic showing safe dry-run summary for mad-cleanup',
+        caption: '02 / dry run — reclaim space safely',
+      },
+    ],
+  },
+}
+
+/** Build a Project from any pinned public GitHub repo. Curated repos get rich
+ *  narrative + custom terminal blueprints; newly pinned repos work automatically
+ *  without code changes. */
+export function buildProjectFromRepo(repo: PinnedRepo, owner = OWNER): Project {
+  const curated = curatedByRepo[repo.name]
+  const repoMeta: ProjectRepoMeta = {
+    owner,
+    name: repo.name,
+    language: repo.language,
+    stars: repo.stars,
+    pushedAt: repo.pushedAt,
+  }
+
+  if (curated) {
+    return {
+      ...curated,
+      slug: curated.slug ?? repo.name,
+      summary: curated.summary,
+      url: repo.url,
+      repo: repoMeta,
+    }
+  }
+
+  const displayName = repo.displayName || repo.name
+  const description = repo.description?.trim() || `${displayName} — public open-source repository on GitHub.`
+  const langLabel = repo.language ? `${repo.language} · open source` : 'Open source · GitHub'
+
+  return {
+    slug: repo.name,
+    name: displayName,
+    status: 'open source',
+    role: `Author · ${langLabel}`,
+    summary: description,
+    narrative: [
+      description,
+      `Synced automatically from github.com/${owner}/${repo.name} — pin a repo on GitHub and it appears here.`,
+    ],
+    url: repo.url,
+    repo: repoMeta,
+    shots: [
+      {
+        blueprint: 'repo-terminal',
+        alt: `Terminal preview for ${displayName}`,
+        caption: `01 / ${repo.name} — public repository`,
+      },
+      {
+        blueprint: 'repo-meta',
+        alt: `Blueprint overview for ${displayName}`,
+        caption: `02 / meta — ${repo.language ?? 'source'} · synced from GitHub`,
+      },
+    ],
+  }
+}
+
+export const pinnedRepos: PinnedRepo[] = filterPublicPinned(pinnedData.repos as PinnedRepo[])
+
+/** Public pinned projects from github.com/olly-techie, in exact pin order.
+ *  Synced via scripts/sync-pinned.mjs and hydrated live from the GitHub API on the client. */
+export const projects: Project[] = pinnedRepos.map((repo) => buildProjectFromRepo(repo, OWNER))
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug)

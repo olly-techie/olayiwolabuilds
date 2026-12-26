@@ -1,0 +1,67 @@
+{
+  "source": "profile-readme",
+  "owner": "olly-techie",
+  "updatedAt": "2026-12-26T08:05:00Z",
+  "repos": [
+    {
+      "name": "kayla-the-assistant",
+      "displayName": "Kayla",
+      "description": "AI assistant that lives in your terminal",
+      "url": "https://github.com/olly-techie/kayla-the-assistant",
+      "language": "Python",
+      "stars": 2,
+      "pushedAt": "2026-10-21T08:56:05Z",
+      "isPrivate": false
+    },
+    {
+      "name": "julian-proxy",
+      "displayName": "Julian Proxy",
+      "description": "A zero-dependency Node bridge that makes OkeyMeta/Julian usable by OpenAI Responses API clients, chief among them Codex CLI.",
+      "url": "https://github.com/olly-techie/julian-proxy",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-10-20T21:37:04Z",
+      "isPrivate": false
+    },
+    {
+      "name": "syncro",
+      "displayName": "Syncro",
+      "description": "Wireless Android-to-Linux screen mirroring over Wi-Fi, powered by scrcpy. Fast, lightweight, and built for Linux.",
+      "url": "https://github.com/olly-techie/syncro",
+      "language": "Shell",
+      "stars": 1,
+      "pushedAt": "2026-11-03T23:53:00Z",
+      "isPrivate": false
+    },
+    {
+      "name": "lyrics-tui",
+      "displayName": "lyrics-tui",
+      "description": "Display synced lyrics for the currently playing track as big ASCII art in your terminal",
+      "url": "https://github.com/olly-techie/lyrics-tui",
+      "language": "Python",
+      "stars": 1,
+      "pushedAt": "2026-09-09T21:45:52Z",
+      "isPrivate": false
+    },
+    {
+      "name": "battery-report-linux",
+      "displayName": "battery-report-linux",
+      "description": "Linux Battery Report — a powercfg /batteryreport for Linux. Fedora-first, distro-portable.",
+      "url": "https://github.com/olly-techie/battery-report-linux",
+      "language": "Shell",
+      "stars": 0,
+      "pushedAt": "2026-09-16T03:40:29Z",
+      "isPrivate": false
+    },
+    {
+      "name": "mad-cleanup",
+      "displayName": "mad-cleanup",
+      "description": "A safe, powerful Linux cleanup and maintenance utility for reclaiming disk space without breaking your system.",
+      "url": "https://github.com/olly-techie/mad-cleanup",
+      "language": "Shell",
+      "stars": 0,
+      "pushedAt": "2026-09-11T13:09:47Z",
+      "isPrivate": false
+    }
+  ]
+}

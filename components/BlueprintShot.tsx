@@ -1,21 +1,20 @@
 import type { Shot, BlueprintFrame } from '@/lib/projects'
 
 const frameNames: Record<BlueprintFrame, string> = {
-  audit: 'audit / findings',
-  constellation: 'product map',
-  cli: 'session scan',
-  broker: 'local broker',
-  'session-graph': 'session graph',
-  brief: 'plain-words brief',
-  phases: 'visible phases',
-  preview: 'live preview',
-  gateway: 'gateway',
-  router: 'job routing',
-  endpoint: 'api surface',
-  surfaces: 'surfaces',
-  desktop: 'workspaces',
-  shell: 'devsh',
-  panes: 'agent panes',
+  'kayla-cli': 'terminal session',
+  'kayla-context': 'shell workflow',
+  'julian-bridge': 'bridge architecture',
+  'julian-endpoint': 'responses api',
+  'syncro-pair': 'wireless pairing',
+  'syncro-stream': 'scrcpy mirror',
+  'lyrics-ascii': 'ascii lyrics',
+  'lyrics-sync': 'playback sync',
+  'battery-health': 'battery report',
+  'battery-cycles': 'wear & cycles',
+  'cleanup-scan': 'disk scan',
+  'cleanup-report': 'dry-run summary',
+  'repo-terminal': 'repository preview',
+  'repo-meta': 'project overview',
 }
 
 function Lines({ rows }: { rows: readonly string[] }) {
@@ -33,203 +32,214 @@ function Lines({ rows }: { rows: readonly string[] }) {
 
 function FrameContent({ frame, name }: { frame: BlueprintFrame; name: string }) {
   switch (frame) {
-    case 'audit':
-      return (
-        <div className="bp-split">
-          <div className="bp-stack">
-            <span className="bp-label">checks / evidence</span>
-            {['robots.txt', 'redirects', 'HTTP responses', 'structured data', 'AI access'].map((item, i) => (
-              <div className="bp-row" key={item}>
-                <span>{item}</span>
-                <span className={i === 1 || i === 4 ? 'bp-flag' : 'bp-pass'}>
-                  {i === 1 || i === 4 ? 'fix' : 'ok'}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="bp-score">
-            <span className="bp-label">score delta</span>
-            <strong>68 <span aria-hidden>→</span> 84</strong>
-            <span className="bp-note">fix applied · verified</span>
-          </div>
-        </div>
-      )
-    case 'constellation':
-      return (
-        <div className="bp-map">
-          <div className="bp-node bp-node-center">{name}</div>
-          <div className="bp-node bp-node-a">Pingix <i>live</i></div>
-          <div className="bp-node bp-node-b">Relayr <i>on build</i></div>
-          <div className="bp-node bp-node-c">tools &amp; infra</div>
-          <svg className="bp-wires" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden>
-            <path d="M300 140 L120 60 M300 140 L480 70 M300 140 L480 220 M300 140 L120 220" />
-          </svg>
-        </div>
-      )
-    case 'cli':
+    case 'kayla-cli':
       return (
         <Lines
           rows={[
-            '$ aqilink ls',
-            'SESSION        AGENT      PROJECT',
-            'claude-4210    claude     aqinode',
-            'codex-1882     codex      aqilink',
-            'opencode-903   opencode   dev-os',
-            '3 running sessions detected',
+            '$ kayla',
+            'kayla> check why my service exited with code 1',
+            '· reading journalctl -u app.service --no-pager -n 20',
+            '· missing PORT fallback in startup config',
+            '→ fix suggested inline, right inside your terminal',
+            'ready for next command _',
           ]}
         />
       )
-    case 'broker':
+    case 'kayla-context':
+      return (
+        <div className="bp-split">
+          <div className="bp-stack">
+            <span className="bp-label">{name.toLowerCase()} / surface</span>
+            <div className="bp-row"><span>runtime</span><span className="bp-pass">python</span></div>
+            <div className="bp-row"><span>interface</span><span className="bp-pass">terminal cli</span></div>
+            <div className="bp-row"><span>browser tabs</span><span className="bp-flag">0</span></div>
+          </div>
+          <div className="bp-stack">
+            <span className="bp-label">stay in flow</span>
+            <div className="bp-box">
+              <span>{name}</span>
+              <small>assistant in your shell</small>
+            </div>
+          </div>
+        </div>
+      )
+    case 'julian-bridge':
+      return (
+        <div className="bp-split">
+          <div className="bp-stack">
+            <span className="bp-label">request path</span>
+            <div className="bp-row"><span>Codex CLI / client</span><span className="bp-flag">→</span></div>
+            <div className="bp-row"><span>{name} (Node)</span><span className="bp-pass">0 deps</span></div>
+            <div className="bp-row"><span>OkeyMeta/Julian</span><span className="bp-pass">connected</span></div>
+          </div>
+          <div className="bp-stack">
+            <span className="bp-label">compatibility</span>
+            <div className="bp-box">
+              <span>OpenAI Responses API</span>
+              <small>plain Node HTTP bridge</small>
+            </div>
+          </div>
+        </div>
+      )
+    case 'julian-endpoint':
+      return (
+        <Lines
+          rows={[
+            '$ node server.js',
+            'julian-proxy listening on http://127.0.0.1:8787',
+            'POST /v1/responses  200 OK',
+            '  upstream: OkeyMeta/Julian',
+            '  dependencies: 0',
+            '  clients: Codex CLI & Responses API tools',
+          ]}
+        />
+      )
+    case 'syncro-pair':
+      return (
+        <Lines
+          rows={[
+            '$ syncro',
+            '→ discovering Android device over Wi-Fi...',
+            '· adb connect <device-ip>:5555',
+            '· wireless session established',
+            '→ launching scrcpy mirror',
+            'status: connected · no USB cable',
+          ]}
+        />
+      )
+    case 'syncro-stream':
+      return (
+        <div className="bp-split">
+          <div className="bp-stack">
+            <span className="bp-label">pipeline</span>
+            <div className="bp-row"><span>transport</span><span className="bp-pass">Wi-Fi / ADB</span></div>
+            <div className="bp-row"><span>mirroring</span><span className="bp-pass">scrcpy</span></div>
+            <div className="bp-row"><span>platform</span><span className="bp-pass">Linux</span></div>
+          </div>
+          <div className="bp-stack">
+            <span className="bp-label">session</span>
+            <div className="bp-box">
+              <span>{name}</span>
+              <small>fast, lightweight, shell-first</small>
+            </div>
+          </div>
+        </div>
+      )
+    case 'lyrics-ascii':
+      return (
+        <Lines
+          rows={[
+            '╔════════════════════════════════════╗',
+            '║  ♪  LYRICS-TUI · NOW PLAYING       ║',
+            '║  ██╗     ██╗   ██╗██████╗          ║',
+            '║  ██║     ╚██╗ ██╔╝██╔══██╗         ║',
+            '║  ███████╗ ╚████╔╝ ██████╔╝         ║',
+            '╚════════════════════════════════════╝',
+          ]}
+        />
+      )
+    case 'lyrics-sync':
       return (
         <div className="bp-stack bp-center">
-          <span className="bp-label">$ aqilink daemon</span>
+          <span className="bp-label">{name} / live track sync</span>
           <div className="bp-box">
-            <span>local broker</span>
-            <small>$XDG_RUNTIME_DIR/aqilink/aqilink.sock</small>
+            <span>synced ASCII lyrics</span>
+            <small>python terminal ui</small>
           </div>
-          <div className="bp-row"><span>heartbeat</span><span className="bp-pass">ok</span></div>
-          <div className="bp-row"><span>if daemon down</span><span className="bp-flag">fail open</span></div>
+          <div className="bp-row"><span>player state</span><span className="bp-pass">playing</span></div>
+          <div className="bp-row"><span>timing</span><span className="bp-pass">synced</span></div>
         </div>
       )
-    case 'session-graph':
+    case 'battery-health':
       return (
-        <div className="bp-map">
-          <div className="bp-node bp-node-a">claude-4210</div>
-          <div className="bp-node bp-node-center">{name}</div>
-          <div className="bp-node bp-node-b">codex-1882</div>
-          <div className="bp-node bp-node-c">opencode-903</div>
-          <svg className="bp-wires" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden>
-            <path d="M120 70 L300 140 M120 220 L300 140 M480 70 L300 140 M480 220 L300 140" />
-          </svg>
-        </div>
+        <Lines
+          rows={[
+            '$ battery-report-linux',
+            'SYSTEM   Linux · Fedora-first, distro-portable',
+            'REPORT   powercfg /batteryreport style output',
+            'SOURCE   /sys/class/power_supply/BAT*',
+            'OUTPUT   design capacity · full charge · wear %',
+            'deps: standard shell tools',
+          ]}
+        />
       )
-    case 'brief':
-      return (
-        <div className="bp-stack">
-          <span className="bp-label">plain-words brief</span>
-          <div className="bp-prompt">
-            “A fast site for a small studio. Clear type, a project grid, and a contact line.”
-            <span className="bp-caret" aria-hidden />
-          </div>
-          <div className="bp-row"><span>input</span><span className="bp-pass">one brief</span></div>
-        </div>
-      )
-    case 'phases':
-      return (
-        <div className="bp-phases">
-          {['orient', 'plan', 'build', 'verify'].map((phase, i) => (
-            <div className="bp-phase" key={phase}>
-              <span className="bp-label">0{i + 1} / {phase}</span>
-              <span className="bp-meter"><i style={{ width: `${[100, 100, 68, 18][i]}%` }} /></span>
-            </div>
-          ))}
-        </div>
-      )
-    case 'preview':
-      return (
-        <div className="bp-browser">
-          <div className="bp-browser-bar"><span /><span /><span /><small>{name.toLowerCase()}.preview</small></div>
-          <div className="bp-browser-body">
-            <div className="bp-hero-block" />
-            <div className="bp-cards"><span /><span /><span /></div>
-          </div>
-        </div>
-      )
-    case 'gateway':
-      return (
-        <div className="bp-stack bp-center">
-          <span className="bp-label">one compatible front door</span>
-          <div className="bp-box"><span>OpenAI-compatible API</span><small>/v1/chat/completions</small></div>
-          <div className="bp-row"><span>swapping models</span><span className="bp-pass">no app rewrite</span></div>
-        </div>
-      )
-    case 'router':
+    case 'battery-cycles':
       return (
         <div className="bp-split">
           <div className="bp-stack">
-            <span className="bp-label">pick the job</span>
-            <div className="bp-row"><span>reasoning</span><span className="bp-flag">→</span></div>
-            <div className="bp-row"><span>fast replies</span><span className="bp-flag">→</span></div>
-            <div className="bp-row"><span>cheap batch</span><span className="bp-flag">→</span></div>
+            <span className="bp-label">metrics</span>
+            <div className="bp-row"><span>design capacity</span><span className="bp-pass">read</span></div>
+            <div className="bp-row"><span>full charge</span><span className="bp-pass">read</span></div>
+            <div className="bp-row"><span>cycle count</span><span className="bp-pass">reported</span></div>
           </div>
           <div className="bp-stack">
-            <span className="bp-label">routing layer</span>
-            <div className="bp-box"><span>{name}</span><small>provider chosen per job</small></div>
+            <span className="bp-label">output</span>
+            <div className="bp-box">
+              <span>{name}</span>
+              <small>portable Linux battery report</small>
+            </div>
           </div>
         </div>
       )
-    case 'endpoint':
+    case 'cleanup-scan':
       return (
         <Lines
           rows={[
-            'POST /v1/chat/completions',
-            '{',
-            '  "model": "job:reasoning",',
-            '  "messages": [ ... ]',
-            '}',
-            '→ provider picked behind the gateway',
+            '$ mad-cleanup --dry-run',
+            'SCAN   package caches        inspecting',
+            'SCAN   old system logs       inspecting',
+            'SCAN   stale temp files      inspecting',
+            'MODE   dry-run (safe · nothing removed yet)',
+            'run without --dry-run after reviewing summary',
           ]}
         />
       )
-    case 'surfaces':
+    case 'cleanup-report':
       return (
-        <div className="bp-surfaces">
-          {[
-            { label: 'products', items: ['Pingix', 'Relayr'] },
-            { label: 'tools', items: ['Aqilink', 'CLI'] },
-            { label: 'infrastructure', items: ['gateway', 'RAG'] },
-          ].map((column) => (
-            <div className="bp-surface" key={column.label}>
-              <span className="bp-label">{column.label}</span>
-              {column.items.map((item) => <div className="bp-row" key={item}><span>{item}</span></div>)}
+        <div className="bp-split">
+          <div className="bp-stack">
+            <span className="bp-label">safety checks</span>
+            <div className="bp-row"><span>dry-run preview</span><span className="bp-pass">enabled</span></div>
+            <div className="bp-row"><span>critical paths</span><span className="bp-pass">protected</span></div>
+            <div className="bp-row"><span>shell utility</span><span className="bp-pass">Linux</span></div>
+          </div>
+          <div className="bp-stack">
+            <span className="bp-label">maintenance</span>
+            <div className="bp-box">
+              <span>{name}</span>
+              <small>reclaim space without breaking</small>
             </div>
-          ))}
-        </div>
-      )
-    case 'desktop':
-      return (
-        <div className="bp-browser">
-          <div className="bp-browser-bar"><span /><span /><span /><small>{name.toLowerCase()} / workspace 01</small></div>
-          <div className="bp-browser-body bp-desktop-body">
-            <div className="bp-window"><small>terminal</small></div>
-            <div className="bp-window bp-window-alt"><small>editor</small></div>
-            <div className="bp-dock"><i /><i /><i /><i /></div>
           </div>
         </div>
       )
-    case 'shell':
+    case 'repo-terminal':
       return (
         <Lines
           rows={[
-            '$ devsh',
-            'tree /',
-            'cat README.md',
-            'echo hi > notes/greeting.txt',
-            'open editor notes/today.md',
-            'theme nord',
-            'persisted in IndexedDB',
+            `$ gh repo view olly-techie/${name.toLowerCase()}`,
+            `REPO     ${name}`,
+            'VIS      public · open source',
+            'SYNC     pinned on github.com/olly-techie',
+            'META     live stats via GitHub API',
           ]}
         />
       )
-    case 'panes':
+    case 'repo-meta':
       return (
-        <div className="bp-panes">
-          {[
-            { state: 'working', detail: 'orient → plan → small verified step' },
-            { state: 'blocked', detail: 'waiting on a decision' },
-            { state: 'idle', detail: 'ready for the next task' },
-          ].map((pane) => (
-            <div className="bp-pane" key={pane.state} data-state={pane.state}>
-              <span className="bp-label"><i /> {pane.state}</span>
-              <small>{pane.detail}</small>
-            </div>
-          ))}
+        <div className="bp-stack bp-center">
+          <span className="bp-label">github / pinned</span>
+          <div className="bp-box">
+            <span>{name}</span>
+            <small>synced automatically from profile pins</small>
+          </div>
+          <div className="bp-row"><span>visibility</span><span className="bp-pass">public</span></div>
+          <div className="bp-row"><span>order</span><span className="bp-pass">pin order</span></div>
         </div>
       )
   }
 }
 
-/** Real capture when available, otherwise a designed Aqinode-blueprint frame
+/** Real capture when available, otherwise a designed terminal/blueprint frame
  *  labelled with the project name. Never a TODO placeholder. */
 export default function BlueprintShot({
   shot,

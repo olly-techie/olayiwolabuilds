@@ -43,3 +43,43 @@ export function formatLastPush(iso: string | null, now = Date.now()): string {
   if (days < 30) return `${days} days ago`
   return new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(then))
 }
+
+export type PinnedRepo = {
+  name: string
+  displayName?: string
+  description: string | null
+  url: string
+  language: string | null
+  stars: number
+  pushedAt: string | null
+  isPrivate?: boolean
+}
+
+export type LiveGithubRepoDetail = {
+  name: string
+  description: string | null
+  html_url: string
+  language: string | null
+  stargazers_count: number
+  pushed_at: string | null
+  private?: boolean
+}
+
+/** Keep only public repositories, preserving the exact pin order. */
+export function filterPublicPinned(repos: readonly PinnedRepo[]): PinnedRepo[] {
+  return repos.filter((repo) => !repo.isPrivate && Boolean(repo.name) && Boolean(repo.url))
+}
+
+/** Merge live metadata from the unauthenticated GitHub REST API onto a pinned snapshot entry. */
+export function mergeLiveRepo(base: PinnedRepo, live: LiveGithubRepoDetail): PinnedRepo {
+  return {
+    ...base,
+    description: live.description?.trim() ? live.description.trim() : base.description,
+    url: live.html_url || base.url,
+    language: live.language ?? base.language,
+    stars: typeof live.stargazers_count === 'number' ? live.stargazers_count : base.stars,
+    pushedAt: live.pushed_at ?? base.pushedAt,
+    isPrivate: Boolean(live.private),
+  }
+}
+
