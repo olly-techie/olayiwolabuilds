@@ -9,7 +9,7 @@ export default function WorkStrip() {
         <span>projects, teams &amp; communities</span>
       </div>
       <Reveal>
-        <ul className="strip-row">
+        <ul className="strip-row" data-stagger-list>
           {workStrip.map((item) => (
             <li key={item.name}>
               <a href={item.href} target="_blank" rel="noreferrer" className="strip-item">

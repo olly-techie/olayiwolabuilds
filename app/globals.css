@@ -1320,6 +1320,46 @@ button { font: inherit; color: inherit; }
 .palette-empty { padding: 14px; }
 .palette-foot { padding: 8px 14px; border-top: 1px solid var(--line); }
 
+/* ---------- scroll progress & motion polish ---------- */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.story-card {
+  transition: transform 0.35s var(--ease), border-color 0.25s var(--ease);
+}
+.story-card:hover {
+  transform: translateY(-3px);
+}
+
+.strip-item {
+  transition: transform 0.28s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.strip-item:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes scroll-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+.scroll-cue span:last-child {
+  display: inline-block;
+  animation: scroll-bob 2.2s ease-in-out infinite;
+}
+
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1329,9 +1369,11 @@ button { font: inherit; color: inherit; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .scroll-progress { display: none; }
   .hero-atmosphere, .hero-grid, .tool-marquee-track,
   .story-shot-img, .blueprint-canvas, .magnetic-wrap,
-  .agent-pane[data-state='working'] .agent-dot, .cursor, .avail-reticle svg {
+  .agent-pane[data-state='working'] .agent-dot, .cursor, .avail-reticle svg,
+  .scroll-cue span:last-child, .story-card, .strip-item {
     animation: none !important;
     transition: none !important;
     transform: none !important;

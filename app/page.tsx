@@ -80,7 +80,7 @@ export default function Home() {
           <GitHubProof />
           </div>
 
-          <aside className="hero-visual rise" style={style({ '--d': '360ms' })} aria-label="Pingix product preview">
+          <aside className="hero-visual rise" style={style({ '--d': '360ms' })} aria-label="Pingix product preview" data-hero-visual>
             <div className="hero-shot-frame">
               <div className="hero-shot-bar">
                 <span className="bp-lights" aria-hidden><i /><i /><i /></span>
@@ -128,7 +128,7 @@ export default function Home() {
 
         {/* pinned GitHub projects — public repos synced in pin order, live-hydrated from GitHub API */}
         <section className="section" id="work" aria-labelledby="work-title">
-          <div className="sec-head">
+          <div className="sec-head" data-head-reveal>
             <div>
               <p className="eyebrow">pinned on github</p>
               <h2 className="sec-title" id="work-title">Work worth showing.</h2>
@@ -150,7 +150,7 @@ export default function Home() {
 
         {/* essays / notes */}
         <section className="section" id="writing" aria-labelledby="writing-title">
-          <div className="sec-head">
+          <div className="sec-head" data-head-reveal>
             <div>
               <p className="eyebrow">how i think</p>
               <h2 className="sec-title" id="writing-title">Notes, out loud.</h2>
@@ -163,7 +163,7 @@ export default function Home() {
 
         {/* about — first/last 10% philosophy + confirmed present-tense timeline */}
         <section className="section" id="about" aria-labelledby="about-title" data-wipe>
-          <div className="sec-head">
+          <div className="sec-head" data-head-reveal>
             <div>
               <p className="eyebrow">a little about me</p>
               <h2 className="sec-title" id="about-title">First impression, last 10%.</h2>
@@ -178,7 +178,7 @@ export default function Home() {
             </div>
             <div className="about-side">
               <h3>Right now</h3>
-              <ol className="now-list">
+              <ol className="now-list" data-stagger-list>
                 {now.map((entry) => (
                   <li key={entry.label}>
                     <span className="now-label">{entry.label}</span>
@@ -201,7 +201,9 @@ export default function Home() {
           </div>
         </section>
 
-        <Marquee />
+        <div data-scrub-x>
+          <Marquee />
+        </div>
 
         {/* resources + interactive dev-os slice */}
         <Vault />

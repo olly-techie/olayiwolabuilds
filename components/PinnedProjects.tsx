@@ -59,7 +59,7 @@ export default function PinnedProjects() {
   return (
     <div className="story-list">
       {items.map((project, i) => (
-        <Reveal key={project.slug} delay={0.02}>
+        <Reveal key={project.slug} delay={Math.min(i * 0.04, 0.16)}>
           <StoryCard project={project} index={i} />
         </Reveal>
       ))}
