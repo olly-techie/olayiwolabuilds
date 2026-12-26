@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildProjectFromRepo, getProject, projects } from '@/lib/projects'
 
 describe('projects data', () => {
-  it('matches the six featured public projects in exact pin order', () => {
+  it('matches the six featured public projects in exact pin order plus Aqinode as #7', () => {
     expect(projects.map((p) => p.name)).toEqual([
       'Kayla',
       'Julian Proxy',
@@ -10,6 +10,7 @@ describe('projects data', () => {
       'lyrics-tui',
       'battery-report-linux',
       'mad-cleanup',
+      'Aqinode',
     ])
   })
 
@@ -18,7 +19,7 @@ describe('projects data', () => {
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
-  it('every project has role, narrative, repo meta and 2-3 shots with no TODO placeholders', () => {
+  it('every project has role, narrative and 2-3 shots with no TODO placeholders', () => {
     for (const project of projects) {
       expect(project.slug.trim()).not.toBe('')
       expect(project.name.trim()).not.toBe('')
@@ -27,9 +28,14 @@ describe('projects data', () => {
       expect(project.narrative.length).toBeGreaterThan(0)
       expect(project.shots.length).toBeGreaterThanOrEqual(2)
       expect(project.shots.length).toBeLessThanOrEqual(3)
-      expect(project.status).toBe('open source')
-      expect(project.repo?.owner).toBe('olly-techie')
-      expect(project.url).toMatch(/^https:\/\/github\.com\/olly-techie\//)
+      if (project.slug === 'aqinode') {
+        expect(project.status).toBe('live')
+        expect(project.url).toBe('https://aqinode.com.ng')
+      } else {
+        expect(project.status).toBe('open source')
+        expect(project.repo?.owner).toBe('olly-techie')
+        expect(project.url).toMatch(/^https:\/\/github\.com\/olly-techie\//)
+      }
       for (const shot of project.shots) {
         expect(shot.caption).not.toMatch(/todo|placeholder|pending/i)
         expect(shot.src || shot.blueprint).toBeTruthy()

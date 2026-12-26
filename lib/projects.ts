@@ -20,6 +20,8 @@ export type BlueprintFrame =
   | 'cleanup-report'
   | 'repo-terminal'
   | 'repo-meta'
+  | 'aqinode-constellation'
+  | 'aqinode-surfaces'
 
 export type Shot = {
   /** Real product capture when available. */
@@ -255,11 +257,47 @@ export function buildProjectFromRepo(repo: PinnedRepo, owner = OWNER): Project {
   }
 }
 
+/** Seventh featured card: Aqinode (live multi-product AI company). */
+export const aqinodeProject: Project = {
+  slug: 'aqinode',
+  name: 'Aqinode',
+  status: 'live',
+  role: 'Founder · brand, site & product',
+  tagline: 'the AI layer, built in Nigeria',
+  summary: 'Multi-product AI company site and brand system.',
+  narrative: [
+    "Aqinode is the multi-product AI company I build from Nigeria — the products, tools and infrastructure people use to create with AI, from Nigeria, for everywhere. It's a-ki-node, not 'qui'; the 'qui' is a typo we keep meeting :-).",
+    'One product live today, Pingix, with Relayr on build. The site and brand system are deliberately plain: one clear line, a grid, and a red rule marking where the next product lands.',
+  ],
+  url: 'https://aqinode.com.ng',
+  shots: [
+    {
+      src: '/work/aqinode-og.jpg',
+      alt: 'Aqinode homepage: The AI layer, built in Nigeria',
+      caption: '01 / homepage — the AI layer, built in Nigeria',
+    },
+    {
+      blueprint: 'aqinode-constellation',
+      alt: 'Blueprint schematic of the Aqinode product constellation',
+      caption: '02 / constellation — one live, more on build',
+    },
+    {
+      blueprint: 'aqinode-surfaces',
+      alt: 'Blueprint schematic of Aqinode product surfaces',
+      caption: '03 / surfaces — products, tools, infrastructure',
+    },
+  ],
+}
+
 export const pinnedRepos: PinnedRepo[] = filterPublicPinned(pinnedData.repos as PinnedRepo[])
 
-/** Public pinned projects from github.com/olly-techie, in exact pin order.
+/** Public pinned projects from github.com/olly-techie in exact pin order,
+ *  followed by Aqinode (aqinode.com.ng) as the seventh project.
  *  Synced via scripts/sync-pinned.mjs and hydrated live from the GitHub API on the client. */
-export const projects: Project[] = pinnedRepos.map((repo) => buildProjectFromRepo(repo, OWNER))
+export const projects: Project[] = [
+  ...pinnedRepos.map((repo) => buildProjectFromRepo(repo, OWNER)),
+  aqinodeProject,
+]
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug)

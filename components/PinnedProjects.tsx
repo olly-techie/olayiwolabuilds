@@ -9,12 +9,12 @@ import {
   type LiveGithubRepoDetail,
   type PinnedRepo,
 } from '@/lib/github'
-import { buildProjectFromRepo, pinnedRepos, projects, type Project } from '@/lib/projects'
+import { aqinodeProject, buildProjectFromRepo, pinnedRepos, projects, type Project } from '@/lib/projects'
 import { profile } from '@/lib/profile'
 
-/** Renders pinned GitHub projects in exact pin order and live-hydrates metadata
- *  (description, language, stars, last push, URL) from the public GitHub API.
- *  Private repos are excluded both at sync time and after live fetch. */
+/** Renders pinned GitHub projects in exact pin order (plus Aqinode as #7)
+ *  and live-hydrates repo metadata (description, language, stars, last push, URL)
+ *  from the public GitHub API. Private repos are excluded both at sync time and after live fetch. */
 export default function PinnedProjects() {
   const [items, setItems] = useState<Project[]>(projects)
 
@@ -47,7 +47,7 @@ export default function PinnedProjects() {
         const next = results
           .filter((r): r is PinnedRepo => r !== null)
           .map((repo) => buildProjectFromRepo(repo, profile.githubHandle))
-        if (next.length > 0) setItems(next)
+        if (next.length > 0) setItems([...next, aqinodeProject])
       })
       .catch(() => {
         // Keep build-time snapshot when offline or rate-limited.

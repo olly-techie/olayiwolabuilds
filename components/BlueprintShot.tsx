@@ -15,6 +15,8 @@ const frameNames: Record<BlueprintFrame, string> = {
   'cleanup-report': 'dry-run summary',
   'repo-terminal': 'repository preview',
   'repo-meta': 'project overview',
+  'aqinode-constellation': 'product map',
+  'aqinode-surfaces': 'surfaces',
 }
 
 function Lines({ rows }: { rows: readonly string[] }) {
@@ -234,6 +236,33 @@ function FrameContent({ frame, name }: { frame: BlueprintFrame; name: string }) 
           </div>
           <div className="bp-row"><span>visibility</span><span className="bp-pass">public</span></div>
           <div className="bp-row"><span>order</span><span className="bp-pass">pin order</span></div>
+        </div>
+      )
+    case 'aqinode-constellation':
+      return (
+        <div className="bp-map">
+          <div className="bp-node bp-node-center">{name}</div>
+          <div className="bp-node bp-node-a">Pingix <i>live</i></div>
+          <div className="bp-node bp-node-b">Relayr <i>on build</i></div>
+          <div className="bp-node bp-node-c">tools &amp; infra</div>
+          <svg className="bp-wires" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden>
+            <path d="M300 140 L120 60 M300 140 L480 70 M300 140 L480 220 M300 140 L120 220" />
+          </svg>
+        </div>
+      )
+    case 'aqinode-surfaces':
+      return (
+        <div className="bp-surfaces">
+          {[
+            { label: 'products', items: ['Pingix', 'Relayr'] },
+            { label: 'tools', items: ['Kayla', 'Syncro'] },
+            { label: 'infrastructure', items: ['gateway', 'RAG'] },
+          ].map((column) => (
+            <div className="bp-surface" key={column.label}>
+              <span className="bp-label">{column.label}</span>
+              {column.items.map((item) => <div className="bp-row" key={item}><span>{item}</span></div>)}
+            </div>
+          ))}
         </div>
       )
   }

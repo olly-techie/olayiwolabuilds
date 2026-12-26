@@ -130,7 +130,7 @@ export default function Home() {
               <p className="eyebrow">pinned on github</p>
               <h2 className="sec-title" id="work-title">Work worth showing.</h2>
             </div>
-            <span className="sec-meta">{String(projects.length).padStart(2, '0')} pinned</span>
+            <span className="sec-meta">{String(projects.length).padStart(2, '0')} projects</span>
           </div>
           <p className="section-lede">
             Public open-source and Linux projects synced from{' '}
