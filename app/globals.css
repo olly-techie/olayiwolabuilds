@@ -1066,28 +1066,10 @@ button { font: inherit; color: inherit; }
 .off-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
 .off-card h3 { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
 .off-body { color: var(--muted); font-size: 14px; max-width: 46ch; }
-.off-motif { height: 100px; margin-bottom: 4px; border: 1px solid var(--line-soft); background: var(--ink-2); position: relative; overflow: hidden; }
-.motif { position: absolute; inset: 0; }
-/* real desktop capture (omarchy card) */
+/* panel artwork: real desktop capture (omarchy), original wall-watch illustration (anime), locked-door blueprint (workspace 4) */
 .off-shot { margin: 0; }
 .off-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line-soft); background: var(--ink-2); }
 .off-shot figcaption { margin-top: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-/* anime queue — names only, no show artwork */
-.off-queuebox { border: 1px solid var(--line-soft); background: var(--ink-2); padding: 4px 14px; }
-.anime-queue { list-style: none; }
-.anime-queue li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 13px 2px; border-bottom: 1px solid var(--line-soft); }
-.anime-queue li:last-child { border-bottom: 0; }
-.anime-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.anime-name { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--paper); }
-.anime-note { margin-left: auto; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.anime-queue li.is-top .anime-name { color: var(--accent); }
-.anime-queue li.is-top .anime-note { color: var(--accent); }
-.motif-locked { display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
-.motif-lock { font-family: var(--mono); font-size: 42px; font-weight: 600; letter-spacing: -0.08em; color: transparent; -webkit-text-stroke: 1px var(--line); }
-.motif-redact { display: flex; flex-direction: column; gap: 6px; width: 42%; }
-.motif-redact i { height: 9px; background: var(--paper); opacity: 0.85; }
-.motif-redact i:nth-child(2) { width: 70%; }
-.motif-redact i:nth-child(3) { width: 45%; }
 
 @media (max-width: 680px) { .off-grid { grid-template-columns: 1fr; } }
 

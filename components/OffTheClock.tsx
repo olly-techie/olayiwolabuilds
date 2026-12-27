@@ -23,70 +23,57 @@ const tiles = [
   {
     tag: '04 / workspace 4',
     title: 'Do not open',
-    body: 'Workspace 4 exists in on my Omarchy desktop. What happens in workspace 4 stays in workspace 4. It is private-safe, locally stored, and none of your business lol.',
+    body: 'Workspace 4 exists on my Omarchy desktop. What happens in workspace 4 stays in workspace 4. It is private-safe, locally stored, and none of your business lol.',
     motif: 'locked',
   },
 ] as const
 
-const animeQueue = [
-  { name: 'Mikasa Ackerman', note: 'number one', top: true },
-  { name: 'Attack on Titan', note: 'in rotation', top: false },
-  { name: 'The Seven Deadly Sins', note: 'up next', top: false },
-] as const
+type ShotKind = Exclude<(typeof tiles)[number]['motif'], 'swarm'>
 
-function Motif({ kind }: { kind: (typeof tiles)[number]['motif'] }) {
-  switch (kind) {
-    case 'locked':
-      return (
-        <div className="motif motif-locked" aria-hidden>
-          <span className="motif-lock">04</span>
-          <span className="motif-redact"><i /><i /><i /></span>
-        </div>
-      )
-    default:
-      return null
-  }
+const shots: Record<ShotKind, { src: string; alt: string; caption: string }> = {
+  // Real capture of Olly's Omarchy desktop — bar, dock and workspace 03.
+  omarchy: {
+    src: '/off-the-clock/omarchy-desktop.webp',
+    alt: "Olly's real Omarchy desktop on Linux: top bar with workspaces 1 to 5, a rocket-launch wallpaper and the app dock",
+    caption: 'real capture — omarchy bar, dock, workspace 03',
+  },
+  // Original illustration (not franchise artwork) evoking the watch-the-wall ritual.
+  anime: {
+    src: '/off-the-clock/anime-wall-watch.webp',
+    alt: 'Original blueprint-style illustration, The Wall Watch: a scout with a long red scarf standing guard before a towering wall at sunset',
+    caption: 'original illustration — the wall watch',
+  },
+  locked: {
+    src: '/off-the-clock/workspace-04.webp',
+    alt: 'Blueprint-style illustration of a locked door glowing amber and marked 04, stamped classified: workspace locked, ideas inside',
+    caption: 'file no. 04 — restricted access',
+  },
+}
+
+function Shot({ kind }: { kind: ShotKind }) {
+  const shot = shots[kind]
+  return (
+    <figure className="off-shot">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={shot.src}
+        alt={shot.alt}
+        width={900}
+        height={506}
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>{shot.caption}</figcaption>
+    </figure>
+  )
 }
 
 function Visual({ kind }: { kind: (typeof tiles)[number]['motif'] }) {
   switch (kind) {
-    case 'omarchy':
-      // Real capture of Olly's Omarchy desktop — bar, dock and workspace 03.
-      return (
-        <figure className="off-shot">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/off-the-clock/omarchy-desktop.webp"
-            alt="Olly's real Omarchy desktop on Linux: top bar with workspaces 1 to 5, a rocket-launch wallpaper and the app dock"
-            width={900}
-            height={506}
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>real capture — omarchy bar, dock, workspace 03</figcaption>
-        </figure>
-      )
-    case 'anime':
-      // Plain queue list naming favourites — no show artwork.
-      return (
-        <div className="off-queuebox">
-          <ol className="anime-queue">
-            {animeQueue.map((item, i) => (
-              <li key={item.name} className={item.top ? 'is-top' : undefined}>
-                <span className="anime-idx">{String(i + 1).padStart(2, '0')}</span>
-                <span className="anime-name">{item.name}</span>
-                <span className="anime-note">{item.note}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
     case 'swarm':
       return <AgentPane />
-    case 'locked':
-      return (
-        <div className="off-motif"><Motif kind={kind} /></div>
-      )
+    default:
+      return <Shot kind={kind} />
   }
 }
 
