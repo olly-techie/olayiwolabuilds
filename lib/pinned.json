@@ -1,12 +1,11 @@
 {
-  "source": "profile-readme",
+  "source": "github-pinned",
   "owner": "olly-techie",
-  "updatedAt": "2026-12-26T08:05:00Z",
+  "updatedAt": "2026-12-27T12:12:03.076Z",
   "repos": [
     {
       "name": "kayla-the-assistant",
-      "displayName": "Kayla",
-      "description": "Voice-controlled AI assistant that lives in your terminal",
+      "description": null,
       "url": "https://github.com/olly-techie/kayla-the-assistant",
       "language": "Python",
       "stars": 2,
@@ -14,18 +13,16 @@
       "isPrivate": false
     },
     {
-      "name": "julian-proxy",
-      "displayName": "Julian Proxy",
-      "description": "A zero-dependency Node bridge that makes OkeyMeta/Julian usable by OpenAI Responses API clients, chief among them Codex CLI.",
-      "url": "https://github.com/olly-techie/julian-proxy",
-      "language": "JavaScript",
-      "stars": 0,
-      "pushedAt": "2026-10-20T21:37:04Z",
+      "name": "frontier-workflow",
+      "description": "An Agent Skill that gives coding agents the working habits strong frontier models use on real software tasks.",
+      "url": "https://github.com/olly-techie/frontier-workflow",
+      "language": "Shell",
+      "stars": 2,
+      "pushedAt": "2026-11-26T12:09:46Z",
       "isPrivate": false
     },
     {
       "name": "syncro",
-      "displayName": "Syncro",
       "description": "Wireless Android-to-Linux screen mirroring over Wi-Fi, powered by scrcpy. Fast, lightweight, and built for Linux.",
       "url": "https://github.com/olly-techie/syncro",
       "language": "Shell",
@@ -35,7 +32,6 @@
     },
     {
       "name": "lyrics-tui",
-      "displayName": "lyrics-tui",
       "description": "Display synced lyrics for the currently playing track as big ASCII art in your terminal",
       "url": "https://github.com/olly-techie/lyrics-tui",
       "language": "Python",
@@ -44,23 +40,21 @@
       "isPrivate": false
     },
     {
-      "name": "battery-report-linux",
-      "displayName": "battery-report-linux",
-      "description": "Linux Battery Report — a powercfg /batteryreport for Linux. Fedora-first, distro-portable.",
-      "url": "https://github.com/olly-techie/battery-report-linux",
-      "language": "Shell",
-      "stars": 0,
-      "pushedAt": "2026-09-16T03:40:29Z",
-      "isPrivate": false
-    },
-    {
       "name": "mad-cleanup",
-      "displayName": "mad-cleanup",
       "description": "A safe, powerful Linux cleanup and maintenance utility for reclaiming disk space without breaking your system.",
       "url": "https://github.com/olly-techie/mad-cleanup",
       "language": "Shell",
       "stars": 0,
       "pushedAt": "2026-09-11T13:09:47Z",
+      "isPrivate": false
+    },
+    {
+      "name": "lanshare",
+      "description": null,
+      "url": "https://github.com/olly-techie/lanshare",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-09-02T15:12:27Z",
       "isPrivate": false
     }
   ]
