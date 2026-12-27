@@ -5,11 +5,11 @@ describe('projects data', () => {
   it('matches the six featured public projects in exact pin order plus Aqinode as #7', () => {
     expect(projects.map((p) => p.name)).toEqual([
       'Kayla',
-      'Julian Proxy',
+      'frontier-workflow',
       'Syncro',
       'lyrics-tui',
-      'battery-report-linux',
       'mad-cleanup',
+      'lanshare',
       'Aqinode',
     ])
   })
