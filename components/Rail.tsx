@@ -57,11 +57,6 @@ export default function Rail() {
   return (
     <aside className="rail" aria-label="Site navigation">
       <Link href="/" className="rail-brand" aria-label={`${profile.name}, home`}>
-        <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden>
-          <rect x="1" y="1" width="26" height="26" rx="3" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M1 14h26M14 1v26" stroke="currentColor" strokeWidth="1" opacity="0.45" />
-          <rect x="10" y="10" width="8" height="8" rx="1" fill="var(--signal)" />
-        </svg>
         <span className="rail-brand-text">
           <strong>olayiwola<em>builds</em></strong>
           <small>aqinode blueprint</small>
