@@ -80,7 +80,7 @@ export default async function CaseStudy({ params }: PageProps) {
           ← all work
         </ViewTransitionLink>
 
-        <header style={{ viewTransitionName: `project-${project.slug}` }}>
+        <header style={{ viewTransitionName: `project-${project.slug}` }} data-head-reveal>
           <p className="case-kicker">
             pinned work {pad(index + 1)} / {pad(projects.length)} · <span className="tag">{project.role}</span>
           </p>

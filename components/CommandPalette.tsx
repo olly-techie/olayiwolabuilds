@@ -13,6 +13,7 @@ type Item = {
 }
 
 const sections: Item[] = [
+  { label: 'Signal', target: 'signal', kind: 'section' },
   { label: 'Work', target: 'work', kind: 'section' },
   { label: 'Off the clock', target: 'off-the-clock', kind: 'section' },
   { label: 'Vault', target: 'vault', kind: 'section' },

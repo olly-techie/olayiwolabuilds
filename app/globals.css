@@ -1136,7 +1136,7 @@ button { font: inherit; color: inherit; }
 
 /* tool marquee */
 .tool-marquee { overflow: hidden; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.tool-marquee-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
+.tool-marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-dur, 42s) linear infinite; }
 .tool-marquee:hover .tool-marquee-track { animation-play-state: paused; }
 .tool-marquee-chunk { display: flex; gap: 8px; padding-right: 8px; }
 .tool-chip { border: 1px solid var(--line); padding: 6px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
@@ -1351,6 +1351,160 @@ button { font: inherit; color: inherit; }
   animation: scroll-bob 2.2s ease-in-out infinite;
 }
 
+/* ---------- scroll sequence — chromatic signal chapter ---------- */
+
+.screen-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* tall rail of scroll: the sticky stage inside scrubs with the page */
+.scroll-video { position: relative; height: 300vh; }
+
+.scroll-video-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--ink-2);
+  border-block: 1px solid var(--line-soft);
+}
+
+.scroll-video-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.scroll-video-grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  pointer-events: none;
+}
+
+.scroll-video-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(8, 8, 12, 0.5));
+  pointer-events: none;
+}
+
+/* serif chapter lines over the imagery */
+.art-copy {
+  position: absolute;
+  left: clamp(24px, 5vw, 72px);
+  bottom: 16vh;
+  color: #fff;
+  max-width: 24ch;
+}
+
+.art-copy .kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.82;
+  margin-bottom: 14px;
+}
+
+.art-copy .kicker .tag { color: var(--signal); }
+
+.art-band-line {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-size: clamp(36px, 6.4vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  text-shadow: 0 2px 40px rgba(8, 8, 12, 0.45);
+}
+
+.art-band-line span { display: block; }
+
+/* scrub progress HUD */
+.scroll-video-hud {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px clamp(24px, 5vw, 72px);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(transparent, rgba(8, 8, 12, 0.42));
+}
+
+.scroll-video-label { opacity: 0.9; }
+
+.scroll-video-track { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.28); position: relative; overflow: hidden; }
+
+.scroll-video-track i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--sv-progress, 0));
+  background: var(--signal);
+}
+
+.scroll-video-pct::after { content: '%'; }
+
+/* text swap when the active shot changes */
+.is-swapping { animation: text-swap 0.5s var(--ease) both; }
+
+@keyframes text-swap {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* stills fallback — reduced motion and narrow viewports */
+.scroll-video-fallback { display: none; }
+
+.scroll-video-fallback figure { padding: 0 clamp(24px, 6vw, 72px); margin: 0 0 clamp(28px, 5vh, 56px); }
+
+.scroll-video-fallback img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-soft);
+  background: var(--ink-2);
+}
+
+.scroll-video-fallback figcaption {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .scroll-video { height: auto; padding-block: clamp(40px, 8vh, 88px); }
+  .scroll-video-stage { display: none; }
+  .scroll-video-fallback { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-video { height: auto; padding-block: clamp(40px, 8vh, 88px); }
+  .scroll-video-stage { display: none; }
+  .scroll-video-fallback { display: block; }
+  .is-swapping { animation: none !important; }
+}
+
+.scrub-word { display: inline-block; }
+
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1365,7 +1519,7 @@ button { font: inherit; color: inherit; }
   .scroll-progress { display: none; }
   .hero-atmosphere, .hero-grid, .tool-marquee-track,
   .story-shot-img, .blueprint-canvas, .magnetic-wrap,
-  .intro-word, .rise,
+  .intro-word, .rise, .scrub-word, .story-layout,
   .agent-pane[data-state='working'] .agent-dot, .cursor, .avail-reticle svg,
   .scroll-cue span:last-child, .story-card, .strip-item {
     animation: none !important;

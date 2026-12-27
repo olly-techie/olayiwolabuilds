@@ -36,6 +36,11 @@ export default function ScrollVideo({ src, poster, shots }: ScrollVideoProps) {
     if (!root || !video) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    // The stage is display:none below 900px and for reduced motion; fetch the
+    // cut only when it can actually be scrubbed.
+    if (!window.matchMedia('(min-width: 901px)').matches) return
+    video.load()
+
     let frame = 0
     let lastShot = -1
 
@@ -105,7 +110,7 @@ export default function ScrollVideo({ src, poster, shots }: ScrollVideoProps) {
           poster={poster}
           muted
           playsInline
-          preload="auto"
+          preload="none"
           tabIndex={-1}
           aria-hidden="true"
         />
@@ -138,7 +143,7 @@ export default function ScrollVideo({ src, poster, shots }: ScrollVideoProps) {
       <div className="scroll-video-fallback">
         {shots.map((shot) => (
           <figure key={shot.image}>
-            <img src={shot.image} alt="" loading="lazy" decoding="async" width={1600} height={900} />
+            <img src={shot.image} alt={shot.label} loading="lazy" decoding="async" width={1600} height={900} />
             <figcaption>{shot.label}</figcaption>
           </figure>
         ))}

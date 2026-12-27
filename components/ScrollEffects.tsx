@@ -157,6 +157,86 @@ export default function ScrollEffects() {
             },
           )
         })
+
+        // 8. Hero exit — the intro words separate and fade at different rates
+        //     while the hero scrolls out under the signal chapter.
+        const heroTitle = document.querySelector('.hero-title')
+        if (heroTitle) {
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 25%', scrub: true },
+            })
+            .to(
+              heroTitle.querySelectorAll('.intro-word'),
+              {
+                yPercent: (i) => 12 + (i % 4) * 16,
+                opacity: 0.1,
+                stagger: 0.04,
+                ease: 'none',
+              },
+              0,
+            )
+        }
+
+        // 9. Section titles reveal word by word, scrubbed to scroll position
+        gsap.utils
+          .toArray<HTMLElement>('.sec-title, .case-title')
+          .forEach((title) => {
+            const text = title.textContent ?? ''
+            if (!text.trim() || title.dataset.scrubWords) return
+            title.dataset.scrubWords = '1'
+            title.textContent = ''
+            const words: HTMLElement[] = []
+            text.split(' ').forEach((word, i, all) => {
+              const span = document.createElement('span')
+              span.className = 'scrub-word'
+              span.textContent = word
+              title.appendChild(span)
+              words.push(span)
+              if (i < all.length - 1) title.appendChild(document.createTextNode(' '))
+            })
+            gsap.fromTo(
+              words,
+              { yPercent: 65, opacity: 0 },
+              {
+                yPercent: 0,
+                opacity: 1,
+                stagger: 0.06,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: title,
+                  start: 'top 94%',
+                  end: 'top 58%',
+                  scrub: true,
+                },
+              },
+            )
+          })
+
+        // 10. Story cards drift apart horizontally as they cross the viewport
+        gsap.utils.toArray<HTMLElement>('.story-list .story-layout').forEach((layout, i) => {
+          const drift = i % 2 ? 2.2 : -2.2
+          gsap.fromTo(
+            layout,
+            { xPercent: -drift },
+            {
+              xPercent: drift,
+              ease: 'none',
+              scrollTrigger: { trigger: layout, start: 'top bottom', end: 'bottom top', scrub: true },
+            },
+          )
+        })
+
+        // 11. Marquee plays faster the harder the page is scrolled
+        const marquee = document.querySelector<HTMLElement>('.tool-marquee-track')
+        if (marquee) {
+          ScrollTrigger.create({
+            onUpdate: (self) => {
+              const boost = Math.min(1, Math.abs(self.getVelocity()) / 2600)
+              marquee.style.setProperty('--marquee-dur', `${(42 - 34 * boost).toFixed(1)}s`)
+            },
+          })
+        }
       })
 
       ScrollTrigger.refresh()

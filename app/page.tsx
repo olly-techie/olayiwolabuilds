@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { HeroAtmosphere, MagneticCta } from '@/components/HeroMotion'
 import GitHubProof from '@/components/GitHubProof'
+import ScrollSequence from '@/components/ScrollSequence'
 import WorkStrip from '@/components/WorkStrip'
 import PinnedProjects from '@/components/PinnedProjects'
 import OffTheClock from '@/components/OffTheClock'
@@ -122,6 +123,9 @@ export default function Home() {
             <span aria-hidden>↓</span>
           </a>
         </section>
+
+        {/* chapter — sticky scroll-scrubbed signal sequence */}
+        <ScrollSequence />
 
         {/* products & places */}
         <WorkStrip />
