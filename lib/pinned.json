@@ -1,7 +1,7 @@
 {
   "source": "github-pinned",
   "owner": "olly-techie",
-  "updatedAt": "2026-12-28T14:54:22.057Z",
+  "updatedAt": "2026-12-29T14:02:00.633Z",
   "repos": [
     {
       "name": "kayla-the-assistant",
@@ -44,7 +44,7 @@
       "description": "A safe, powerful Linux cleanup and maintenance utility for reclaiming disk space without breaking your system.",
       "url": "https://github.com/olly-techie/safisha",
       "language": "Shell",
-      "stars": 0,
+      "stars": 1,
       "pushedAt": "2026-12-28T14:11:58Z",
       "isPrivate": false
     },
