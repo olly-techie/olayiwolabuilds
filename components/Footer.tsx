@@ -1,6 +1,7 @@
 import { copy, profile } from '@/lib/profile'
 import LocalTime from '@/components/LocalTime'
 import CopyEmail from '@/components/CopyEmail'
+import CurrentYear from '@/components/CurrentYear'
 import { FacebookIcon, GithubIcon, XIcon } from '@/components/SocialIcons'
 
 export default function Footer() {
@@ -17,7 +18,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {year} {profile.name} · {copy.signoff}</span>
+        <span>© <CurrentYear initialYear={year} /> {profile.name} · {copy.signoff}</span>
         <span className="footer-links">
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><GithubIcon /></a>
           <a href={profile.x} target="_blank" rel="noreferrer" aria-label="X" title="X"><XIcon /></a>
